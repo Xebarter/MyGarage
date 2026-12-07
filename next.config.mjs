@@ -31,4 +31,7 @@ const nextConfig = {
 
 export default nextConfig;
 
-import("@opennextjs/cloudflare").then((m) => m.initOpenNextCloudflareForDev());
+// Local Next.js + Cloudflare OpenNext only. Skip on Vercel (and any non-dev CI).
+if (process.env.NODE_ENV === "development" && process.env.VERCEL !== "1") {
+  import("@opennextjs/cloudflare").then((m) => m.initOpenNextCloudflareForDev());
+}
