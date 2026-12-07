@@ -25,6 +25,8 @@ import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip, Legend, BarChart, Ba
 import { RangeSelector } from '@/components/analytics/range-selector';
 import { ServiceTripMap, type TripMapPoint } from '@/components/service-trip-map';
 import { parseMapPoint } from '@/lib/maps/coords';
+import { createClient } from '@/lib/supabase/client';
+import { subscribeToVendorAssignments } from '@/lib/supabase/service-dispatch-realtime';
 import {
   ProviderGarageCompletionDialog,
   type GarageCompletionPayload,
@@ -193,10 +195,29 @@ export default function ServiceProviderDashboardPage() {
     setLiveJob(json.activeJob);
   }, []);
 
+  // Realtime: refetch immediately when this provider's assignments change (new offer, accept, decline).
+  useEffect(() => {
+    if (!vendorId) return;
+    return subscribeToVendorAssignments(createClient(), vendorId, () => {
+      void refreshDispatch();
+    });
+  }, [vendorId, refreshDispatch]);
+
+  // Fallback poll (30s, visible tabs only): covers missed events and drives offer timeout processing.
   useEffect(() => {
     void refreshDispatch();
-    const t = setInterval(() => void refreshDispatch(), 4000);
-    return () => clearInterval(t);
+    const t = setInterval(() => {
+      if (document.visibilityState !== 'visible') return;
+      void refreshDispatch();
+    }, 30_000);
+    const onVis = () => {
+      if (document.visibilityState === 'visible') void refreshDispatch();
+    };
+    document.addEventListener('visibilitychange', onVis);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener('visibilitychange', onVis);
+    };
   }, [refreshDispatch]);
 
   const respondToLiveOffer = async (assignmentId: string, action: 'accept' | 'decline') => {

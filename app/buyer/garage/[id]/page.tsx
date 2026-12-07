@@ -99,8 +99,18 @@ export default function BuyerGarageVehiclePage() {
   }, [load]);
 
   useEffect(() => {
-    const timer = window.setInterval(() => void load(), POLL_MS);
-    return () => window.clearInterval(timer);
+    const timer = window.setInterval(() => {
+      if (document.visibilityState !== 'visible') return;
+      void load();
+    }, POLL_MS);
+    const onVis = () => {
+      if (document.visibilityState === 'visible') void load();
+    };
+    document.addEventListener('visibilitychange', onVis);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVis);
+    };
   }, [load]);
 
   const saveVehicle = async () => {

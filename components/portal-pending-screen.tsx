@@ -134,6 +134,7 @@ export function PortalPendingScreen({
     if (!userId) return;
     void fetchStatus(userId, { quiet: true });
     const timer = window.setInterval(() => {
+      if (document.visibilityState !== 'visible') return;
       void fetchStatus(userId, { quiet: true });
     }, 45_000);
     return () => window.clearInterval(timer);

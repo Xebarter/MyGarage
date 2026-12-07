@@ -1824,7 +1824,10 @@ export function AdminAnalyticsClient() {
 
   useEffect(() => {
     if (!autoRefresh) return;
-    const t = setInterval(load, 60000);
+    const t = setInterval(() => {
+      if (document.visibilityState !== 'visible') return;
+      void load();
+    }, 60000);
     return () => clearInterval(t);
   }, [autoRefresh, load]);
 
