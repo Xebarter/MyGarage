@@ -10,10 +10,11 @@ try {
   /* restricted runtimes */
 }
 
-const FETCH_RETRIES = 2;
-const FETCH_RETRY_BASE_MS = 250;
-const FETCH_TIMEOUT_MS = 6_000;
-const GATEWAY_COOLDOWN_MS = 45_000;
+const FETCH_RETRIES = 3;
+const FETCH_RETRY_BASE_MS = 400;
+const FETCH_TIMEOUT_MS = 12_000;
+/** Only for confirmed Cloudflare/gateway outages — not plain timeouts. */
+const GATEWAY_COOLDOWN_MS = 20_000;
 
 /**
  * Shared across Next.js server chunks. A module-level flag is duplicated per bundle,
@@ -83,10 +84,13 @@ async function fetchWithRetry(input: RequestInfo | URL, init?: RequestInit): Pro
       return res;
     } catch (e) {
       if (isTimeoutError(e)) {
-        markGatewayDown();
-        const err = new Error("Supabase request timed out") as Error & { code: string };
-        err.code = "ETIMEDOUT";
-        throw err;
+        // Retry timeouts; do not mark the whole gateway down (that cascades to every API).
+        lastErr = Object.assign(new Error("Supabase request timed out"), { code: "ETIMEDOUT" });
+        if (attempt < FETCH_RETRIES - 1) {
+          await new Promise((r) => setTimeout(r, FETCH_RETRY_BASE_MS * (attempt + 1)));
+          continue;
+        }
+        throw lastErr;
       }
       lastErr = e;
       const code =

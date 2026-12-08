@@ -2,7 +2,32 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'next/navigation';
+import { ShoppingBag } from 'lucide-react';
 import { Order, Vendor } from '@/lib/db';
+import {
+  AdminEmpty,
+  AdminError,
+  AdminKpi,
+  AdminKpiGrid,
+  AdminListSkeleton,
+  AdminPageHeader,
+  AdminSection,
+  AdminStatusBadge,
+} from '@/components/admin/ui';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+
+const STATUS_KEYS = ['pending', 'processing', 'shipped', 'delivered', 'cancelled'] as const;
+
+function statusTitle(status: string) {
+  return status.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+}
 
 export default function VendorOrdersPage() {
   const params = useParams<{ id: string }>();
@@ -27,8 +52,8 @@ export default function VendorOrdersPage() {
         setVendor(await vendorRes.json());
         const ordersData = await orderRes.json();
         setOrders(Array.isArray(ordersData) ? ordersData : []);
-      } catch (error) {
-        console.error('Failed to fetch vendor orders:', error);
+      } catch (err) {
+        console.error('Failed to fetch vendor orders:', err);
         setError('Could not load vendor orders.');
         setOrders([]);
       } finally {
@@ -46,70 +71,97 @@ export default function VendorOrdersPage() {
     }, {});
   }, [orders]);
 
-  if (loading) return <div className="p-2">Loading orders...</div>;
+  if (loading) {
+    return (
+      <div className="space-y-6">
+        <AdminPageHeader title="Orders" description="Loading…" />
+        <AdminListSkeleton rows={8} />
+      </div>
+    );
+  }
 
   return (
-    <div className="space-y-4">
-      {error && (
-        <p className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
-          {error}
-        </p>
-      )}
-      <div className="rounded-xl border border-border bg-card p-6 shadow-sm">
-        <h1 className="text-2xl font-bold text-foreground">{vendor?.name ?? 'Vendor'} Orders</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Orders containing this vendor&apos;s products.</p>
-      </div>
+    <div className="space-y-6">
+      <AdminPageHeader
+        title={`${vendor?.name ?? 'Vendor'} — Orders`}
+        description="Orders containing this vendor's products."
+      />
 
-      <div className="grid gap-2 sm:grid-cols-5">
-        {['pending', 'processing', 'shipped', 'delivered', 'cancelled'].map((status) => (
-          <div key={status} className="rounded-md border border-border/70 bg-card/60 px-3 py-2">
-            <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{status}</p>
-            <p className="mt-1 text-base font-medium text-foreground">{statusCount[status] ?? 0}</p>
-          </div>
+      {error ? <AdminError title="Could not load orders" description={error} /> : null}
+
+      <AdminKpiGrid cols={5}>
+        {STATUS_KEYS.map((status) => (
+          <AdminKpi
+            key={status}
+            label={statusTitle(status)}
+            value={String(statusCount[status] ?? 0)}
+          />
         ))}
-      </div>
+      </AdminKpiGrid>
 
-      <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
-        <table className="w-full table-fixed">
-          <thead className="border-b border-border bg-muted/30">
-            <tr>
-              <th className="w-[18%] px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground">Order ID</th>
-              <th className="w-[28%] px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground">Customer</th>
-              <th className="w-[18%] px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground">Status</th>
-              <th className="w-[16%] px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground">Items</th>
-              <th className="w-[20%] px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground">Created</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border">
-            {orders.length === 0 ? (
-              <tr>
-                <td colSpan={5} className="px-4 py-14 text-center text-sm text-muted-foreground">
-                  No orders found for this vendor.
-                </td>
-              </tr>
-            ) : (
-              orders.map((order) => (
-                <tr key={order.id} className="transition hover:bg-accent/30">
-                  <td className="px-4 py-4 text-sm font-medium text-foreground">#{order.id.slice(0, 8)}</td>
-                  <td className="px-4 py-4 text-sm text-foreground">
-                    <p className="truncate font-medium" title={order.customerName}>{order.customerName}</p>
-                    <p className="truncate text-xs text-muted-foreground" title={order.customerEmail}>{order.customerEmail}</p>
-                  </td>
-                  <td className="px-4 py-4 text-sm text-muted-foreground">
-                    <span className="rounded-full bg-muted px-3 py-1 text-xs font-medium text-foreground">
-                      {order.status}
-                    </span>
-                  </td>
-                  <td className="px-4 py-4 text-sm text-foreground">{order.items.length}</td>
-                  <td className="px-4 py-4 text-sm text-muted-foreground">
-                    {new Date(order.createdAt).toLocaleDateString()}
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
+      <AdminSection
+        title="Order list"
+        description={
+          orders.length === 0
+            ? 'No orders yet'
+            : `${orders.length.toLocaleString()} order${orders.length === 1 ? '' : 's'}`
+        }
+        flush
+      >
+        <div className="overflow-x-auto">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Order</TableHead>
+                <TableHead>Customer</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead className="hidden sm:table-cell">Items</TableHead>
+                <TableHead className="hidden md:table-cell">Created</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {orders.length === 0 ? (
+                <TableRow className="hover:bg-transparent">
+                  <TableCell colSpan={5}>
+                    <AdminEmpty
+                      icon={ShoppingBag}
+                      title="No orders found"
+                      description="No orders include products from this vendor yet."
+                    />
+                  </TableCell>
+                </TableRow>
+              ) : (
+                orders.map((order) => (
+                  <TableRow key={order.id}>
+                    <TableCell className="text-sm font-medium tabular-nums">
+                      #{order.id.slice(0, 8)}
+                    </TableCell>
+                    <TableCell>
+                      <div className="min-w-0 max-w-[200px]">
+                        <p className="truncate text-sm font-medium" title={order.customerName}>
+                          {order.customerName}
+                        </p>
+                        <p className="truncate text-xs text-muted-foreground" title={order.customerEmail}>
+                          {order.customerEmail}
+                        </p>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <AdminStatusBadge domain="order" status={order.status} />
+                    </TableCell>
+                    <TableCell className="hidden text-sm tabular-nums sm:table-cell">
+                      {order.items.length}
+                    </TableCell>
+                    <TableCell className="hidden text-sm text-muted-foreground md:table-cell">
+                      {new Date(order.createdAt).toLocaleDateString()}
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </div>
+      </AdminSection>
     </div>
   );
 }

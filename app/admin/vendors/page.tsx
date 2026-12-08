@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { FormEvent, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { format } from 'date-fns';
 import {
   ArrowUpRight,
@@ -20,14 +20,24 @@ import {
   ShieldCheck,
   Star,
   Store,
-  Truck,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Vendor } from '@/lib/db';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import {
+  AdminEmpty,
+  AdminError,
+  AdminFilterChips,
+  AdminKpi,
+  AdminKpiGrid,
+  AdminPage,
+  AdminPageHeader,
+  AdminPageSkeleton,
+  AdminSection,
+  AdminToolbar,
+} from '@/components/admin/ui';
 import {
   Dialog,
   DialogContent,
@@ -62,7 +72,6 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
 
 type DirectoryStats = {
@@ -124,84 +133,22 @@ function clampCount(n: number) {
   return Math.max(0, n);
 }
 
-function VendorsLoadingSkeleton() {
+function KpiProgress({ pct }: { pct: number }) {
   return (
-    <div className="min-h-full bg-muted/25">
-      <div className="mx-auto max-w-[1600px] animate-pulse space-y-8 px-4 py-8 md:px-8 md:py-10">
-        <div className="h-40 rounded-2xl border border-border/50 bg-card/80 shadow-sm" />
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="h-28 rounded-xl border border-border/50 bg-card/60 shadow-sm" />
-          ))}
-        </div>
-        <div className="h-20 rounded-xl border border-border/50 bg-card/60" />
-        <div className="h-[480px] rounded-xl border border-border/50 bg-card/50 shadow-sm" />
-      </div>
+    <div className="mt-2 h-1 overflow-hidden rounded-full bg-muted">
+      <div
+        className="h-full rounded-full bg-foreground/25 transition-[width] duration-500"
+        style={{ width: `${Math.min(100, Math.max(0, pct))}%` }}
+      />
     </div>
-  );
-}
-
-function StatTile({
-  label,
-  value,
-  hint,
-  icon,
-  progress,
-  active,
-  onClick,
-}: {
-  label: string;
-  value: string;
-  hint?: string;
-  icon: ReactNode;
-  progress?: number;
-  active?: boolean;
-  onClick?: () => void;
-}) {
-  const inner = (
-    <Card
-      className={cn(
-        'group overflow-hidden border-border/60 bg-linear-to-b from-card to-muted/15 shadow-sm ring-1 ring-black/3 transition-all duration-200 dark:ring-white/4',
-        onClick && 'cursor-pointer hover:border-border hover:shadow-md',
-        active && 'border-primary/40 ring-primary/15',
-      )}
-    >
-      <CardContent className="flex gap-3.5 p-4 sm:gap-4 sm:p-5">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/12 text-primary shadow-sm transition-transform duration-200 group-hover:scale-105 sm:h-11 sm:w-11 [&>svg]:h-4 [&>svg]:w-4 sm:[&>svg]:h-5 sm:[&>svg]:w-5">
-          {icon}
-        </div>
-        <div className="min-w-0 flex-1 space-y-1">
-          <p className="text-[10px] font-semibold uppercase leading-snug tracking-wider text-muted-foreground sm:text-[11px]">
-            {label}
-          </p>
-          <p className="text-xl font-bold tabular-nums tracking-tight text-foreground sm:text-2xl">{value}</p>
-          {hint ? <p className="text-[11px] leading-snug text-muted-foreground sm:text-xs">{hint}</p> : null}
-          {typeof progress === 'number' ? (
-            <div className="mt-2 h-1 overflow-hidden rounded-full bg-muted">
-              <div
-                className="h-full rounded-full bg-primary/80 transition-[width] duration-500"
-                style={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
-              />
-            </div>
-          ) : null}
-        </div>
-      </CardContent>
-    </Card>
-  );
-
-  if (!onClick) return inner;
-  return (
-    <button type="button" className="w-full text-left" onClick={onClick}>
-      {inner}
-    </button>
   );
 }
 
 function AccountAvatar({ vendor }: { vendor: Vendor }) {
   return (
-    <Avatar className="h-11 w-11 rounded-xl shadow-sm ring-1 ring-black/5 dark:ring-white/10">
-      {vendor.imageUrl ? <AvatarImage src={vendor.imageUrl} alt="" className="rounded-xl object-cover" /> : null}
-      <AvatarFallback className="rounded-xl bg-primary/12 text-xs font-bold tracking-tight text-primary">
+    <Avatar className="h-10 w-10 rounded-md">
+      {vendor.imageUrl ? <AvatarImage src={vendor.imageUrl} alt="" className="rounded-md object-cover" /> : null}
+      <AvatarFallback className="rounded-md bg-muted text-xs font-semibold text-muted-foreground">
         {accountInitials(vendor.name)}
       </AvatarFallback>
     </Avatar>
@@ -454,43 +401,26 @@ export default function VendorsPage() {
   const rangeFrom = total === 0 ? 0 : (page - 1) * pageSize + 1;
   const rangeTo = Math.min(page * pageSize, total);
 
-  if (loading) return <VendorsLoadingSkeleton />;
+  if (loading) return <AdminPageSkeleton />;
 
   return (
-    <div className="min-h-full bg-muted/25">
-      <div className="mx-auto max-w-[1600px] space-y-8 px-4 py-8 md:px-8 md:py-10">
-        <header className="relative overflow-hidden rounded-2xl border border-border/60 bg-card shadow-sm ring-1 ring-black/3 dark:ring-white/4">
-          <div className="pointer-events-none absolute inset-0 bg-linear-to-br from-primary/6 via-transparent to-transparent" />
-          <div className="pointer-events-none absolute -right-20 top-0 h-64 w-64 rounded-full bg-primary/7 blur-3xl" />
-          <div className="relative flex flex-col gap-6 p-6 md:flex-row md:items-start md:justify-between md:p-8">
-            <div className="flex gap-5">
-              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-primary/15 to-primary/5 text-primary shadow-sm ring-1 ring-primary/10">
-                <Truck className="h-8 w-8" strokeWidth={1.75} />
-              </div>
-              <div className="space-y-2">
-                <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-primary">Directory</p>
-                <h1 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">
-                  Vendors &amp; providers
-                </h1>
-                <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground md:text-[15px]">
-                  Review accounts, grant portal access, and onboard service providers. Dashboards stay inactive until
-                  you verify them here.
-                </p>
-              </div>
-            </div>
-            <div className="flex flex-wrap items-center gap-2 md:pt-1">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="h-10 rounded-xl border-border/80 bg-background/80 px-3.5 shadow-sm"
-                disabled={refreshing || tableLoading}
-                onClick={() => void refetchDirectory()}
-              >
-                <RefreshCw className={cn('h-4 w-4', refreshing && 'animate-spin')} aria-hidden />
-                Refresh
-              </Button>
-              <Dialog
+    <AdminPage>
+      <AdminPageHeader
+        title="Vendors & providers"
+        description="Review accounts, grant portal access, and onboard service providers. Dashboards stay inactive until you verify them here."
+        actions={
+          <>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={refreshing || tableLoading}
+              onClick={() => void refetchDirectory()}
+            >
+              <RefreshCw className={cn('h-4 w-4', refreshing && 'animate-spin')} aria-hidden />
+              Refresh
+            </Button>
+            <Dialog
                 open={createDialogOpen}
                 onOpenChange={(open) => {
                   if (!open && !creatingProvider) setProviderForm(initialProviderForm);
@@ -498,7 +428,7 @@ export default function VendorsPage() {
                 }}
               >
                 <DialogTrigger asChild>
-                  <Button type="button" size="sm" className="h-10 gap-2 rounded-xl px-4 shadow-sm">
+                  <Button type="button" size="sm" className="gap-2">
                     <Plus className="h-4 w-4" aria-hidden />
                     Add provider
                   </Button>
@@ -523,7 +453,6 @@ export default function VendorsPage() {
                         onChange={(event) =>
                           setProviderForm((current) => ({ ...current, name: event.target.value }))
                         }
-                        className="h-11 rounded-xl"
                       />
                     </div>
                     <div className="grid gap-4 sm:grid-cols-2">
@@ -538,7 +467,6 @@ export default function VendorsPage() {
                           onChange={(event) =>
                             setProviderForm((current) => ({ ...current, email: event.target.value }))
                           }
-                          className="h-11 rounded-xl"
                         />
                       </div>
                       <div className="space-y-2">
@@ -552,7 +480,6 @@ export default function VendorsPage() {
                           onChange={(event) =>
                             setProviderForm((current) => ({ ...current, phone: event.target.value }))
                           }
-                          className="h-11 rounded-xl"
                         />
                       </div>
                     </div>
@@ -567,7 +494,6 @@ export default function VendorsPage() {
                         onChange={(event) =>
                           setProviderForm((current) => ({ ...current, address: event.target.value }))
                         }
-                        className="h-11 rounded-xl"
                       />
                     </div>
                     <div className="space-y-2">
@@ -583,20 +509,18 @@ export default function VendorsPage() {
                         onChange={(event) =>
                           setProviderForm((current) => ({ ...current, rating: event.target.value }))
                         }
-                        className="h-11 rounded-xl"
                       />
                     </div>
                     <DialogFooter className="gap-2 border-t border-border/50 pt-4 sm:justify-end">
                       <Button
                         type="button"
                         variant="outline"
-                        className="h-10 rounded-xl"
                         disabled={creatingProvider}
                         onClick={() => setCreateDialogOpen(false)}
                       >
                         Cancel
                       </Button>
-                      <Button type="submit" disabled={creatingProvider} className="h-10 gap-2 rounded-xl">
+                      <Button type="submit" disabled={creatingProvider} className="gap-2">
                         {creatingProvider ? (
                           <RefreshCw className="h-4 w-4 animate-spin" aria-hidden />
                         ) : (
@@ -608,120 +532,109 @@ export default function VendorsPage() {
                   </form>
                 </DialogContent>
               </Dialog>
-            </div>
+          </>
+        }
+      />
+
+      <AdminKpiGrid>
+        <AdminKpi
+          label="Accounts"
+          value={stats.total.toLocaleString()}
+          sub="Vendors and providers on the platform"
+          icon={Building2}
+          active={filter === 'all'}
+          onClick={() => setFilter('all')}
+        />
+        <AdminKpi
+          label="Vendor portal"
+          value={stats.vendorVerified.toLocaleString()}
+          sub={
+            stats.vendorPending
+              ? `${stats.vendorPending.toLocaleString()} awaiting review`
+              : 'All accounts verified'
+          }
+          icon={Store}
+          active={filter === 'vendor_only'}
+          onClick={() => setFilter('vendor_only')}
+          trendNode={<KpiProgress pct={stats.vendorRate} />}
+        />
+        <AdminKpi
+          label="Provider portal"
+          value={stats.servicesVerified.toLocaleString()}
+          sub={
+            stats.servicesPending
+              ? `${stats.servicesPending.toLocaleString()} awaiting review`
+              : 'All accounts verified'
+          }
+          icon={ShieldCheck}
+          active={filter === 'provider_only'}
+          onClick={() => setFilter('provider_only')}
+          trendNode={<KpiProgress pct={stats.servicesRate} />}
+        />
+        <AdminKpi
+          label="Catalog"
+          value={stats.listedProducts.toLocaleString()}
+          sub={`Mean rating ${stats.avgRating.toFixed(1)} · listed products`}
+          icon={Package}
+        />
+      </AdminKpiGrid>
+
+      <AdminSection
+        title="Account directory"
+        description={
+          total === 0
+            ? 'No accounts match the current filters'
+            : `${rangeFrom.toLocaleString()}–${rangeTo.toLocaleString()} of ${total.toLocaleString()}`
+        }
+        flush
+        action={
+          <div className="flex items-center gap-2">
+            <span className="text-xs text-muted-foreground">Rows</span>
+            <Select
+              value={String(pageSize)}
+              onValueChange={(v) => {
+                setPageSize(Number(v));
+                setPage(1);
+              }}
+            >
+              <SelectTrigger className="h-8 w-[4.5rem] text-xs">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="25">25</SelectItem>
+                <SelectItem value="50">50</SelectItem>
+                <SelectItem value="100">100</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
-        </header>
-
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <StatTile
-            label="Accounts"
-            value={stats.total.toLocaleString()}
-            hint="Vendors and providers on the platform"
-            icon={<Building2 />}
-            active={filter === 'all'}
-            onClick={() => setFilter('all')}
-          />
-          <StatTile
-            label="Vendor portal"
-            value={stats.vendorVerified.toLocaleString()}
-            hint={
-              stats.vendorPending
-                ? `${stats.vendorPending.toLocaleString()} awaiting review`
-                : 'All accounts verified'
-            }
-            icon={<Store />}
-            progress={stats.vendorRate}
-            active={filter === 'vendor_only'}
-            onClick={() => setFilter('vendor_only')}
-          />
-          <StatTile
-            label="Provider portal"
-            value={stats.servicesVerified.toLocaleString()}
-            hint={
-              stats.servicesPending
-                ? `${stats.servicesPending.toLocaleString()} awaiting review`
-                : 'All accounts verified'
-            }
-            icon={<ShieldCheck />}
-            progress={stats.servicesRate}
-            active={filter === 'provider_only'}
-            onClick={() => setFilter('provider_only')}
-          />
-          <StatTile
-            label="Catalog"
-            value={stats.listedProducts.toLocaleString()}
-            hint={`Mean rating ${stats.avgRating.toFixed(1)} · listed products`}
-            icon={<Package />}
-          />
-        </div>
-
-        <Card className="overflow-hidden border-border/60 shadow-sm ring-1 ring-black/3 dark:ring-white/4">
-          <div className="flex flex-col gap-4 border-b border-border/50 bg-muted/15 p-4 md:flex-row md:items-center md:p-5">
+        }
+      >
+        <div className="space-y-0">
+          <AdminToolbar className="border-b border-border px-4 py-3 sm:px-5">
             <div className="relative min-w-0 flex-1">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 id="vendors-search"
                 type="search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Search name, email, phone, or address…"
-                className="h-11 rounded-xl border-border/70 bg-background/80 pl-10 shadow-sm"
+                className="pl-9"
               />
             </div>
-            <Tabs value={filter} onValueChange={(v) => setFilter(v as AccountFilter)}>
-              <div className="overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                <TabsList className="h-11 w-max min-w-full justify-start rounded-xl bg-background/70 p-1 shadow-sm sm:min-w-0">
-                  {ACCOUNT_FILTERS.map((item) => (
-                    <TabsTrigger
-                      key={item.value}
-                      value={item.value}
-                      className="rounded-lg px-3.5 text-xs font-medium data-[state=active]:shadow-sm sm:text-sm"
-                    >
-                      {item.label}
-                    </TabsTrigger>
-                  ))}
-                </TabsList>
-              </div>
-            </Tabs>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/50 px-4 py-3 md:px-5">
-            <div>
-              <p className="text-sm font-semibold tracking-tight text-foreground">Account directory</p>
-              <p className="mt-0.5 text-xs text-muted-foreground">
-                {total === 0
-                  ? 'No accounts match the current filters'
-                  : `${rangeFrom.toLocaleString()}–${rangeTo.toLocaleString()} of ${total.toLocaleString()}`}
-              </p>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="text-xs text-muted-foreground">Rows</span>
-              <Select
-                value={String(pageSize)}
-                onValueChange={(v) => {
-                  setPageSize(Number(v));
-                  setPage(1);
-                }}
-              >
-                <SelectTrigger className="h-9 w-[4.5rem] rounded-lg border-border/80 bg-background text-xs">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="25">25</SelectItem>
-                  <SelectItem value="50">50</SelectItem>
-                  <SelectItem value="100">100</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
+            <AdminFilterChips
+              options={ACCOUNT_FILTERS}
+              value={filter}
+              onChange={(v) => setFilter(v as AccountFilter)}
+            />
+          </AdminToolbar>
 
           {error ? (
-            <div
-              role="alert"
-              className="mx-4 mt-4 rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive md:mx-5"
-            >
-              {error}
-            </div>
+            <AdminError
+              className="mx-4 mt-4 md:mx-5"
+              title="Directory error"
+              description={error}
+            />
           ) : null}
 
           <div className="relative max-h-[min(68vh,760px)] overflow-auto">
@@ -749,40 +662,32 @@ export default function VendorsPage() {
               <TableBody>
                 {vendors.length === 0 ? (
                   <TableRow className="hover:bg-transparent">
-                    <TableCell colSpan={5} className="h-72 text-center align-middle">
-                      <div className="mx-auto flex max-w-sm flex-col items-center px-4">
-                        <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-border/60 bg-card shadow-sm ring-4 ring-muted/40">
-                          <Store className="h-6 w-6 text-muted-foreground" />
-                        </div>
-                        <p className="mt-4 text-base font-semibold text-foreground">No accounts match</p>
-                        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                          Try another filter, clear search, or add a new service provider.
-                        </p>
-                        <div className="mt-5 flex flex-wrap justify-center gap-2">
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            className="rounded-xl"
-                            onClick={() => {
-                              setFilter('all');
-                              setQuery('');
-                              setPage(1);
-                            }}
-                          >
-                            Reset filters
-                          </Button>
-                          <Button
-                            type="button"
-                            size="sm"
-                            className="gap-2 rounded-xl"
-                            onClick={() => setCreateDialogOpen(true)}
-                          >
-                            <Plus className="h-4 w-4" aria-hidden />
-                            Add provider
-                          </Button>
-                        </div>
-                      </div>
+                    <TableCell colSpan={5}>
+                      <AdminEmpty
+                        icon={Store}
+                        title="No accounts match"
+                        description="Try another filter, clear search, or add a new service provider."
+                        action={
+                          <div className="flex flex-wrap justify-center gap-2">
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              onClick={() => {
+                                setFilter('all');
+                                setQuery('');
+                                setPage(1);
+                              }}
+                            >
+                              Reset filters
+                            </Button>
+                            <Button type="button" size="sm" className="gap-2" onClick={() => setCreateDialogOpen(true)}>
+                              <Plus className="h-4 w-4" aria-hidden />
+                              Add provider
+                            </Button>
+                          </div>
+                        }
+                      />
                     </TableCell>
                   </TableRow>
                 ) : (
@@ -907,7 +812,7 @@ export default function VendorsPage() {
                         </TableCell>
                         <TableCell className="py-4 pr-5 text-right align-middle">
                           <div className="inline-flex items-center gap-1">
-                            <Button variant="outline" size="sm" className="h-9 rounded-xl px-3 text-xs font-semibold" asChild>
+                            <Button variant="outline" size="sm" className="h-8 px-3 text-xs" asChild>
                               <Link href={`/admin/vendors/${vendor.id}`}>
                                 Open
                                 <ArrowUpRight className="h-3.5 w-3.5 opacity-70" aria-hidden />
@@ -919,7 +824,7 @@ export default function VendorsPage() {
                                   type="button"
                                   variant="ghost"
                                   size="icon"
-                                  className="h-9 w-9 rounded-xl"
+                                  className="h-8 w-8"
                                   aria-label={`More actions for ${vendor.name}`}
                                 >
                                   <MoreHorizontal className="h-4 w-4" />
@@ -961,7 +866,7 @@ export default function VendorsPage() {
             </Table>
           </div>
 
-          <div className="flex flex-col gap-3 border-t border-border/60 bg-muted/10 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between md:px-5">
+          <div className="flex flex-col gap-3 border-t border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between md:px-5">
             <p className="text-xs text-muted-foreground">
               Page <span className="font-semibold text-foreground">{page}</span> of{' '}
               <span className="font-semibold text-foreground">{totalPages}</span>
@@ -972,7 +877,6 @@ export default function VendorsPage() {
                 type="button"
                 variant="outline"
                 size="sm"
-                className="h-9 rounded-xl"
                 disabled={page <= 1 || tableLoading || refreshing}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
               >
@@ -983,7 +887,6 @@ export default function VendorsPage() {
                 type="button"
                 variant="outline"
                 size="sm"
-                className="h-9 rounded-xl"
                 disabled={page >= totalPages || tableLoading || refreshing}
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               >
@@ -992,8 +895,8 @@ export default function VendorsPage() {
               </Button>
             </div>
           </div>
-        </Card>
-      </div>
-    </div>
+        </div>
+      </AdminSection>
+    </AdminPage>
   );
 }

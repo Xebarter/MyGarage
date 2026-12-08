@@ -8,10 +8,15 @@ import { ArrowLeft, DollarSign, Package, ShoppingBag, TrendingUp } from 'lucide-
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import {
-  AnalyticsMetricCard,
-  AnalyticsPageSkeleton,
-  AnalyticsSectionCard,
-} from '@/components/admin/admin-analytics-ui';
+  AdminEmpty,
+  AdminError,
+  AdminKpi,
+  AdminKpiGrid,
+  AdminPageHeader,
+  AdminPageSkeleton,
+  AdminSection,
+  adminStatusMeta,
+} from '@/components/admin/ui';
 
 interface VendorAnalytics {
   totalRevenue: number;
@@ -23,10 +28,6 @@ interface VendorAnalytics {
 
 function formatUgx(n: number) {
   return `UGX ${n.toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
-}
-
-function statusLabel(raw: string) {
-  return raw.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
 export default function VendorAnalyticsPage() {
@@ -88,84 +89,77 @@ export default function VendorAnalyticsPage() {
   }, [analytics]);
 
   if (loading) {
-    return <AnalyticsPageSkeleton />;
+    return <AdminPageSkeleton />;
   }
 
   if (error) {
     return (
-      <div className="mx-auto flex min-h-[50vh] max-w-lg flex-col items-center justify-center gap-5 px-6 py-16 text-center">
-        <p className="text-lg font-semibold tracking-tight text-foreground">Couldn&apos;t load vendor analytics</p>
-        <p className="text-sm leading-relaxed text-muted-foreground">{error}</p>
-        <Button variant="outline" className="rounded-full" asChild>
-          <Link href={id ? `/admin/vendors/${id}` : '/admin/vendors'}>Back to vendor</Link>
-        </Button>
+      <div className="space-y-6">
+        <AdminError
+          title="Couldn't load vendor analytics"
+          description={error}
+          action={
+            <Button variant="outline" size="sm" asChild>
+              <Link href={id ? `/admin/vendors/${id}` : '/admin/vendors'}>Back to vendor</Link>
+            </Button>
+          }
+        />
       </div>
     );
   }
 
   if (!analytics) {
     return (
-      <div className="rounded-2xl border border-border/70 bg-card px-6 py-14 text-center text-sm text-muted-foreground shadow-sm">
-        No analytics available for this vendor.
-      </div>
+      <AdminEmpty
+        title="No analytics available"
+        description="No analytics data for this vendor."
+      />
     );
   }
 
   return (
-    <div className="relative space-y-8">
-      <div
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-72 bg-[radial-gradient(ellipse_at_top,oklch(0.6_0.14_162_/_0.08),transparent_60%)]"
-        aria-hidden
-      />
-      <div className="overflow-hidden rounded-[1.6rem] border border-border/60 bg-card/85 px-6 py-6 shadow-[0_1px_0_rgba(255,255,255,0.7)_inset,0_18px_50px_rgba(24,40,28,0.06)] ring-1 ring-black/[0.03] dark:ring-white/[0.05] md:px-8 md:py-7">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-primary">Vendor analytics</p>
-            <h1 className="mt-2 text-3xl font-semibold tracking-tight text-foreground">{vendor?.name ?? 'Vendor'}</h1>
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-              Performance snapshot: revenue, orders, catalog size, and status mix for this seller.
-            </p>
-          </div>
-          <Button variant="outline" size="sm" className="w-fit rounded-full border-border/80" asChild>
+    <div className="space-y-6">
+      <AdminPageHeader
+        title={`${vendor?.name ?? 'Vendor'} — Analytics`}
+        description="Performance snapshot: revenue, orders, catalog size, and status mix."
+        actions={
+          <Button variant="outline" size="sm" asChild>
             <Link href={`/admin/vendors/${id}`}>
               <ArrowLeft className="h-3.5 w-3.5" />
               Overview
             </Link>
           </Button>
-        </div>
-      </div>
+        }
+      />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <AnalyticsMetricCard
+      <AdminKpiGrid>
+        <AdminKpi
           label="Total revenue"
           value={formatUgx(analytics.totalRevenue)}
           sub="Attributed product revenue"
           icon={DollarSign}
-          accent="emerald"
         />
-        <AnalyticsMetricCard
+        <AdminKpi
           label="Orders"
           value={analytics.totalOrders.toLocaleString()}
           sub="Recorded product orders"
           icon={ShoppingBag}
         />
-        <AnalyticsMetricCard
+        <AdminKpi
           label="Products"
           value={analytics.totalProducts.toLocaleString()}
           sub="Listings on record"
           icon={Package}
-          accent="amber"
         />
-        <AnalyticsMetricCard
+        <AdminKpi
           label="Avg. order value"
           value={formatUgx(analytics.averageOrderValue)}
           sub="Mean revenue per order"
           icon={TrendingUp}
-          accent="sky"
         />
-      </div>
+      </AdminKpiGrid>
 
-      <AnalyticsSectionCard
+      <AdminSection
         title="Orders by status"
         description="Share of orders in each state — useful for fulfillment and support."
       >
@@ -177,22 +171,23 @@ export default function VendorAnalyticsPage() {
               .sort(([, a], [, b]) => b - a)
               .map(([status, value]) => {
                 const pct = statusTotal > 0 ? Math.round((value / statusTotal) * 1000) / 10 : 0;
+                const label = adminStatusMeta('order', status).label;
                 return (
                   <li key={status} className="space-y-2">
                     <div className="flex items-baseline justify-between gap-4 text-sm">
-                      <span className="font-medium text-foreground">{statusLabel(status)}</span>
+                      <span className="font-medium text-foreground">{label}</span>
                       <span className="shrink-0 tabular-nums text-muted-foreground">
                         <span className="font-semibold text-foreground">{value}</span>
                         <span className="ml-2 text-xs">({pct}%)</span>
                       </span>
                     </div>
-                    <Progress value={pct} className="h-2 bg-muted" />
+                    <Progress value={pct} className="h-1.5 bg-muted" />
                   </li>
                 );
               })}
           </ul>
         )}
-      </AnalyticsSectionCard>
+      </AdminSection>
     </div>
   );
 }

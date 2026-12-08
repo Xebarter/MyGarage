@@ -12,12 +12,15 @@ function analyticsErrorHint(message: string): string | undefined {
     message.includes("ECONNREFUSED") ||
     message.includes("ENOTFOUND") ||
     message.includes("ETIMEDOUT") ||
+    message.includes("timed out") ||
+    message.includes("gateway recently unavailable") ||
     message.includes("EAI_AGAIN") ||
     message.includes("getaddrinfo") ||
     message.includes("certificate") ||
-    message.includes("SSL")
+    message.includes("SSL") ||
+    message.includes("Cloudflare")
   ) {
-    return "The app server could not reach Supabase (network or DNS). Check NEXT_PUBLIC_SUPABASE_URL, VPN/firewall, TLS interception, and that the Supabase project is not paused.";
+    return "The app server could not reach Supabase in time (network, DNS, or a slow/paused project). Retry in a moment; check NEXT_PUBLIC_SUPABASE_URL, VPN/firewall, and that the Supabase project is active.";
   }
   return undefined;
 }

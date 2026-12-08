@@ -21,6 +21,15 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import {
+  AdminError,
+  AdminKpi,
+  AdminKpiGrid,
+  AdminPage,
+  AdminPageHeader,
+  AdminPageSkeleton,
+  AdminSection,
+} from '@/components/admin/ui';
+import {
   MOBILE_APP_AUDIENCES,
   MOBILE_APP_BUCKET,
   MOBILE_APP_COPY,
@@ -58,28 +67,13 @@ const EMPTY_RELEASES: ReleaseMap = {
   services: { ...EMPTY_SLOTS },
 };
 
-const AUDIENCE_PRESENTATION: Record<
+const AUDIENCE_META: Record<
   MobileAppAudience,
-  { kicker: string; bar: string; iconWrap: string; Icon: typeof Store }
+  { kicker: string; Icon: typeof Store }
 > = {
-  public: {
-    kicker: 'Buyers',
-    bar: 'from-primary via-emerald-400/80 to-transparent',
-    iconWrap: 'bg-primary/10 text-primary ring-1 ring-primary/15',
-    Icon: Store,
-  },
-  vendor: {
-    kicker: 'Suppliers',
-    bar: 'from-amber-500 via-accent to-transparent',
-    iconWrap: 'bg-amber-500/10 text-amber-800 ring-1 ring-amber-500/20 dark:text-amber-200',
-    Icon: Truck,
-  },
-  services: {
-    kicker: 'Providers',
-    bar: 'from-sky-600 via-sky-400/70 to-transparent',
-    iconWrap: 'bg-sky-500/10 text-sky-800 ring-1 ring-sky-500/15 dark:text-sky-200',
-    Icon: Wrench,
-  },
+  public: { kicker: 'Buyers', Icon: Store },
+  vendor: { kicker: 'Suppliers', Icon: Truck },
+  services: { kicker: 'Providers', Icon: Wrench },
 };
 
 function formatUpdated(iso: string): string {
@@ -152,65 +146,57 @@ export default function AdminUploadsPage() {
     return stamps.sort((a, b) => new Date(b).getTime() - new Date(a).getTime())[0] ?? '';
   }, [releases]);
 
+  if (loading && !latest && published === 0) {
+    return <AdminPageSkeleton />;
+  }
+
   return (
-    <div className="min-h-full bg-muted/25">
-      <div className="mx-auto max-w-[1600px] space-y-8 px-4 py-8 md:px-8 md:py-10">
-        <header className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-2xl">
-            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-primary">Distribution</p>
-            <h1 className="mt-1 text-2xl font-bold tracking-tight text-foreground md:text-3xl">App uploads</h1>
-            <p className="mt-2 text-sm leading-6 text-muted-foreground">
-              Publish Android and iOS builds for buyers, suppliers, and service providers. A missing build shows as coming soon.
-            </p>
-          </div>
-          <Button type="button" variant="outline" className="self-start lg:self-auto" onClick={() => void load(true)} disabled={loading}>
+    <AdminPage>
+      <AdminPageHeader
+        title="App uploads"
+        description="Publish Android and iOS builds for buyers, suppliers, and service providers. A missing build shows as coming soon."
+        actions={
+          <Button type="button" variant="outline" size="sm" onClick={() => void load(true)} disabled={loading}>
             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
             Refresh
           </Button>
-        </header>
+        }
+      />
 
-        <section className="grid gap-3 sm:grid-cols-3">
-          <SummaryTile label="Published" value={loading ? '—' : `${published} of 6`} hint="Android and iOS builds" />
-          <SummaryTile
-            label="Last release"
-            value={latest ? formatRelative(latest) : loading ? '—' : 'None yet'}
-            hint={latest ? formatUpdated(latest) : 'No files uploaded'}
-          />
-          <SummaryTile label="File limit" value="75 MB" hint="APK or IPA · signed download links" />
-        </section>
+      <AdminKpiGrid cols={3}>
+        <AdminKpi label="Published" value={loading ? '—' : `${published} of 6`} sub="Android and iOS builds" />
+        <AdminKpi
+          label="Last release"
+          value={latest ? formatRelative(latest) : loading ? '—' : 'None yet'}
+          sub={latest ? formatUpdated(latest) : 'No files uploaded'}
+        />
+        <AdminKpi label="File limit" value="75 MB" sub="APK or IPA · signed download links" />
+      </AdminKpiGrid>
 
-        {loadError ? (
-          <div className="flex flex-col gap-3 rounded-2xl border border-destructive/30 bg-destructive/5 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm text-destructive">{loadError}</p>
+      {loadError ? (
+        <AdminError
+          title="Could not load uploads"
+          description={loadError}
+          action={
             <Button type="button" variant="outline" size="sm" onClick={() => void load()}>
               Try again
             </Button>
-          </div>
-        ) : null}
+          }
+        />
+      ) : null}
 
-        <div className="grid gap-6 xl:grid-cols-3">
-          {MOBILE_APP_AUDIENCES.map((audience) => (
-            <AppReleaseCard
-              key={audience}
-              audience={audience}
-              slots={releases[audience]}
-              loading={loading}
-              onChanged={() => void load(true)}
-            />
-          ))}
-        </div>
+      <div className="grid gap-6 xl:grid-cols-3">
+        {MOBILE_APP_AUDIENCES.map((audience) => (
+          <AppReleaseCard
+            key={audience}
+            audience={audience}
+            slots={releases[audience]}
+            loading={loading}
+            onChanged={() => void load(true)}
+          />
+        ))}
       </div>
-    </div>
-  );
-}
-
-function SummaryTile({ label, value, hint }: { label: string; value: string; hint: string }) {
-  return (
-    <div className="rounded-2xl border border-border/70 bg-card/90 px-4 py-4 shadow-[0_8px_24px_rgba(24,40,28,0.04)] ring-1 ring-black/[0.03] dark:ring-white/[0.05]">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">{label}</p>
-      <p className="mt-2 text-xl font-semibold tracking-tight text-foreground">{value}</p>
-      <p className="mt-1 text-xs text-muted-foreground">{hint}</p>
-    </div>
+    </AdminPage>
   );
 }
 
@@ -226,8 +212,8 @@ function AppReleaseCard({
   onChanged: () => void;
 }) {
   const copy = MOBILE_APP_COPY[audience];
-  const presentation = AUDIENCE_PRESENTATION[audience];
-  const Icon = presentation.Icon;
+  const meta = AUDIENCE_META[audience];
+  const Icon = meta.Icon;
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [platform, setPlatform] = useState<MobileAppPlatform>('android');
   const release = slots[platform];
@@ -371,21 +357,20 @@ function AppReleaseCard({
     busy === 'prepare' ? 'Preparing upload…' : busy === 'upload' ? `Uploading ${platformLabel}…` : busy === 'confirm' ? 'Publishing release…' : '';
 
   return (
-    <section className="relative flex flex-col overflow-hidden rounded-2xl border border-border/70 bg-card shadow-[0_1px_0_rgba(255,255,255,0.7)_inset,0_12px_32px_rgba(24,40,28,0.05)] ring-1 ring-black/[0.03] dark:ring-white/[0.05]">
-      <div className={cn('absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r', presentation.bar)} aria-hidden />
-
-      <div className="flex items-start gap-3 px-5 pt-5">
-        <span className={cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-xl', presentation.iconWrap)}>
-          <Icon className="h-5 w-5" aria-hidden />
+    <AdminSection
+      title={copy.adminTitle}
+      description={copy.description}
+      className="flex flex-col"
+      contentClassName="flex flex-1 flex-col gap-4 pt-0"
+    >
+      <div className="flex items-center gap-3 border-b border-border px-4 pb-4 sm:px-5">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
+          <Icon className="h-4 w-4" aria-hidden />
         </span>
-        <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">{presentation.kicker}</p>
-          <h2 className="mt-0.5 text-lg font-semibold tracking-tight">{copy.adminTitle}</h2>
-          <p className="mt-1 text-sm leading-6 text-muted-foreground">{copy.description}</p>
-        </div>
+        <p className="text-xs font-medium text-muted-foreground">{meta.kicker}</p>
       </div>
 
-      <div className="mx-5 mt-4 grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-2 gap-2 px-4 sm:px-5">
         {MOBILE_APP_PLATFORMS.map((item) => {
           const live = Boolean(slots[item]);
           const selected = platform === item;
@@ -395,12 +380,12 @@ function AppReleaseCard({
               type="button"
               onClick={() => setPlatform(item)}
               className={cn(
-                'rounded-xl border px-3 py-2 text-left transition-colors',
-                selected ? 'border-primary bg-primary/5' : 'border-border/70 bg-background hover:bg-muted/40',
+                'rounded-md border px-3 py-2 text-left transition-colors',
+                selected ? 'border-border bg-muted/50 ring-1 ring-border' : 'border-border bg-background hover:bg-muted/40',
               )}
             >
-              <span className="block text-sm font-semibold text-foreground">{item === 'ios' ? 'iOS' : 'Android'}</span>
-              <span className={cn('mt-0.5 block text-[11px] font-medium', live ? 'text-primary' : 'text-muted-foreground')}>
+              <span className="block text-sm font-medium text-foreground">{item === 'ios' ? 'iOS' : 'Android'}</span>
+              <span className={cn('mt-0.5 block text-[11px]', live ? 'text-foreground' : 'text-muted-foreground')}>
                 {live ? 'Live' : 'Not published'}
               </span>
             </button>
@@ -408,22 +393,22 @@ function AppReleaseCard({
         })}
       </div>
 
-      <div className="mx-5 mt-4">
+      <div className="px-4 sm:px-5">
         {loading && !release ? (
-          <div className="animate-pulse space-y-3 rounded-xl border border-border/70 bg-muted/30 px-4 py-4">
-            <div className="h-3 w-16 rounded-full bg-muted" />
-            <div className="h-4 w-3/4 rounded-full bg-muted" />
-            <div className="h-3 w-1/2 rounded-full bg-muted" />
+          <div className="animate-pulse space-y-3 rounded-lg border border-border bg-muted/30 px-4 py-4">
+            <div className="h-3 w-16 rounded bg-muted" />
+            <div className="h-4 w-3/4 rounded bg-muted" />
+            <div className="h-3 w-1/2 rounded bg-muted" />
           </div>
         ) : release ? (
-          <div className="rounded-xl border border-border/70 bg-muted/25 px-4 py-4">
+          <div className="rounded-lg border border-border bg-muted/20 px-4 py-4">
             <div className="flex items-center justify-between gap-3">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-primary">
-                <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />
+              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground">
+                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" aria-hidden />
                 Live
               </span>
               {release.versionLabel ? (
-                <span className="rounded-full border border-border/80 bg-background px-2.5 py-1 text-xs font-medium text-foreground">
+                <span className="rounded-md border border-border bg-background px-2 py-0.5 text-xs font-medium">
                   v{release.versionLabel}
                 </span>
               ) : null}
@@ -436,7 +421,9 @@ function AppReleaseCard({
               {release.updatedAt ? ` · Updated ${formatRelative(release.updatedAt)}` : ''}
             </p>
             {release.notes ? (
-              <p className="mt-3 line-clamp-3 whitespace-pre-wrap text-sm leading-6 text-muted-foreground">{release.notes}</p>
+              <p className="mt-3 line-clamp-3 whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">
+                {release.notes}
+              </p>
             ) : null}
             {release.downloadUrl ? (
               <Button
@@ -452,16 +439,16 @@ function AppReleaseCard({
             ) : null}
           </div>
         ) : (
-          <div className="rounded-xl border border-dashed border-border bg-muted/20 px-4 py-4">
+          <div className="rounded-lg border border-dashed border-border bg-muted/10 px-4 py-4">
             <p className="text-sm font-medium text-foreground">No build published</p>
-            <p className="mt-1 text-sm leading-6 text-muted-foreground">
+            <p className="mt-1 text-sm text-muted-foreground">
               {platformLabel} will show as coming soon until you publish a file.
             </p>
           </div>
         )}
       </div>
 
-      <div className="mt-5 flex flex-1 flex-col gap-4 border-t border-border/60 px-5 py-5">
+      <div className="mt-auto flex flex-1 flex-col gap-4 border-t border-border px-4 py-4 sm:px-5">
         <div className="space-y-2">
           <Label htmlFor={fileInputRefKey}>New {platformLabel} file</Label>
           <div
@@ -481,14 +468,14 @@ function AppReleaseCard({
               chooseFile(event.dataTransfer.files?.[0] ?? null);
             }}
             className={cn(
-              'flex w-full items-center gap-3 rounded-xl border border-dashed px-3 py-3 text-left transition-colors',
-              dragOver ? 'border-primary bg-primary/5' : 'border-border bg-background',
+              'flex w-full items-center gap-3 rounded-lg border border-dashed px-3 py-3 text-left transition-colors',
+              dragOver ? 'border-foreground/30 bg-muted/40' : 'border-border bg-background',
               fileError ? 'border-destructive/50' : '',
               busy !== null ? 'opacity-60' : '',
             )}
           >
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-              {file ? <FileArchive className="h-5 w-5" /> : <Upload className="h-5 w-5" />}
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
+              {file ? <FileArchive className="h-4 w-4" /> : <Upload className="h-4 w-4" />}
             </span>
             <button
               type="button"
@@ -506,7 +493,7 @@ function AppReleaseCard({
             {file ? (
               <button
                 type="button"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
                 aria-label="Clear selected file"
                 disabled={busy !== null}
                 onClick={() => {
@@ -560,25 +547,25 @@ function AppReleaseCard({
         {busy && busy !== 'remove' ? (
           <div className="space-y-2">
             <div className="h-1 overflow-hidden rounded-full bg-muted">
-              <div className="h-full w-1/2 animate-pulse rounded-full bg-primary" />
+              <div className="h-full w-1/2 animate-pulse rounded-full bg-foreground/20" />
             </div>
             <p className="text-xs text-muted-foreground">{busyLabel}</p>
           </div>
         ) : null}
 
-        <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
-          <Button type="button" onClick={() => void upload()} disabled={busy !== null || !file || Boolean(fileError)}>
+        <div className="flex flex-wrap items-center gap-2 pt-1">
+          <Button type="button" size="sm" onClick={() => void upload()} disabled={busy !== null || !file || Boolean(fileError)}>
             {busy && busy !== 'remove' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
             {release ? `Replace ${platformLabel}` : `Publish ${platformLabel}`}
           </Button>
           {release && !confirmRemove ? (
-            <Button type="button" variant="ghost" onClick={() => setConfirmRemove(true)} disabled={busy !== null}>
+            <Button type="button" variant="ghost" size="sm" onClick={() => setConfirmRemove(true)} disabled={busy !== null}>
               <Trash2 className="h-4 w-4" />
               Remove
             </Button>
           ) : null}
           {release && confirmRemove ? (
-            <div className="flex flex-wrap items-center gap-2 rounded-xl border border-destructive/25 bg-destructive/5 px-2 py-1.5">
+            <div className="flex flex-wrap items-center gap-2 rounded-lg border border-destructive/25 bg-destructive/[0.04] px-2 py-1.5">
               <span className="px-1 text-xs text-destructive">Remove the live build?</span>
               <Button type="button" variant="ghost" size="sm" onClick={() => setConfirmRemove(false)} disabled={busy !== null}>
                 Cancel
@@ -591,6 +578,6 @@ function AppReleaseCard({
           ) : null}
         </div>
       </div>
-    </section>
+    </AdminSection>
   );
 }

@@ -181,6 +181,22 @@ export async function listAllProductOrders(): Promise<ProductOrder[]> {
   return hydrateOrders((data ?? []) as OrderRow[]);
 }
 
+/** Date-scoped load for analytics (current + comparison windows). */
+export async function listProductOrdersCreatedBetween(
+  from: Date,
+  to: Date,
+): Promise<ProductOrder[]> {
+  const supabase = createAdminClient();
+  const { data, error } = await supabase
+    .from('product_orders')
+    .select(ORDER_SELECT)
+    .gte('created_at', from.toISOString())
+    .lte('created_at', to.toISOString())
+    .order('created_at', { ascending: false });
+  if (error) throw new Error(`Supabase list product orders failed: ${error.message}`);
+  return hydrateOrders((data ?? []) as OrderRow[]);
+}
+
 export async function listProductOrdersByCustomerId(customerId: string): Promise<ProductOrder[]> {
   const supabase = createAdminClient();
   const { data, error } = await supabase

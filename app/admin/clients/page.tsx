@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState, type KeyboardEvent } from 'react';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -24,8 +23,18 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty';
 import { Skeleton } from '@/components/ui/skeleton';
+import {
+  AdminEmpty,
+  AdminError,
+  AdminKpi,
+  AdminKpiGrid,
+  AdminPage,
+  AdminPageHeader,
+  AdminPageSkeleton,
+  AdminSection,
+} from '@/components/admin/ui';
+import { formatUgx } from '@/lib/format-ugx';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import {
@@ -74,11 +83,6 @@ type ClientDetail = {
   ratings: BuyerProviderRating[];
   payments: PaymentRecord[];
 };
-
-function formatMoneyUGX(amount: number): string {
-  const safe = Number.isFinite(amount) ? amount : 0;
-  return `UGX ${safe.toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
-}
 
 function formatDate(value: string | Date | null | undefined): string {
   if (!value) return '—';
@@ -156,7 +160,7 @@ function ClientMobileCard({
         </div>
         <div>
           <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Spend</p>
-          <p className="mt-0.5 font-medium tabular-nums text-foreground">{formatMoneyUGX(client.totalSpent)}</p>
+          <p className="mt-0.5 font-medium tabular-nums text-foreground">{formatUgx(client.totalSpent)}</p>
         </div>
         <div>
           <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Services</p>
@@ -340,153 +344,60 @@ export default function AdminClientsPage() {
   );
 
   if (loading) {
-    return (
-      <div className="mx-auto max-w-[1600px] space-y-5 px-4 pb-10 pt-2 sm:space-y-6 sm:px-8 sm:pb-16 sm:pt-4">
-        <div className="rounded-2xl border border-border/80 bg-linear-to-br from-primary/6 via-card to-card p-6 shadow-md ring-1 ring-black/4 dark:ring-white/6">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="min-w-0">
-              <Skeleton className="h-8 w-44" />
-              <Skeleton className="mt-3 h-4 w-[min(520px,100%)]" />
-            </div>
-            <Skeleton className="h-9 w-28 rounded-lg" />
-          </div>
-        </div>
-
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {Array.from({ length: 4 }).map((_, idx) => (
-            <Skeleton key={idx} className="h-24 rounded-xl" />
-          ))}
-        </div>
-
-        <Skeleton className="h-32 rounded-xl" />
-
-        <div className="overflow-hidden rounded-xl border border-border/80 bg-card shadow-sm ring-1 ring-black/4 dark:ring-white/6">
-          <div className="p-4">
-            <Skeleton className="h-6 w-44" />
-          </div>
-          <div className="space-y-3 p-4 pt-0">
-            {Array.from({ length: 8 }).map((_, idx) => (
-              <Skeleton key={idx} className="h-12 w-full rounded-lg" />
-            ))}
-          </div>
-        </div>
-      </div>
-    );
+    return <AdminPageSkeleton />;
   }
 
   const hasActiveFilters = query.trim().length > 0 || activeTab !== 'all' || sort !== 'recent';
 
   return (
-    <div className="mx-auto max-w-[1600px] space-y-6 px-4 pb-12 pt-2 md:space-y-6 md:px-8 md:pb-16 md:pt-4">
-      <div className="relative overflow-hidden rounded-2xl border border-border/80 bg-linear-to-br from-primary/[0.07] via-card to-card px-5 py-6 shadow-md ring-1 ring-black/4 dark:ring-white/6 md:px-8 md:py-7">
-        <div
-          className="pointer-events-none absolute -right-4 -top-16 h-44 w-44 rounded-full bg-primary/12 blur-3xl"
-          aria-hidden
-        />
-        <div className="relative flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-          <div className="flex gap-3">
-            <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary sm:flex">
-              <Users className="h-6 w-6" />
-            </div>
-            <div className="min-w-0">
-              <p className="text-xs font-medium text-primary">CRM</p>
-              <h1 className="mt-1 text-2xl font-bold tracking-tight text-foreground md:text-3xl">Clients</h1>
-              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-                Product buyers and service clients in one directory — search, segment by behavior, then open the drawer
-                for full history and profile edits.
-              </p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                <Badge variant="secondary" className="gap-1 font-normal">
-                  <Users className="h-3 w-3 opacity-70" aria-hidden />
-                  {metrics.total} total
-                </Badge>
-                <Badge variant="secondary" className="gap-1 font-normal">
-                  <ShoppingBag className="h-3 w-3 opacity-70" aria-hidden />
-                  {metrics.product + metrics.mixed} product
-                </Badge>
-                <Badge variant="secondary" className="gap-1 font-normal">
-                  <Wrench className="h-3 w-3 opacity-70" aria-hidden />
-                  {metrics.service + metrics.mixed} service
-                </Badge>
-              </div>
-            </div>
-          </div>
+    <AdminPage>
+      <AdminPageHeader
+        title="Clients"
+        description="Product buyers and service clients in one directory — search, segment by behavior, then open the drawer for full history and profile edits."
+        actions={
           <Button
             type="button"
             variant="outline"
             size="sm"
-            className="shrink-0 border-border/80 bg-background/80 lg:mt-1"
             disabled={fetching}
             onClick={() => void fetchClients({ q: query, segment: activeTab, sort })}
           >
             <RefreshCw className={cn('h-4 w-4', fetching && 'animate-spin')} aria-hidden />
             Refresh
           </Button>
-        </div>
-      </div>
+        }
+      />
 
-      {error ? (
-        <div
-          role="alert"
-          className="rounded-lg border border-destructive/35 bg-destructive/5 px-4 py-3 text-sm text-destructive"
-        >
-          {error}
-        </div>
-      ) : null}
+      {error ? <AdminError title="Could not load clients" description={error} /> : null}
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-        <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/6 p-4 shadow-sm sm:col-span-2 dark:bg-emerald-500/10 xl:col-span-2">
-          <div className="flex items-center gap-2 text-emerald-800 dark:text-emerald-400">
-            <CreditCard className="h-4 w-4 shrink-0" aria-hidden />
-            <span className="text-[11px] font-semibold uppercase tracking-wider">Product revenue (loaded)</span>
-          </div>
-          <p className="mt-2 text-2xl font-bold tabular-nums tracking-tight text-foreground">
-            {formatMoneyUGX(metrics.spent)}
-          </p>
-          <p className="mt-1 text-xs text-muted-foreground">Sum of totalSpent in current result set</p>
-        </div>
-        <div className="rounded-xl border border-amber-500/25 bg-amber-500/6 p-4 shadow-sm dark:bg-amber-500/10">
-          <div className="flex items-center gap-2 text-amber-800 dark:text-amber-400">
-            <Clock3 className="h-4 w-4 shrink-0" aria-hidden />
-            <span className="text-[11px] font-semibold uppercase tracking-wider">Open jobs</span>
-          </div>
-          <p className="mt-2 text-2xl font-bold tabular-nums text-foreground">{metrics.openJobs}</p>
-          <p className="mt-1 text-xs text-muted-foreground">Service requests in flight</p>
-        </div>
-        <div className="rounded-xl border border-sky-500/25 bg-sky-500/6 p-4 shadow-sm dark:bg-sky-500/10">
-          <div className="flex items-center gap-2 text-sky-800 dark:text-sky-300">
-            <ShoppingBag className="h-4 w-4 shrink-0" aria-hidden />
-            <span className="text-[11px] font-semibold uppercase tracking-wider">Product only</span>
-          </div>
-          <p className="mt-2 text-2xl font-bold tabular-nums text-foreground">{metrics.product}</p>
-        </div>
-        <div className="rounded-xl border border-violet-500/25 bg-violet-500/6 p-4 shadow-sm dark:bg-violet-500/10">
-          <div className="flex items-center gap-2 text-violet-800 dark:text-violet-300">
-            <Wrench className="h-4 w-4 shrink-0" aria-hidden />
-            <span className="text-[11px] font-semibold uppercase tracking-wider">Service only</span>
-          </div>
-          <p className="mt-2 text-2xl font-bold tabular-nums text-foreground">{metrics.service}</p>
-        </div>
-        <div className="rounded-xl border border-fuchsia-500/20 bg-fuchsia-500/6 p-4 shadow-sm dark:bg-fuchsia-500/10">
-          <div className="flex items-center gap-2 text-fuchsia-800 dark:text-fuchsia-300">
-            <Filter className="h-4 w-4 shrink-0" aria-hidden />
-            <span className="text-[11px] font-semibold uppercase tracking-wider">Mixed / inactive</span>
-          </div>
-          <p className="mt-2 text-lg font-bold tabular-nums text-foreground">
-            {metrics.mixed} <span className="text-muted-foreground">·</span> {metrics.inactive}
-          </p>
-          <p className="mt-1 text-xs text-muted-foreground">Cross-channel · no activity</p>
-        </div>
-      </div>
+      <AdminKpiGrid cols={5} className="xl:grid-cols-6">
+        <AdminKpi
+          className="sm:col-span-2 xl:col-span-2"
+          label="Product revenue (loaded)"
+          value={formatUgx(metrics.spent)}
+          sub="Sum of totalSpent in current result set"
+          icon={CreditCard}
+        />
+        <AdminKpi
+          label="Open jobs"
+          value={String(metrics.openJobs)}
+          sub="Service requests in flight"
+          icon={Clock3}
+        />
+        <AdminKpi label="Product only" value={String(metrics.product)} sub={`${metrics.total} in view`} icon={ShoppingBag} />
+        <AdminKpi label="Service only" value={String(metrics.service)} icon={Wrench} />
+        <AdminKpi
+          label="Mixed / inactive"
+          value={`${metrics.mixed} · ${metrics.inactive}`}
+          sub="Cross-channel · no activity"
+          icon={Filter}
+        />
+      </AdminKpiGrid>
 
-      <Card className="border-border/80 shadow-sm ring-1 ring-black/4 dark:ring-white/6">
-        <CardHeader className="space-y-1 pb-4">
-          <CardTitle className="text-base font-semibold tracking-tight">Search &amp; sort</CardTitle>
-          <CardDescription className="text-xs sm:text-sm">
-            Debounced server query. Sort applies within the selected segment tab below.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
+      <AdminSection
+        title="Search & sort"
+        description="Debounced server query. Sort applies within the selected segment tab below."
+      >
           <div className="grid gap-4 lg:grid-cols-12">
             <div className="space-y-2 lg:col-span-6">
               <Label htmlFor="clients-search" className="text-xs font-medium text-muted-foreground">
@@ -554,8 +465,7 @@ export default function AdminClientsPage() {
             <p className="hidden sm:block">Row or Enter opens the profile drawer.</p>
             <p className="sm:hidden">Tap a card for the drawer.</p>
           </div>
-        </CardContent>
-      </Card>
+      </AdminSection>
 
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as typeof activeTab)}>
         <div className="no-print -mx-1 overflow-x-auto pb-2 [scrollbar-width:thin]">
@@ -594,40 +504,34 @@ export default function AdminClientsPage() {
         </div>
 
         <TabsContent value={activeTab} className="mt-4 focus-visible:outline-none">
-          <section
-            className={cn(
-              'overflow-hidden rounded-xl border border-border/80 bg-card shadow-sm ring-1 ring-black/4 transition-opacity dark:ring-white/6',
-              fetching && 'opacity-75',
-            )}
+          <AdminSection
+            flush
+            className={cn('transition-opacity', fetching && 'opacity-75')}
             aria-busy={fetching}
             aria-live="polite"
           >
             <div className="md:hidden">
               {clients.length === 0 ? (
-                <div className="p-4">
-                  <Empty className="border-border/60 bg-background">
-                    <EmptyHeader>
-                      <EmptyMedia variant="icon">
-                        <Users className="h-5 w-5" />
-                      </EmptyMedia>
-                      <EmptyTitle>No clients found</EmptyTitle>
-                      <EmptyDescription>Try another search or clear filters.</EmptyDescription>
-                    </EmptyHeader>
-                    <EmptyContent>
-                      <Button
-                        type="button"
-                        onClick={() => {
-                          setQuery('');
-                          setSort('recent');
-                          setActiveTab('all');
-                        }}
-                        className="touch-manipulation"
-                      >
-                        Reset view
-                      </Button>
-                    </EmptyContent>
-                  </Empty>
-                </div>
+                <AdminEmpty
+                  icon={Users}
+                  title="No clients found"
+                  description="Try another search or clear filters."
+                  action={
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setQuery('');
+                        setSort('recent');
+                        setActiveTab('all');
+                      }}
+                      className="touch-manipulation"
+                    >
+                      Reset view
+                    </Button>
+                  }
+                />
               ) : (
                 <div className="divide-y divide-border">
                   {clients.map((client) => (
@@ -659,18 +563,16 @@ export default function AdminClientsPage() {
                 <TableBody>
                   {clients.length === 0 ? (
                     <TableRow>
-                      <TableCell colSpan={7} className="p-6">
-                        <Empty className="border-border/60 bg-background">
-                          <EmptyHeader>
-                            <EmptyMedia variant="icon">
-                              <Users className="h-5 w-5" />
-                            </EmptyMedia>
-                            <EmptyTitle>No clients found</EmptyTitle>
-                            <EmptyDescription>Try a different search term or clear filters.</EmptyDescription>
-                          </EmptyHeader>
-                          <EmptyContent>
+                      <TableCell colSpan={7} className="p-0">
+                        <AdminEmpty
+                          icon={Users}
+                          title="No clients found"
+                          description="Try a different search term or clear filters."
+                          action={
                             <Button
                               type="button"
+                              variant="outline"
+                              size="sm"
                               onClick={() => {
                                 setQuery('');
                                 setSort('recent');
@@ -679,8 +581,8 @@ export default function AdminClientsPage() {
                             >
                               Reset view
                             </Button>
-                          </EmptyContent>
-                        </Empty>
+                          }
+                        />
                       </TableCell>
                     </TableRow>
                   ) : (
@@ -699,7 +601,7 @@ export default function AdminClientsPage() {
                           tabIndex={0}
                           className={cn(
                             'group cursor-pointer border-border/60 transition-colors hover:bg-muted/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/80',
-                            isActive && 'bg-primary/6',
+                            isActive && 'bg-muted/50',
                           )}
                           onClick={go}
                           onKeyDown={onRowKeyDown}
@@ -731,7 +633,7 @@ export default function AdminClientsPage() {
                           <TableCell className="hidden align-middle sm:table-cell">
                             <p className="font-medium tabular-nums text-foreground">{client.totalOrders}</p>
                             <p className="text-xs tabular-nums text-muted-foreground">
-                              {formatMoneyUGX(client.totalSpent)}
+                              {formatUgx(client.totalSpent)}
                             </p>
                           </TableCell>
                           <TableCell className="hidden align-middle sm:table-cell">
@@ -766,7 +668,7 @@ export default function AdminClientsPage() {
                 </TableBody>
               </Table>
             </div>
-          </section>
+          </AdminSection>
         </TabsContent>
       </Tabs>
 
@@ -877,7 +779,7 @@ export default function AdminClientsPage() {
                     <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Total spent (products)</p>
                     <div className="mt-1 flex items-center gap-1">
                       <CreditCard className="h-3 w-3 text-muted-foreground" />
-                      <p className="text-sm font-medium text-foreground">{formatMoneyUGX(detail.customer.totalSpent)}</p>
+                      <p className="text-sm font-medium text-foreground">{formatUgx(detail.customer.totalSpent)}</p>
                     </div>
                   </div>
                   <div className="rounded-md border border-border/70 bg-background px-3 py-2">
@@ -1057,7 +959,7 @@ export default function AdminClientsPage() {
                               <div key={o.id} className="rounded-lg border border-border/70 bg-background px-3 py-2">
                                 <div className="flex items-center justify-between gap-2">
                                   <p className="text-sm font-medium text-foreground">#{o.id.slice(0, 8)}</p>
-                                  <p className="text-sm font-semibold text-foreground tabular-nums">{formatMoneyUGX(o.total)}</p>
+                                  <p className="text-sm font-semibold text-foreground tabular-nums">{formatUgx(o.total)}</p>
                                 </div>
                                 <p className="mt-1 text-xs text-muted-foreground">
                                   {o.status} • {formatDate(o.createdAt)}
@@ -1121,7 +1023,7 @@ export default function AdminClientsPage() {
           </div>
         </SheetContent>
       </Sheet>
-    </div>
+    </AdminPage>
   );
 }
 

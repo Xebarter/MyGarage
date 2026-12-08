@@ -2,10 +2,19 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Menu, Package } from 'lucide-react';
+import { Plus_Jakarta_Sans } from 'next/font/google';
+import { Menu } from 'lucide-react';
 import { AdminSidebar } from '@/components/admin-sidebar';
 import { AdminPushAlerts } from '@/components/admin/admin-push-alerts';
 import { Toaster } from '@/components/ui/sonner';
+import { cn } from '@/lib/utils';
+
+const adminFont = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-admin',
+  display: 'swap',
+});
 
 export function AdminDashboardShell({ children }: { children: React.ReactNode }) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -41,30 +50,38 @@ export function AdminDashboardShell({ children }: { children: React.ReactNode })
   }, [mobileNavOpen, closeMobile]);
 
   return (
-    <div className="flex h-screen overflow-hidden bg-gradient-to-b from-background via-background to-muted/25 print:block print:h-auto print:overflow-visible print:bg-white">
-      <header className="no-print fixed top-0 left-0 right-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b border-border/80 bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/80 md:hidden">
+    <div
+      data-admin-theme
+      className={cn(
+        adminFont.variable,
+        'flex h-screen overflow-hidden bg-background text-foreground print:block print:h-auto print:overflow-visible print:bg-white',
+      )}
+    >
+      <header className="no-print fixed top-0 left-0 right-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b border-border bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/90 md:hidden">
         <button
           type="button"
           onClick={() => setMobileNavOpen(true)}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-foreground hover:bg-accent hover:text-accent-foreground"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-md text-foreground transition-colors hover:bg-muted"
           aria-expanded={mobileNavOpen}
           aria-controls="admin-dashboard-nav"
           aria-label="Open admin menu"
         >
-          <Menu className="h-6 w-6" />
+          <Menu className="h-5 w-5" />
         </button>
-        <Link href="/admin" className="flex min-w-0 items-center gap-2 font-semibold text-foreground">
-          <Package className="h-6 w-6 shrink-0 text-primary" />
-          <span className="truncate">
-            MyGarage
-            <span className="ml-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Ops</span>
+        <Link href="/admin" className="flex min-w-0 items-center gap-2 font-semibold tracking-tight text-foreground">
+          <span className="truncate text-[15px]">MyGarage</span>
+          <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+            Ops
           </span>
         </Link>
       </header>
 
       <AdminSidebar mobileOpen={mobileNavOpen} onMobileClose={closeMobile} />
 
-      <main data-page-scroll className="min-h-0 flex-1 overflow-y-auto pt-14 md:pt-0 print:h-auto print:overflow-visible print:pt-0">
+      <main
+        data-page-scroll
+        className="min-h-0 flex-1 overflow-y-auto pt-14 md:pt-0 print:h-auto print:overflow-visible print:pt-0"
+      >
         {children}
         <div className="no-print">
           <AdminPushAlerts />

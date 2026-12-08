@@ -3,12 +3,12 @@ import type { BuyerServiceRequest } from "@/lib/supabase/buyer-services-repo";
 import type { BuyerSupportTicket } from "@/lib/supabase/buyer-support-tickets-repo";
 import {
   getDisbursementRecords,
-  getOrders,
   getPaymentRecords,
 } from "@/lib/db";
 import * as buyerServicesRepo from "@/lib/supabase/buyer-services-repo";
 import * as buyerSupportTicketsRepo from "@/lib/supabase/buyer-support-tickets-repo";
 import * as customersRepo from "@/lib/supabase/customers-repo";
+import * as productOrdersRepo from "@/lib/supabase/product-orders-repo";
 import * as productsRepo from "@/lib/supabase/products-repo";
 import * as promotionsRepo from "@/lib/supabase/promotions-repo";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -304,13 +304,24 @@ export async function getComprehensiveAdminAnalytics(
       noteOptionalLoadFailure(dataNotes, "Vendors", err);
       return [] as Vendor[];
     }),
-    getOrders(),
+    productOrdersRepo
+      .listProductOrdersCreatedBetween(prev.from, to)
+      .catch((err) => {
+        noteOptionalLoadFailure(dataNotes, "Product orders", err);
+        return [] as Order[];
+      }),
     buyerServicesRepo.listAllBuyerServiceRequests().catch((err) => {
       noteOptionalLoadFailure(dataNotes, "Service requests", err);
       return [] as BuyerServiceRequest[];
     }),
-    getPaymentRecords(),
-    getDisbursementRecords(),
+    getPaymentRecords().catch((err) => {
+      noteOptionalLoadFailure(dataNotes, "Payment records", err);
+      return [];
+    }),
+    getDisbursementRecords().catch((err) => {
+      noteOptionalLoadFailure(dataNotes, "Disbursements", err);
+      return [];
+    }),
     buyerSupportTicketsRepo.listAllBuyerSupportTickets().catch((err) => {
       noteOptionalLoadFailure(dataNotes, "Support tickets", err);
       return [] as BuyerSupportTicket[];

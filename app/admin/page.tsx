@@ -30,14 +30,19 @@ import {
   AnalyticsMetricCard,
   AnalyticsPageSkeleton,
   AnalyticsSectionCard,
+  ANALYTICS_CHART_COLORS,
 } from '@/components/admin/admin-analytics-ui';
+import {
+  AdminError,
+  AdminFilterChips,
+  AdminKpiGrid,
+  AdminPage,
+  AdminPageHeader,
+} from '@/components/admin/ui';
 import { formatProductPriceLabel } from '@/lib/product-variants';
 import { formatUgx } from '@/lib/format-ugx';
 import type { Product } from '@/lib/db';
 import { cn } from '@/lib/utils';
-
-const CHART_EMERALD = '#0E9A6A';
-const CHART_GOLD = '#C4A35A';
 
 type TrendRange = '3m' | '6m';
 
@@ -69,12 +74,12 @@ const QUICK_LINKS = [
 
 function statusFill(status: string): string {
   const key = status.toLowerCase();
-  if (key.includes('cancel') || key.includes('fail')) return '#9AA59D';
-  if (key.includes('deliver') || key.includes('complete') || key.includes('paid')) return CHART_EMERALD;
-  if (key.includes('ship') || key.includes('progress')) return '#3D9B78';
-  if (key.includes('process')) return '#5B8DEF';
-  if (key.includes('pend')) return CHART_GOLD;
-  return '#7A8B82';
+  if (key.includes('cancel') || key.includes('fail')) return ANALYTICS_CHART_COLORS[5];
+  if (key.includes('deliver') || key.includes('complete') || key.includes('paid')) return ANALYTICS_CHART_COLORS[0];
+  if (key.includes('ship') || key.includes('progress')) return ANALYTICS_CHART_COLORS[3];
+  if (key.includes('process')) return ANALYTICS_CHART_COLORS[1];
+  if (key.includes('pend')) return ANALYTICS_CHART_COLORS[4];
+  return ANALYTICS_CHART_COLORS[2];
 }
 
 function periodChangePct(values: number[]): number | null {
@@ -94,9 +99,8 @@ function formatAxisMoney(value: number): string {
 const chartTooltipStyle = {
   background: 'var(--card)',
   border: '1px solid var(--border)',
-  borderRadius: 12,
+  borderRadius: 8,
   fontSize: 12,
-  boxShadow: '0 8px 24px rgba(18, 36, 28, 0.08)',
 };
 
 export default function AdminDashboard() {
@@ -212,138 +216,109 @@ export default function AdminDashboard() {
 
   if (!analytics) {
     return (
-      <div className="mx-auto flex min-h-[60vh] max-w-lg flex-col items-center justify-center px-6 text-center">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">Operations</p>
-        <h1 className="mt-2 text-2xl font-extrabold tracking-tight">Could not load the command center</h1>
-        <p className="mt-2 text-sm text-muted-foreground">{error || 'Try again in a moment.'}</p>
-        <Button className="mt-5" onClick={() => void load()}>
-          Retry
-        </Button>
-      </div>
+      <AdminPage>
+        <AdminPageHeader title="Dashboard" description={error || 'Try again in a moment.'} />
+        <Button onClick={() => void load()}>Retry</Button>
+      </AdminPage>
     );
   }
 
   return (
-    <div className="mx-auto max-w-[1600px] space-y-6 px-4 py-5 sm:px-6 md:px-8 md:py-8">
-      <header className="relative overflow-hidden rounded-2xl border border-primary/15 bg-gradient-to-br from-primary/[0.12] via-[#FFF6EA] to-card px-5 py-5 shadow-sm sm:px-7 sm:py-6">
-        <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-[#E8C56B]/25 blur-2xl" aria-hidden />
-        <div className="absolute inset-x-0 top-0 h-[3px] bg-[#E8C56B]" aria-hidden />
-        <div className="relative flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">Operations</p>
-            <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-foreground md:text-[1.85rem]">
-              Command center
-            </h1>
-            <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-muted-foreground">
-              Live snapshot of revenue, orders, and catalog health. Open a lane below when something needs attention.
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded-full border border-border/80 bg-background/80 p-0.5 shadow-sm">
-              {(['3m', '6m'] as const).map((value) => (
-                <button
-                  key={value}
-                  type="button"
-                  onClick={() => setTrendRange(value)}
-                  className={cn(
-                    'rounded-full px-3 py-1.5 text-xs font-semibold transition',
-                    trendRange === value
-                      ? 'bg-primary text-primary-foreground shadow-sm'
-                      : 'text-muted-foreground hover:text-foreground',
-                  )}
-                >
-                  {value === '3m' ? '3 months' : '6 months'}
-                </button>
-              ))}
-            </div>
+    <AdminPage>
+      <AdminPageHeader
+        title="Dashboard"
+        description="Live snapshot of revenue, orders, and catalog health."
+        actions={
+          <>
+            <AdminFilterChips
+              size="sm"
+              value={trendRange}
+              onChange={(v) => setTrendRange(v as TrendRange)}
+              options={[
+                { value: '3m', label: '3 months' },
+                { value: '6m', label: '6 months' },
+              ]}
+            />
             <Button
               type="button"
               variant="outline"
               size="sm"
               disabled={refreshing}
-              className="h-9"
               onClick={() => void load()}
             >
               <RefreshCw className={cn('h-4 w-4', refreshing && 'animate-spin')} aria-hidden />
               Refresh
             </Button>
-            <Button asChild size="sm" className="h-9">
+            <Button asChild size="sm">
               <Link href="/admin/analytics">
                 Full analytics
                 <ArrowUpRight className="h-4 w-4" aria-hidden />
               </Link>
             </Button>
-          </div>
-        </div>
-      </header>
+          </>
+        }
+      />
 
       {error ? (
-        <p className="rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
-          {error}
-        </p>
+        <AdminError title="Partial refresh failed" description={error} />
       ) : null}
 
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-5">
+      <AdminKpiGrid cols={5}>
         <AnalyticsMetricCard
           label="Revenue"
           value={formatUgx(analytics.totalRevenue)}
           sub={`AOV ${formatUgx(analytics.averageOrderValue)}`}
           icon={Banknote}
-          accent="primary"
           trend={revenueChange == null ? undefined : { pct: revenueChange, label: 'vs prior month' }}
         />
         <AnalyticsMetricCard
           label="Orders"
           value={analytics.totalOrders.toLocaleString('en-UG')}
           icon={ShoppingCart}
-          accent="emerald"
           trend={ordersChange == null ? undefined : { pct: ordersChange, label: 'vs prior month' }}
         />
         <AnalyticsMetricCard
           label="Avg. order"
           value={formatUgx(analytics.averageOrderValue)}
           icon={Banknote}
-          accent="amber"
         />
         <AnalyticsMetricCard
           label="Customers"
           value={analytics.totalCustomers.toLocaleString('en-UG')}
           icon={Users}
-          accent="teal"
         />
         <AnalyticsMetricCard
           label="Products"
           value={analytics.totalProducts.toLocaleString('en-UG')}
           icon={Package}
-          accent="sky"
           className="col-span-2 xl:col-span-1"
         />
-      </div>
+      </AdminKpiGrid>
 
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
         {QUICK_LINKS.map((item) => (
           <Link
             key={item.href}
             href={item.href}
-            className="group flex items-center gap-3 rounded-xl border border-border/70 bg-card px-3.5 py-3 shadow-sm ring-1 ring-black/[0.03] transition hover:border-primary/30 hover:shadow-md"
+            className="group flex items-center gap-3 rounded-lg border border-border bg-card px-3 py-2.5 transition-colors hover:bg-muted/50"
           >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
               <item.icon className="h-4 w-4" aria-hidden />
             </span>
             <span className="min-w-0">
-              <span className="block truncate text-sm font-semibold text-foreground">{item.label}</span>
+              <span className="block truncate text-[13px] font-medium text-foreground">{item.label}</span>
               <span className="hidden truncate text-[11px] text-muted-foreground sm:block">{item.hint}</span>
             </span>
-            <ArrowUpRight className="ml-auto h-4 w-4 shrink-0 text-muted-foreground transition group-hover:text-primary" aria-hidden />
+            <ArrowUpRight
+              className="ml-auto h-3.5 w-3.5 shrink-0 text-muted-foreground opacity-0 transition group-hover:opacity-100"
+              aria-hidden
+            />
           </Link>
         ))}
       </div>
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <AnalyticsSectionCard
-          title="Revenue"
-          description={`Last ${rangeLabel} · amounts in UGX`}
-        >
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <AnalyticsSectionCard title="Revenue" description={`Last ${rangeLabel} · amounts in UGX`}>
           {revenueData.length === 0 ? (
             <EmptyChart message="No revenue history yet." />
           ) : (
@@ -351,7 +326,13 @@ export default function AdminDashboard() {
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={revenueData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
-                  <XAxis dataKey="name" tick={{ fontSize: 11 }} stroke="var(--muted-foreground)" tickLine={false} axisLine={false} />
+                  <XAxis
+                    dataKey="name"
+                    tick={{ fontSize: 11 }}
+                    stroke="var(--muted-foreground)"
+                    tickLine={false}
+                    axisLine={false}
+                  />
                   <YAxis
                     tick={{ fontSize: 11 }}
                     stroke="var(--muted-foreground)"
@@ -367,9 +348,9 @@ export default function AdminDashboard() {
                   <Line
                     type="monotone"
                     dataKey="revenue"
-                    stroke={CHART_EMERALD}
-                    strokeWidth={2.5}
-                    dot={{ r: 3, fill: CHART_EMERALD, strokeWidth: 0 }}
+                    stroke={ANALYTICS_CHART_COLORS[0]}
+                    strokeWidth={2}
+                    dot={{ r: 3, fill: ANALYTICS_CHART_COLORS[0], strokeWidth: 0 }}
                     activeDot={{ r: 5 }}
                   />
                 </LineChart>
@@ -386,7 +367,13 @@ export default function AdminDashboard() {
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={ordersTrendData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
-                  <XAxis dataKey="name" tick={{ fontSize: 11 }} stroke="var(--muted-foreground)" tickLine={false} axisLine={false} />
+                  <XAxis
+                    dataKey="name"
+                    tick={{ fontSize: 11 }}
+                    stroke="var(--muted-foreground)"
+                    tickLine={false}
+                    axisLine={false}
+                  />
                   <YAxis
                     allowDecimals={false}
                     tick={{ fontSize: 11 }}
@@ -399,7 +386,12 @@ export default function AdminDashboard() {
                     contentStyle={chartTooltipStyle}
                     formatter={(value) => [Number(value).toLocaleString('en-UG'), 'Orders']}
                   />
-                  <Bar dataKey="orders" fill={CHART_GOLD} radius={[8, 8, 0, 0]} maxBarSize={48} />
+                  <Bar
+                    dataKey="orders"
+                    fill={ANALYTICS_CHART_COLORS[1]}
+                    radius={[6, 6, 0, 0]}
+                    maxBarSize={40}
+                  />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -407,7 +399,7 @@ export default function AdminDashboard() {
         </AnalyticsSectionCard>
       </div>
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <AnalyticsSectionCard title="Order mix" description="Where live orders sit in the pipeline">
           {orderStatusData.length === 0 ? (
             <EmptyChart message="No orders to classify yet." />
@@ -440,10 +432,13 @@ export default function AdminDashboard() {
                 {orderStatusData.map((row) => (
                   <li key={row.name} className="flex items-center justify-between gap-3 text-sm">
                     <span className="flex min-w-0 items-center gap-2">
-                      <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: row.fill }} />
-                      <span className="truncate">{row.name}</span>
+                      <span
+                        className="h-2 w-2 shrink-0 rounded-full"
+                        style={{ backgroundColor: row.fill }}
+                      />
+                      <span className="truncate text-muted-foreground">{row.name}</span>
                     </span>
-                    <span className="tabular-nums font-semibold">{row.value}</span>
+                    <span className="font-medium tabular-nums">{row.value}</span>
                   </li>
                 ))}
               </ul>
@@ -455,41 +450,46 @@ export default function AdminDashboard() {
           {analytics.topProducts.length === 0 ? (
             <EmptyChart message="No product sales to rank yet." />
           ) : (
-            <ol className="space-y-1">
+            <ol className="space-y-0.5">
               {analytics.topProducts.slice(0, 5).map((product, index) => (
                 <li
                   key={product.id}
-                  className="flex items-center gap-3 rounded-xl px-2 py-2.5 transition hover:bg-muted/40"
+                  className="flex items-center gap-3 rounded-md px-2 py-2 transition-colors hover:bg-muted/50"
                 >
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-xs font-bold tabular-nums text-primary">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded text-[11px] font-semibold tabular-nums text-muted-foreground">
                     {index + 1}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-foreground">{product.name}</p>
-                    <p className="text-xs text-muted-foreground">{product.sales.toLocaleString('en-UG')} sales</p>
+                    <p className="truncate text-sm font-medium text-foreground">{product.name}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {product.sales.toLocaleString('en-UG')} sales
+                    </p>
                   </div>
-                  <span className="shrink-0 text-sm font-semibold tabular-nums">
-                    {formatProductPriceLabel(product as Product)}
+                  <span className="shrink-0 text-sm font-medium tabular-nums">
+                    {formatProductPriceLabel(product as unknown as Product)}
                   </span>
                 </li>
               ))}
             </ol>
           )}
-          <div className="mt-3 border-t border-border/60 pt-3">
-            <Link href="/admin/products" className="inline-flex items-center gap-1 text-sm font-semibold text-primary">
+          <div className="mt-3 border-t border-border pt-3">
+            <Link
+              href="/admin/products"
+              className="inline-flex items-center gap-1 text-sm font-medium text-primary"
+            >
               Open catalog
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
             </Link>
           </div>
         </AnalyticsSectionCard>
       </div>
-    </div>
+    </AdminPage>
   );
 }
 
 function EmptyChart({ message }: { message: string }) {
   return (
-    <div className="flex h-[220px] items-center justify-center rounded-xl border border-dashed border-border/80 bg-muted/20 px-4 text-center text-sm text-muted-foreground">
+    <div className="flex h-[220px] items-center justify-center rounded-lg border border-dashed border-border bg-muted/30 px-4 text-center text-sm text-muted-foreground">
       {message}
     </div>
   );

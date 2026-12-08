@@ -13,7 +13,7 @@ function NewInvoiceInner() {
 
 export default function NewAdminInvoicePage() {
   return (
-    <div className="mx-auto max-w-[1400px] px-4 py-5 md:px-8 md:py-7">
+    <div className="mx-auto max-w-[1400px] px-4 py-6 md:px-8 md:py-8">
       <Suspense fallback={<div className="py-20 text-center text-sm text-muted-foreground">Loading…</div>}>
         <NewInvoiceInner />
       </Suspense>

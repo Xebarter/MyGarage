@@ -1,15 +1,25 @@
-'use client';
+import Link from 'next/link';
+import { AdminEmpty, AdminPage, AdminPageHeader, AdminSection } from '@/components/admin/ui';
+import { Button } from '@/components/ui/button';
 
 export default function InventoryPage() {
   return (
-    <div className="p-8">
-      <h1 className="mb-2 text-3xl font-bold text-foreground">Inventory Monitoring Removed</h1>
-      <p className="text-muted-foreground">
-        This application no longer tracks product stock levels. Use the Products page to manage listings and pricing.
-      </p>
-      <div className="mt-6 rounded-lg border border-border bg-card p-4 text-sm text-muted-foreground">
-        No stock alerts, stock edits, or stock-based availability checks are active.
-      </div>
-    </div>
+    <AdminPage>
+      <AdminPageHeader
+        title="Inventory"
+        description="Stock monitoring is not part of this console."
+      />
+      <AdminSection>
+        <AdminEmpty
+          title="Inventory monitoring removed"
+          description="Use Products to manage listings and pricing. No stock alerts or stock-based availability checks are active."
+          action={
+            <Button asChild size="sm">
+              <Link href="/admin/products">Open products</Link>
+            </Button>
+          }
+        />
+      </AdminSection>
+    </AdminPage>
   );
 }

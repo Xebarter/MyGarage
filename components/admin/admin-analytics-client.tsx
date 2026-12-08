@@ -488,7 +488,7 @@ function NoSalesListingsExplorer({
           </SelectContent>
         </Select>
         {query.trim() !== '' || categoryFilter !== '__all__' ? (
-          <Button type="button" variant="ghost" size="sm" className="h-10 shrink-0 rounded-full" onClick={clearFilters}>
+          <Button type="button" variant="ghost" size="sm" className="h-10 shrink-0" onClick={clearFilters}>
             Clear
           </Button>
         ) : null}
@@ -498,7 +498,7 @@ function NoSalesListingsExplorer({
         <div className="rounded-xl border border-dashed border-border/70 px-6 py-12 text-center">
           <p className="text-sm font-medium text-foreground">No listings match these filters</p>
           <p className="mt-1 text-xs text-muted-foreground">Clear search or pick another category.</p>
-          <Button type="button" variant="secondary" size="sm" className="mt-4 rounded-full" onClick={clearFilters}>
+          <Button type="button" variant="secondary" size="sm" className="mt-4" onClick={clearFilters}>
             Clear filters
           </Button>
         </div>
@@ -542,7 +542,7 @@ function NoSalesListingsExplorer({
                         type="button"
                         variant="ghost"
                         size="sm"
-                        className="h-8 rounded-full px-2 text-[11px] font-medium"
+                        className="h-8 rounded-md px-2 text-[11px] font-medium"
                         onClick={() => copyProductId(p.id)}
                       >
                         Copy ID
@@ -2228,8 +2228,8 @@ export function AdminAnalyticsClient() {
   if (!data) {
     return (
       <div className="mx-auto flex min-h-[55vh] max-w-lg flex-col items-center justify-center gap-6 px-6 py-16 text-center">
-        <div className="rounded-2xl border border-destructive/25 bg-destructive/5 p-6 text-destructive shadow-sm ring-1 ring-destructive/10">
-          <AlertTriangle className="mx-auto h-10 w-10" />
+        <div className="rounded-lg border border-destructive/25 bg-destructive/5 p-5 text-destructive">
+          <AlertTriangle className="mx-auto h-8 w-8" />
         </div>
         <div className="space-y-2">
           <p className="text-lg font-semibold tracking-tight text-foreground">Couldn&apos;t load analytics</p>
@@ -2237,7 +2237,7 @@ export function AdminAnalyticsClient() {
             {error ?? 'No data returned. Verify Supabase connectivity and try again.'}
           </p>
         </div>
-        <Button type="button" size="lg" className="gap-2 shadow-sm" onClick={() => load()}>
+        <Button type="button" onClick={() => load()}>
           <RefreshCw className="h-4 w-4" />
           Retry
         </Button>
@@ -2247,17 +2247,13 @@ export function AdminAnalyticsClient() {
 
   return (
     <div
-      className="relative mx-auto max-w-[1600px] px-4 pb-16 pt-3 md:px-8 md:pb-20 md:pt-5 print:p-4"
+      className="relative mx-auto max-w-[1400px] space-y-6 px-4 py-6 md:px-8 md:py-8 print:p-4"
       id="admin-analytics-root"
     >
-      <div
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[28rem] bg-[radial-gradient(ellipse_at_top,oklch(0.6_0.14_162_/_0.09),transparent_58%)]"
-        aria-hidden
-      />
       {error && data ? (
         <div
           role="alert"
-          className="no-print mb-4 flex flex-col gap-3 rounded-2xl border border-amber-500/30 bg-card px-4 py-3 shadow-sm sm:flex-row sm:items-center sm:justify-between"
+          className="no-print flex flex-col gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
         >
           <p className="text-sm text-foreground">
             {error} Showing the last successful load. Adjust filters or retry.
@@ -2269,69 +2265,64 @@ export function AdminAnalyticsClient() {
         </div>
       ) : null}
 
-      <div className="no-print mb-6 space-y-4">
-        <div className="overflow-hidden rounded-[1.6rem] border border-border/60 bg-card/85 px-5 py-6 shadow-[0_1px_0_rgba(255,255,255,0.7)_inset,0_18px_50px_rgba(24,40,28,0.06)] ring-1 ring-black/[0.03] dark:bg-card/80 dark:shadow-[0_20px_50px_rgba(0,0,0,0.28)] dark:ring-white/[0.05] md:px-8 md:py-7">
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-            <div className="max-w-2xl">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-primary">Command center</p>
-              <h1 className="mt-2 text-3xl font-semibold tracking-tight text-foreground md:text-[2.15rem]">
-                Platform analytics
-              </h1>
-              <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">
-                Revenue, services, vendors, and operations for the selected window. Estimates are labeled in data
-                assumptions.
-              </p>
-              <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="h-1.5 w-1.5 rounded-full bg-primary shadow-[0_0_0_3px_oklch(0.6_0.14_162_/_0.2)]" />
-                  Live · {lastUpdatedLabel}
+      <div className="no-print space-y-4">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div className="max-w-2xl space-y-1">
+            <h1 className="text-[1.5rem] font-semibold tracking-tight text-foreground md:text-[1.65rem]">
+              Analytics
+            </h1>
+            <p className="max-w-xl text-sm leading-relaxed text-muted-foreground">
+              Revenue, services, vendors, and operations for the selected window. Estimates are labeled in data
+              assumptions.
+            </p>
+            <p className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-2 text-xs text-muted-foreground">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+                Live · {lastUpdatedLabel}
+              </span>
+              {refreshing ? (
+                <span className="inline-flex items-center gap-1 text-primary">
+                  <RefreshCw className="h-3.5 w-3.5 animate-spin" />
+                  Refreshing
                 </span>
-                {refreshing ? (
-                  <span className="inline-flex items-center gap-1 text-primary">
-                    <RefreshCw className="h-3.5 w-3.5 animate-spin" />
-                    Refreshing
-                  </span>
-                ) : null}
-                {autoRefresh ? <span>Auto-refresh on</span> : null}
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => load()}
-                disabled={refreshing}
-                className="rounded-full border-border/80 bg-background/80"
-              >
-                <RefreshCw className={cn('h-4 w-4', refreshing && 'animate-spin')} />
-                Refresh
-              </Button>
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                className="rounded-full"
-                onClick={() => downloadAnalyticsCsv(data)}
-              >
-                <Download className="h-4 w-4" />
-                Export CSV
-              </Button>
-              <Button type="button" variant="ghost" size="sm" className="rounded-full" onClick={() => window.print()}>
-                <Printer className="h-4 w-4" />
-                Print / PDF
-              </Button>
-            </div>
+              ) : null}
+              {autoRefresh ? <span>Auto-refresh on</span> : null}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => load()}
+              disabled={refreshing}
+            >
+              <RefreshCw className={cn('h-4 w-4', refreshing && 'animate-spin')} />
+              Refresh
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={() => downloadAnalyticsCsv(data)}
+            >
+              <Download className="h-4 w-4" />
+              Export CSV
+            </Button>
+            <Button type="button" variant="ghost" size="sm" onClick={() => window.print()}>
+              <Printer className="h-4 w-4" />
+              Print / PDF
+            </Button>
           </div>
         </div>
 
-        <div className="sticky top-14 z-10 rounded-2xl border border-border/60 bg-card/90 p-4 shadow-[0_12px_40px_rgba(24,40,28,0.06)] ring-1 ring-black/[0.03] backdrop-blur-md supports-[backdrop-filter]:bg-card/80 dark:ring-white/[0.05] md:static md:top-0">
+        <div className="sticky top-14 z-10 rounded-lg border border-border bg-card/95 p-4 backdrop-blur-md supports-[backdrop-filter]:bg-card/90 md:static md:top-0">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Scope</p>
+              <p className="text-[13px] font-medium text-foreground">Scope</p>
               <p className="mt-0.5 text-xs text-muted-foreground">Applies to every tab, CSV, and print.</p>
             </div>
-            <Button type="button" variant="ghost" size="sm" className="h-8 rounded-full px-3" onClick={resetFilters}>
+            <Button type="button" variant="ghost" size="sm" className="h-8 px-3" onClick={resetFilters}>
               <RotateCcw className="h-3.5 w-3.5" />
               Reset
             </Button>
@@ -2474,7 +2465,7 @@ export function AdminAnalyticsClient() {
         </div>
 
         {data.meta.dataNotes.length > 0 ? (
-          <details className="no-print rounded-2xl border border-border/60 bg-card/80 px-4 py-3 shadow-sm">
+          <details className="no-print rounded-lg border border-border bg-card px-4 py-3">
             <summary className="cursor-pointer list-none text-sm font-medium text-foreground [&::-webkit-details-marker]:hidden">
               <span className="inline-flex items-center gap-2">
                 Data assumptions & limits
@@ -2496,7 +2487,7 @@ export function AdminAnalyticsClient() {
         <div className="no-print sticky top-14 z-[9] -mx-1 overflow-x-auto bg-background/70 pb-3 pt-1 backdrop-blur-md [scrollbar-width:thin] md:static md:top-0 md:bg-transparent md:backdrop-blur-none">
           <TabsList
             aria-label="Analytics sections"
-            className="inline-flex h-auto min-h-11 w-max max-w-none flex-nowrap justify-start gap-0.5 rounded-full border border-border/60 bg-muted/45 p-1 shadow-inner md:flex-wrap"
+            className="inline-flex h-auto min-h-10 w-max max-w-none flex-nowrap justify-start gap-0.5 rounded-lg border border-border bg-muted/40 p-1 md:flex-wrap"
           >
             {ANALYTICS_TABS.map(({ value, label, icon: TabIcon }) => (
               <TabsTrigger key={value} value={value} className={analyticsTabTriggerClass}>
@@ -3080,7 +3071,7 @@ export function AdminAnalyticsClient() {
                 </div>
               </div>
             </div>
-            <Button type="button" variant="outline" size="sm" className="no-print h-10 shrink-0 rounded-full" asChild>
+            <Button type="button" variant="outline" size="sm" className="no-print h-10 shrink-0" asChild>
               <Link href="/admin/products">
                 <Package className="h-3.5 w-3.5" />
                 Open catalog
@@ -3291,11 +3282,11 @@ export function AdminAnalyticsClient() {
                         : ''}
                     </span>
                   </Badge>
-                  {servicesAggregates.cancelTotal > 0 ? (
+                  {(servicesAggregates.cancelTotal ?? 0) > 0 ? (
                     <Badge variant="secondary" className="max-w-full gap-1 font-normal">
                       <XCircle className="h-3 w-3 shrink-0 text-rose-600 opacity-90 dark:text-rose-400" aria-hidden />
                       <span className="truncate">
-                        {servicesAggregates.cancelTotal.toLocaleString()} cancelled
+                        {(servicesAggregates.cancelTotal ?? 0).toLocaleString()} cancelled
                         {servicesAggregates.cancelTopReason
                           ? ` · top: ${servicesAggregates.cancelTopReason}`
                           : ''}
@@ -5018,7 +5009,7 @@ export function AdminAnalyticsClient() {
           <div className="grid gap-4 lg:grid-cols-2 lg:items-stretch">
             <div className={analyticsIntroClass}>
               <div
-                className="pointer-events-none absolute -right-8 -top-12 h-36 w-36 rounded-full bg-emerald-500/15 blur-2xl"
+                className="hidden"
                 aria-hidden
               />
               <div className="relative flex flex-col gap-4">
@@ -5445,7 +5436,7 @@ export function AdminAnalyticsClient() {
           {sortedAlerts.length === 0 ? (
             <div className="overflow-hidden rounded-xl border border-emerald-500/25 bg-linear-to-b from-emerald-500/[0.07] to-card px-6 py-14 text-center shadow-md ring-1 ring-emerald-500/10 dark:from-emerald-500/12">
               <div
-                className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-700 shadow-inner dark:text-emerald-400"
+                className="mx-auto flex h-12 w-12 items-center justify-center rounded-lg bg-muted text-muted-foreground"
                 aria-hidden
               >
                 <CheckCircle2 className="h-7 w-7" />

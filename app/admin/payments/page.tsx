@@ -21,6 +21,17 @@ import {
   Wrench,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import {
+  AdminError,
+  AdminKpi,
+  AdminKpiGrid,
+  AdminPage,
+  AdminPageHeader,
+  AdminPageSkeleton,
+  AdminSection,
+  AdminStatusBadge,
+  AdminToolbar,
+} from '@/components/admin/ui';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -43,6 +54,7 @@ import {
 } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
+import { formatUgx } from '@/lib/format-ugx';
 import { cn } from '@/lib/utils';
 
 type PaymentBuyer = {
@@ -165,10 +177,6 @@ type DisbursementStatusFilter =
   | 'rejected'
   | 'reversed';
 
-function formatUgx(amount: number) {
-  return `UGX ${amount.toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
-}
-
 function formatListDate(iso: string) {
   try {
     return new Date(iso).toLocaleString(undefined, {
@@ -177,22 +185,6 @@ function formatListDate(iso: string) {
     });
   } catch {
     return '';
-  }
-}
-
-function paymentStatusClass(status: PaymentRecord['status']) {
-  switch (status) {
-    case 'succeeded':
-      return 'border-emerald-500/35 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300';
-    case 'pending':
-    case 'processing':
-      return 'border-amber-500/35 bg-amber-500/10 text-amber-900 dark:text-amber-200';
-    case 'failed':
-      return 'border-destructive/40 bg-destructive/10 text-destructive';
-    case 'cancelled':
-      return 'border-muted-foreground/30 bg-muted/50 text-muted-foreground';
-    default:
-      return '';
   }
 }
 
@@ -302,7 +294,7 @@ function PaymentCollectionCard({ p }: { p: PaymentRecord }) {
               <span className="text-foreground/90">{p.id}</span>
             </p>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-muted/40 px-2.5 py-1 text-xs font-medium text-foreground shadow-sm">
+              <span className="inline-flex items-center gap-1.5 rounded-md border border-border bg-muted/40 px-2.5 py-1 text-xs font-medium text-foreground">
                 {p.flow === 'service_payment' ? (
                   <Wrench className="h-3.5 w-3.5 shrink-0 text-primary" />
                 ) : (
@@ -316,12 +308,7 @@ function PaymentCollectionCard({ p }: { p: PaymentRecord }) {
               </span>
             </div>
           </div>
-          <Badge
-            variant="outline"
-            className={cn('shrink-0 px-2.5 py-0.5 text-xs capitalize shadow-sm', paymentStatusClass(p.status))}
-          >
-            {p.status.replace('_', ' ')}
-          </Badge>
+          <AdminStatusBadge domain="payment" status={p.status} className="shrink-0 text-xs" />
         </header>
 
         <PanelSection
@@ -518,34 +505,6 @@ function PaymentCollectionCard({ p }: { p: PaymentRecord }) {
     </article>
   );
 }
-
-function PaymentsLoadingSkeleton() {
-  return (
-    <div className="min-h-full bg-muted/20">
-      <div className="mx-auto max-w-[1600px] animate-pulse space-y-8 px-4 py-8 md:px-8 md:py-10">
-        <div className="h-36 rounded-2xl border border-border/50 bg-card/80 shadow-sm" />
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="h-32 rounded-xl border border-border/50 bg-card/60 shadow-sm" />
-          ))}
-        </div>
-        <div className="h-16 rounded-xl border border-border/50 bg-card/60" />
-        <div className="grid gap-6 xl:grid-cols-2">
-          <div className="h-[480px] rounded-xl border border-border/50 bg-card/50 shadow-sm" />
-          <div className="h-[480px] rounded-xl border border-border/50 bg-card/50 shadow-sm" />
-        </div>
-      </div>
-    </div>
-  );
-}
-
-type StatTileProps = {
-  label: string;
-  value: string;
-  hint?: string;
-  icon: React.ReactNode;
-  className?: string;
-};
 
 function vendorInitials(name: string) {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -793,34 +752,6 @@ function DisbursementCard({
         )}
       </div>
     </article>
-  );
-}
-
-function StatTile({ label, value, hint, icon, className }: StatTileProps) {
-  return (
-    <Card
-      className={cn(
-        'group overflow-hidden border-border/60 bg-linear-to-b from-card to-muted/15 shadow-sm ring-1 ring-black/3 transition-all duration-200 hover:border-border hover:shadow-md dark:ring-white/4',
-        className,
-      )}
-    >
-      <CardContent className="flex gap-3.5 p-4 sm:gap-4 sm:p-5">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/12 text-primary shadow-sm transition-transform duration-200 group-hover:scale-105 sm:h-11 sm:w-11 [&>svg]:h-4 [&>svg]:w-4 sm:[&>svg]:h-5 sm:[&>svg]:w-5">
-          {icon}
-        </div>
-        <div className="min-w-0 flex-1 space-y-1">
-          <p className="text-[10px] font-semibold uppercase leading-snug tracking-wider text-muted-foreground sm:text-[11px]">
-            {label}
-          </p>
-          <p className="wrap-break-word text-sm font-bold tabular-nums leading-tight tracking-tight text-foreground sm:text-base md:text-lg">
-            {value}
-          </p>
-          {hint ? (
-            <p className="text-[10px] leading-snug text-muted-foreground sm:text-xs">{hint}</p>
-          ) : null}
-        </div>
-      </CardContent>
-    </Card>
   );
 }
 
@@ -1075,7 +1006,13 @@ export default function AdminPaymentsPage() {
     };
   }, [payments, disbursements]);
 
-  if (loading) return <PaymentsLoadingSkeleton />;
+  if (loading) {
+    return (
+      <AdminPage>
+        <AdminPageSkeleton />
+      </AdminPage>
+    );
+  }
 
   const listPanelClass =
     'max-h-[min(70vh,640px)] overflow-y-auto border-t border-border/50 bg-linear-to-b from-muted/20 via-muted/10 to-transparent md:max-h-[min(78vh,760px)]';
@@ -1172,114 +1109,88 @@ export default function AdminPaymentsPage() {
   );
 
   return (
-    <div className="min-h-full bg-muted/25">
-      <div className="mx-auto max-w-[1600px] space-y-8 px-4 py-8 md:px-8 md:py-10">
-        <header className="relative overflow-hidden rounded-2xl border border-border/60 bg-card shadow-sm ring-1 ring-black/3 dark:ring-white/4">
-          <div className="pointer-events-none absolute inset-0 bg-linear-to-br from-primary/6 via-transparent to-transparent" />
-          <div className="pointer-events-none absolute -right-20 top-0 h-64 w-64 rounded-full bg-primary/7 blur-3xl" />
-          <div className="relative flex flex-col gap-6 p-6 md:flex-row md:items-start md:justify-between md:p-8">
-            <div className="flex gap-5">
-              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-primary/15 to-primary/5 text-primary shadow-sm ring-1 ring-primary/10">
-                <Wallet className="h-8 w-8" strokeWidth={1.75} />
-              </div>
-              <div className="space-y-2">
-                <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-primary">Operations</p>
-                <h1 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">
-                  Payments & disbursements
-                </h1>
-                <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground md:text-[15px]">
-                  Reconcile collections, review buyer and seller context, and run the vendor payout
-                  queue from one workspace.
-                </p>
-              </div>
-            </div>
-          </div>
-        </header>
+    <AdminPage>
+      <AdminPageHeader
+        title="Payments & disbursements"
+        description="Reconcile collections, review buyer and seller context, and run the vendor payout queue from one workspace."
+        actions={
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={refreshing}
+            onClick={() => void loadData({ quiet: true })}
+          >
+            {refreshing ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <RefreshCw className="h-4 w-4" />
+            )}
+            Refresh data
+          </Button>
+        }
+      />
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatTile
+      <AdminKpiGrid>
+        <AdminKpi
           label="Total collected"
           value={formatUgx(stats.totalCollected)}
-          hint={
+          sub={
             stats.succeededCount
               ? `${stats.succeededCount} successful payment${stats.succeededCount === 1 ? '' : 's'}`
               : 'No successful payments in this sample'
           }
-          icon={<Banknote />}
+          icon={Banknote}
         />
-        <StatTile
+        <AdminKpi
           label="Attempted volume"
           value={formatUgx(stats.attemptedVolume)}
-          hint={
-            stats.paymentCount
-              ? `All statuses · ${stats.successRate}% succeeded`
-              : undefined
-          }
-          icon={<TrendingUp />}
+          sub={stats.paymentCount ? `All statuses · ${stats.successRate}% succeeded` : undefined}
+          icon={TrendingUp}
         />
-        <StatTile
+        <AdminKpi
           label="Pending payouts"
           value={formatUgx(stats.pendingDisbursements)}
-          hint={
+          sub={
             stats.pendingDisbCount
               ? `${stats.pendingDisbCount} item${stats.pendingDisbCount === 1 ? '' : 's'} in flight`
               : 'Queue is clear'
           }
-          icon={<Clock3 />}
+          icon={Clock3}
         />
-        <StatTile
+        <AdminKpi
           label="Paid out"
           value={formatUgx(stats.paidOut)}
-          hint={
+          sub={
             stats.paidCount
               ? `${stats.paidCount} completed payout${stats.paidCount === 1 ? '' : 's'}`
               : undefined
           }
-          icon={<Landmark />}
+          icon={Landmark}
         />
-        </div>
+      </AdminKpiGrid>
 
-        <Card className="border-border/60 shadow-sm ring-1 ring-black/3 dark:ring-white/4">
-          <CardContent className="p-4 md:p-5">
-            <div className="flex flex-col gap-3 md:flex-row md:items-center md:gap-4">
-              <div className="relative min-w-0 flex-1">
-                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  className="h-11 rounded-xl border-border/70 bg-background/80 pl-10 pr-4 shadow-sm transition-shadow focus-visible:ring-primary/20"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search buyer, vendor, product, service, checkout, or payment ref"
-                  aria-label="Filter payments and disbursements"
-                />
-              </div>
-              <Button
-                variant="outline"
-                className="h-11 shrink-0 gap-2 rounded-xl border-border/70 px-5 font-medium shadow-sm"
-                disabled={refreshing}
-                onClick={() => void loadData({ quiet: true })}
-              >
-                {refreshing ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <RefreshCw className="h-4 w-4" />
-                )}
-                Refresh data
-              </Button>
-            </div>
-            {error ? (
-              <p className="mt-4 rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
-                {error}
-              </p>
-            ) : null}
-          </CardContent>
-        </Card>
+      <AdminSection>
+        <AdminToolbar>
+          <div className="relative min-w-0 flex-1">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              className="h-10 border-border bg-background pl-9"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search buyer, vendor, product, service, checkout, or payment ref"
+              aria-label="Filter payments and disbursements"
+            />
+          </div>
+        </AdminToolbar>
+        {error ? <AdminError className="mt-4" title="Unable to load data" description={error} /> : null}
+      </AdminSection>
 
         <div className="hidden xl:grid xl:grid-cols-2 xl:gap-6">
-          <Card className="overflow-hidden border-border/60 shadow-md ring-1 ring-black/3 dark:ring-white/4">
-            <CardHeader className="space-y-1 border-b border-border/50 bg-linear-to-r from-muted/50 to-muted/20 pb-5 pt-6">
+          <Card className="overflow-hidden border-border">
+            <CardHeader className="space-y-1 border-b border-border pb-4 pt-5">
               <CardTitle className="flex items-center gap-2.5 text-lg font-semibold tracking-tight">
-                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                  <ArrowDownLeft className="h-5 w-5" />
+                <span className="flex h-8 w-8 items-center justify-center rounded-md bg-muted text-muted-foreground">
+                  <ArrowDownLeft className="h-4 w-4" />
                 </span>
                 Collections
               </CardTitle>
@@ -1290,11 +1201,11 @@ export default function AdminPaymentsPage() {
             </CardHeader>
             {collectionsList}
           </Card>
-          <Card className="overflow-hidden border-border/60 shadow-md ring-1 ring-black/3 dark:ring-white/4">
-            <CardHeader className="space-y-1 border-b border-border/50 bg-linear-to-r from-muted/50 to-muted/20 pb-5 pt-6">
+          <Card className="overflow-hidden border-border">
+            <CardHeader className="space-y-1 border-b border-border pb-4 pt-5">
               <CardTitle className="flex items-center gap-2.5 text-lg font-semibold tracking-tight">
-                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                  <ArrowUpRight className="h-5 w-5" />
+                <span className="flex h-8 w-8 items-center justify-center rounded-md bg-muted text-muted-foreground">
+                  <ArrowUpRight className="h-4 w-4" />
                 </span>
                 Disbursement queue
               </CardTitle>
@@ -1329,8 +1240,8 @@ export default function AdminPaymentsPage() {
               </TabsTrigger>
             </TabsList>
             <TabsContent value="collections" className="mt-5 outline-none">
-              <Card className="overflow-hidden border-border/60 shadow-md ring-1 ring-black/3 dark:ring-white/4">
-                <CardHeader className="border-b border-border/50 bg-muted/30 pb-4">
+              <Card className="overflow-hidden border-border">
+                <CardHeader className="border-b border-border pb-4">
                   <CardTitle className="text-base font-semibold">Collections</CardTitle>
                   <CardDescription className="text-sm">Inbound payments and full buyer/seller context.</CardDescription>
                 </CardHeader>
@@ -1338,8 +1249,8 @@ export default function AdminPaymentsPage() {
               </Card>
             </TabsContent>
             <TabsContent value="disbursements" className="mt-5 outline-none">
-              <Card className="overflow-hidden border-border/60 shadow-md ring-1 ring-black/3 dark:ring-white/4">
-                <CardHeader className="border-b border-border/50 bg-muted/30 pb-4">
+              <Card className="overflow-hidden border-border">
+                <CardHeader className="border-b border-border pb-4">
                   <CardTitle className="text-base font-semibold">Disbursement queue</CardTitle>
                   <CardDescription className="text-sm">Payout workflow for vendors.</CardDescription>
                 </CardHeader>
@@ -1348,7 +1259,6 @@ export default function AdminPaymentsPage() {
             </TabsContent>
           </Tabs>
         </div>
-      </div>
 
       <Dialog
         open={rejectTarget != null}
@@ -1409,6 +1319,6 @@ export default function AdminPaymentsPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+    </AdminPage>
   );
 }

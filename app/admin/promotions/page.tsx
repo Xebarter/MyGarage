@@ -5,6 +5,36 @@ import type { Promotion, PromoCarouselItem, Product } from '@/lib/db';
 import { Trash2, Edit, Plus, Tag, Megaphone } from 'lucide-react';
 import { PromotionForm } from '@/components/admin/promotion-form';
 import { uploadPromotionBanner } from '@/lib/upload-promotion-banner';
+import {
+  AdminEmpty,
+  AdminError,
+  AdminKpi,
+  AdminKpiGrid,
+  AdminPage,
+  AdminPageHeader,
+  AdminPageSkeleton,
+  AdminSection,
+  AdminStatusBadge,
+} from '@/components/admin/ui';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { cn } from '@/lib/utils';
 
 interface AdApplication {
   id: string;
@@ -249,188 +279,194 @@ export default function PromotionsPage() {
     }
   }
 
+  function closePromoModal() {
+    if (promoSaving) return;
+    setShowPromoModal(false);
+    setEditingPromoItemId(null);
+    setPromoFromApplication(null);
+    setPromoDraft({ productId: '', bannerUrl: '', active: true, sortOrder: 0, source: 'admin' });
+  }
+
+  const pendingApplications = adApplications.filter((a) => a.status === 'pending').length;
+
   if (loading) {
-    return <div className="p-8">Loading promotions...</div>;
+    return <AdminPageSkeleton />;
   }
 
   return (
-    <div className="p-8">
-      <div className="flex items-center justify-between mb-8">
-        <h1 className="text-3xl font-bold text-foreground">Promotions & Discounts</h1>
-        <button
-          onClick={() => setShowForm(true)}
-          className="flex items-center gap-2 bg-primary text-primary-foreground px-4 py-2 rounded-lg hover:bg-primary/90 transition"
-        >
-          <Plus className="w-5 h-5" />
-          Add Promotion
-        </button>
-      </div>
-      {error && (
-        <p className="mb-4 rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
-          {error}
-        </p>
-      )}
+    <AdminPage>
+      <AdminPageHeader
+        title="Promotions & discounts"
+        description="Manage discount codes, home carousel banners, and vendor ad applications."
+        actions={
+          <Button type="button" size="sm" onClick={() => setShowForm(true)}>
+            <Plus className="h-4 w-4" />
+            Add promotion
+          </Button>
+        }
+      />
 
-      {showForm && (
-        <PromotionForm
-          promotion={editingPromotion}
-          onClose={handleFormClose}
-        />
-      )}
-
-      {showPromoModal ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="flex w-full max-w-lg flex-col overflow-hidden rounded-lg bg-card max-h-[90vh]">
-            <div className="flex items-center justify-between border-b border-border p-4 sm:p-6">
-              <h2 className="text-xl font-bold text-foreground">
-                {promoFromApplication
-                  ? "Create promo banner (vendor application)"
-                  : editingPromoItemId
-                    ? "Edit promo banner"
-                    : "Add promo banner"}
-              </h2>
-              <button
-                onClick={() => {
-                  if (promoSaving) return;
-                  setShowPromoModal(false);
-                  setEditingPromoItemId(null);
-                  setPromoFromApplication(null);
-                  setPromoDraft({ productId: "", bannerUrl: "", active: true, sortOrder: 0, source: "admin" });
-                }}
-                className="text-muted-foreground hover:text-foreground"
-              >
-                ✕
-              </button>
-            </div>
-
-            <div className="min-h-0 space-y-4 overflow-y-auto p-4 sm:p-6">
-              <div>
-                <label className="mb-2 block text-sm font-medium text-foreground">Product</label>
-                <select
-                  disabled={Boolean(promoFromApplication)}
-                  value={promoDraft.productId}
-                  onChange={(e) => setPromoDraft((p) => ({ ...p, productId: e.target.value }))}
-                  className="w-full rounded-lg border border-border bg-background px-4 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-primary/70 disabled:opacity-60"
-                >
-                  <option value="">Select a product…</option>
-                  {allProducts.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="mb-2 block text-sm font-medium text-foreground">Banner image</label>
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={async (e) => {
-                    const file = e.target.files?.[0];
-                    if (!file) return;
-                    setPromoDraft((p) => ({ ...p, bannerUrl: "" }));
-                    try {
-                      const url = await uploadPromotionBanner(file);
-                      setPromoDraft((p) => ({ ...p, bannerUrl: url }));
-                    } catch {
-                      setError("Banner upload failed.");
-                    } finally {
-                      e.target.value = "";
-                    }
-                  }}
-                  className="w-full rounded-lg border border-border bg-background px-4 py-2 text-foreground"
-                />
-                {promoDraft.bannerUrl ? (
-                  <div className="mt-3 overflow-hidden rounded-lg border border-border bg-muted/30">
-                    <img src={promoDraft.bannerUrl} alt="Promo banner preview" className="h-40 w-full object-cover" />
-                  </div>
-                ) : null}
-                <p className="mt-2 text-xs text-muted-foreground">
-                  This banner image is what shoppers see in the home Promotion carousel (not the product image).
-                </p>
-              </div>
-
-              <div className="flex items-center gap-3">
-                <input
-                  type="checkbox"
-                  id="promoActive"
-                  checked={promoDraft.active}
-                  onChange={(e) => setPromoDraft((p) => ({ ...p, active: e.target.checked }))}
-                  className="h-4 w-4 rounded border-border"
-                />
-                <label htmlFor="promoActive" className="text-sm font-medium text-foreground">
-                  Active
-                </label>
-              </div>
-
-              <div>
-                <label className="mb-2 block text-sm font-medium text-foreground">Priority</label>
-                <input
-                  type="number"
-                  min={0}
-                  value={promoDraft.sortOrder}
-                  onChange={(e) => setPromoDraft((p) => ({ ...p, sortOrder: Number(e.target.value) || 0 }))}
-                  className="w-full rounded-lg border border-border bg-background px-4 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-primary/70"
-                />
-                <p className="mt-2 text-xs text-muted-foreground">
-                  Lower numbers appear first. You can also drag banners in the list to reorder.
-                </p>
-              </div>
-
-              <div className="sticky bottom-0 -mx-4 sm:-mx-6 border-t border-border bg-card px-4 sm:px-6 pt-4 pb-4">
-                <div className="flex items-center gap-4">
-                <button
-                  type="button"
-                  disabled={promoSaving || !promoDraft.productId || !promoDraft.bannerUrl}
-                  onClick={() => void savePromoCarouselItem()}
-                  className="flex-1 rounded-lg bg-primary px-4 py-2 text-primary-foreground transition hover:bg-primary/90 disabled:opacity-50"
-                >
-                  {promoSaving ? "Saving..." : editingPromoItemId ? "Save changes" : "Save"}
-                </button>
-                <button
-                  type="button"
-                  disabled={promoSaving}
-                  onClick={() => {
-                    setShowPromoModal(false);
-                    setEditingPromoItemId(null);
-                    setPromoFromApplication(null);
-                    setPromoDraft({ productId: "", bannerUrl: "", active: true, sortOrder: 0, source: "admin" });
-                  }}
-                  className="text-muted-foreground hover:text-foreground transition disabled:opacity-60"
-                >
-                  Cancel
-                </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+      {error ? (
+        <AdminError title="Something went wrong" description={error} />
       ) : null}
 
-      <div className="mb-8 rounded-lg border border-border bg-card p-6">
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <div>
-            <h2 className="text-xl font-semibold text-foreground">Promotion Carousel</h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Only products added here will appear in the home page Promotion carousel, using the uploaded banner image.
-            </p>
+      <AdminKpiGrid cols={3}>
+        <AdminKpi label="Discount codes" value={String(promotions.length)} icon={Tag} />
+        <AdminKpi label="Carousel banners" value={String(promoItems.length)} icon={Megaphone} />
+        <AdminKpi
+          label="Pending applications"
+          value={String(pendingApplications)}
+          sub={`${adApplications.length} total applications`}
+          icon={Megaphone}
+        />
+      </AdminKpiGrid>
+
+      {showForm ? (
+        <PromotionForm promotion={editingPromotion} onClose={handleFormClose} />
+      ) : null}
+
+      <Dialog open={showPromoModal} onOpenChange={(open) => !open && closePromoModal()}>
+        <DialogContent className="flex max-h-[90vh] flex-col gap-0 p-0 sm:max-w-lg">
+          <DialogHeader className="border-b border-border px-5 py-4">
+            <DialogTitle>
+              {promoFromApplication
+                ? 'Create promo banner (vendor application)'
+                : editingPromoItemId
+                  ? 'Edit promo banner'
+                  : 'Add promo banner'}
+            </DialogTitle>
+          </DialogHeader>
+
+          <div className="min-h-0 space-y-4 overflow-y-auto px-5 py-4">
+            <div className="space-y-2">
+              <Label htmlFor="promo-product">Product</Label>
+              <Select
+                value={promoDraft.productId || undefined}
+                onValueChange={(value) => setPromoDraft((p) => ({ ...p, productId: value }))}
+                disabled={Boolean(promoFromApplication)}
+              >
+                <SelectTrigger id="promo-product" className="h-9">
+                  <SelectValue placeholder="Select a product…" />
+                </SelectTrigger>
+                <SelectContent>
+                  {allProducts.map((p) => (
+                    <SelectItem key={p.id} value={p.id}>
+                      {p.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="promo-banner">Banner image</Label>
+              <Input
+                id="promo-banner"
+                type="file"
+                accept="image/*"
+                className="h-9 cursor-pointer file:border-0 file:bg-transparent file:text-sm file:font-medium"
+                onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  setPromoDraft((p) => ({ ...p, bannerUrl: '' }));
+                  try {
+                    const url = await uploadPromotionBanner(file);
+                    setPromoDraft((p) => ({ ...p, bannerUrl: url }));
+                  } catch {
+                    setError('Banner upload failed.');
+                  } finally {
+                    e.target.value = '';
+                  }
+                }}
+              />
+              {promoDraft.bannerUrl ? (
+                <div className="overflow-hidden rounded-lg border border-border bg-muted/30">
+                  <img
+                    src={promoDraft.bannerUrl}
+                    alt="Promo banner preview"
+                    className="h-40 w-full object-cover"
+                  />
+                </div>
+              ) : null}
+              <p className="text-xs text-muted-foreground">
+                This banner image is what shoppers see in the home Promotion carousel (not the product image).
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="promoActive"
+                checked={promoDraft.active}
+                onCheckedChange={(checked) =>
+                  setPromoDraft((p) => ({ ...p, active: checked === true }))
+                }
+              />
+              <Label htmlFor="promoActive" className="font-normal">
+                Active
+              </Label>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="promo-priority">Priority</Label>
+              <Input
+                id="promo-priority"
+                type="number"
+                min={0}
+                value={promoDraft.sortOrder}
+                className="h-9"
+                onChange={(e) =>
+                  setPromoDraft((p) => ({ ...p, sortOrder: Number(e.target.value) || 0 }))
+                }
+              />
+              <p className="text-xs text-muted-foreground">
+                Lower numbers appear first. You can also drag banners in the list to reorder.
+              </p>
+            </div>
           </div>
-          <button
+
+          <DialogFooter className="border-t border-border px-5 py-4 sm:justify-end">
+            <Button type="button" variant="outline" size="sm" disabled={promoSaving} onClick={closePromoModal}>
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              disabled={promoSaving || !promoDraft.productId || !promoDraft.bannerUrl}
+              onClick={() => void savePromoCarouselItem()}
+            >
+              {promoSaving ? 'Saving…' : editingPromoItemId ? 'Save changes' : 'Save'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <AdminSection
+        title="Promotion carousel"
+        description="Only products added here appear on the home page carousel, using the uploaded banner image."
+        action={
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
             onClick={() => {
               setPromoFromApplication(null);
               setEditingPromoItemId(null);
-              setPromoDraft({ productId: "", bannerUrl: "", active: true, sortOrder: promoItems.length, source: "admin" });
+              setPromoDraft({
+                productId: '',
+                bannerUrl: '',
+                active: true,
+                sortOrder: promoItems.length,
+                source: 'admin',
+              });
               setShowPromoModal(true);
             }}
-            className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
           >
             Add banner
-          </button>
-        </div>
-
+          </Button>
+        }
+      >
         {promoItems.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No promoted products yet.</p>
+          <AdminEmpty title="No promoted products yet" description="Add a banner to feature products on the home carousel." />
         ) : (
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {promoItemsSorted.map((item) => {
@@ -438,9 +474,10 @@ export default function PromotionsPage() {
               return (
                 <div
                   key={item.id}
-                  className={`overflow-hidden rounded-lg border border-border bg-background ${
-                    dragPromoId === item.id ? "ring-2 ring-primary/60" : ""
-                  }`}
+                  className={cn(
+                    'overflow-hidden rounded-lg border border-border bg-background',
+                    dragPromoId === item.id && 'ring-1 ring-primary/40',
+                  )}
                   draggable
                   onDragStart={() => setDragPromoId(item.id)}
                   onDragEnd={() => setDragPromoId(null)}
@@ -461,25 +498,38 @@ export default function PromotionsPage() {
                   title="Drag to reorder"
                 >
                   <div className="h-28 w-full bg-muted/30">
-                    <img src={item.bannerUrl} alt={product?.name ?? "Promo banner"} className="h-full w-full object-cover" />
+                    <img
+                      src={item.bannerUrl}
+                      alt={product?.name ?? 'Promo banner'}
+                      className="h-full w-full object-cover"
+                    />
                   </div>
                   <div className="p-4">
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <p className="font-medium text-foreground">{product?.name ?? item.productId}</p>
-                        <p className="mt-1 text-xs text-muted-foreground">
-                          Priority: {item.sortOrder ?? 0}
-                        </p>
+                        <p className="mt-1 text-xs text-muted-foreground">Priority: {item.sortOrder ?? 0}</p>
                       </div>
-                      <span className="cursor-grab select-none rounded-md border border-border bg-muted/30 px-2 py-1 text-xs text-muted-foreground">
+                      <span className="cursor-grab select-none rounded-md border border-border bg-muted/40 px-2 py-1 text-xs text-muted-foreground">
                         Drag
                       </span>
                     </div>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      Source: {item.source.replace("_", " ")} • {item.active ? "Active" : "Inactive"}
-                    </p>
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                      <AdminStatusBadge
+                        domain="payment"
+                        status={item.active ? 'succeeded' : 'cancelled'}
+                        label={item.active ? 'Active' : 'Inactive'}
+                      />
+                      <span className="text-xs text-muted-foreground">
+                        Source: {item.source.replace('_', ' ')}
+                      </span>
+                    </div>
                     <div className="mt-3 flex items-center gap-2">
-                      <button
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="flex-1"
                         onClick={() => {
                           setEditingPromoItemId(item.id);
                           setPromoFromApplication(null);
@@ -492,18 +542,20 @@ export default function PromotionsPage() {
                           });
                           setShowPromoModal(true);
                         }}
-                        className="inline-flex flex-1 items-center justify-center gap-2 rounded-md border border-border px-3 py-2 text-sm text-foreground hover:bg-accent"
                       >
                         <Edit className="h-4 w-4" />
                         Edit
-                      </button>
-                      <button
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="flex-1 text-destructive hover:bg-destructive/5"
                         onClick={() => void deletePromoItem(item.id)}
-                        className="inline-flex flex-1 items-center justify-center gap-2 rounded-md border border-border px-3 py-2 text-sm text-destructive hover:bg-destructive/5"
                       >
                         <Trash2 className="h-4 w-4" />
                         Remove
-                      </button>
+                      </Button>
                     </div>
                   </div>
                 </div>
@@ -511,123 +563,151 @@ export default function PromotionsPage() {
             })}
           </div>
         )}
-      </div>
+      </AdminSection>
 
-      <div className="mb-8 rounded-lg border border-border bg-card p-6">
-        <div className="mb-4 flex items-center gap-2">
-          <Megaphone className="h-5 w-5 text-primary" />
-          <h2 className="text-xl font-semibold text-foreground">Vendor Ad Applications</h2>
-        </div>
-
-        <div className="space-y-3">
-          {adApplications.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No ad applications yet.</p>
-          ) : (
-            adApplications.map((application) => (
+      <AdminSection title="Vendor ad applications">
+        {adApplications.length === 0 ? (
+          <AdminEmpty title="No ad applications yet" />
+        ) : (
+          <div className="space-y-3">
+            {adApplications.map((application) => (
               <div key={application.id} className="rounded-lg border border-border p-4">
                 <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
                   <div>
                     <p className="font-medium text-foreground">
-                      Vendor #{application.vendorId} - {application.scope === 'all' ? 'All products ad request' : `Single product ad request (${application.productName || application.productId})`}
+                      Vendor #{application.vendorId} —{' '}
+                      {application.scope === 'all'
+                        ? 'All products ad request'
+                        : `Single product ad request (${application.productName || application.productId})`}
                     </p>
                     <p className="mt-1 text-xs text-muted-foreground">
                       Submitted {new Date(application.createdAt).toLocaleString()}
                     </p>
-                    {application.message && (
+                    {application.message ? (
                       <p className="mt-2 text-sm text-muted-foreground">{application.message}</p>
-                    )}
+                    ) : null}
                   </div>
 
-                  <div className="flex items-center gap-2">
-                    <span className={`rounded-full px-3 py-1 text-xs font-medium ${
-                      application.status === 'approved'
-                        ? 'bg-primary/10 text-primary'
-                        : application.status === 'rejected'
-                          ? 'bg-destructive/10 text-destructive'
-                          : 'bg-muted text-muted-foreground'
-                    }`}>
-                      {application.status}
-                    </span>
-                    {application.status === 'pending' && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <AdminStatusBadge
+                      domain="payment"
+                      status={
+                        application.status === 'approved'
+                          ? 'succeeded'
+                          : application.status === 'rejected'
+                            ? 'failed'
+                            : 'pending'
+                      }
+                      label={application.status}
+                    />
+                    {application.status === 'pending' ? (
                       <>
-                        <button
+                        <Button
+                          type="button"
+                          size="sm"
                           onClick={() => updateAdApplicationStatus(application.id, 'approved')}
-                          className="rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:bg-primary/90"
                         >
                           Approve
-                        </button>
-                        <button
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
                           onClick={() => updateAdApplicationStatus(application.id, 'rejected')}
-                          className="rounded-md border border-border px-3 py-1.5 text-xs font-medium text-foreground hover:bg-accent"
                         >
                           Reject
-                        </button>
+                        </Button>
                       </>
-                    )}
+                    ) : null}
                   </div>
                 </div>
               </div>
-            ))
-          )}
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {promotions.map((promotion) => (
-          <div key={promotion.id} className="bg-card rounded-lg border border-border p-6">
-            <div className="flex items-start justify-between mb-4">
-              <div className="flex items-center gap-3">
-                <div className="bg-primary/10 p-3 rounded-lg">
-                  <Tag className="w-6 h-6 text-primary" />
-                </div>
-                <div>
-                  <h3 className="font-semibold text-foreground">{promotion.code}</h3>
-                  <p className="text-sm text-muted-foreground">{promotion.description}</p>
-                </div>
-              </div>
-              <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                promotion.active ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground'
-              }`}>
-                {promotion.active ? 'Active' : 'Inactive'}
-              </span>
-            </div>
-
-            <div className="space-y-2 mb-4 pb-4 border-b border-border">
-              <div className="flex justify-between text-sm">
-                <span className="text-muted-foreground">Discount</span>
-                <span className="font-medium text-foreground">
-                  {promotion.discountType === 'percentage' ? `${promotion.discountValue}%` : `UGX ${promotion.discountValue}`}
-                </span>
-              </div>
-              <div className="flex justify-between text-sm">
-                <span className="text-muted-foreground">Usage</span>
-                <span className="font-medium text-foreground">{promotion.currentUses} / {promotion.maxUses}</span>
-              </div>
-              <div className="flex justify-between text-sm">
-                <span className="text-muted-foreground">Valid Until</span>
-                <span className="font-medium text-foreground">{new Date(promotion.validUntil).toLocaleDateString()}</span>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => handleEdit(promotion)}
-                className="flex-1 text-primary hover:text-primary/80 transition flex items-center justify-center gap-2"
-              >
-                <Edit className="w-4 h-4" />
-                Edit
-              </button>
-              <button
-                onClick={() => deletePromotion(promotion.id)}
-                className="flex-1 text-destructive hover:text-destructive/90 transition flex items-center justify-center gap-2"
-              >
-                <Trash2 className="w-4 h-4" />
-                Delete
-              </button>
-            </div>
+            ))}
           </div>
-        ))}
-      </div>
-    </div>
+        )}
+      </AdminSection>
+
+      <AdminSection title="Discount codes" description="Promo codes shoppers can apply at checkout.">
+        {promotions.length === 0 ? (
+          <AdminEmpty
+            title="No promotions yet"
+            action={
+              <Button type="button" size="sm" variant="outline" onClick={() => setShowForm(true)}>
+                Add promotion
+              </Button>
+            }
+          />
+        ) : (
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            {promotions.map((promotion) => (
+              <div key={promotion.id} className="rounded-lg border border-border bg-background p-4">
+                <div className="mb-4 flex items-start justify-between gap-3">
+                  <div className="flex min-w-0 items-start gap-3">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
+                      <Tag className="h-4 w-4" />
+                    </span>
+                    <div className="min-w-0">
+                      <h3 className="font-semibold text-foreground">{promotion.code}</h3>
+                      <p className="text-sm text-muted-foreground">{promotion.description}</p>
+                    </div>
+                  </div>
+                  <AdminStatusBadge
+                    domain="payment"
+                    status={promotion.active ? 'succeeded' : 'cancelled'}
+                    label={promotion.active ? 'Active' : 'Inactive'}
+                  />
+                </div>
+
+                <div className="mb-4 space-y-2 border-b border-border pb-4">
+                  <div className="flex justify-between text-sm">
+                    <span className="text-muted-foreground">Discount</span>
+                    <span className="font-medium text-foreground">
+                      {promotion.discountType === 'percentage'
+                        ? `${promotion.discountValue}%`
+                        : `UGX ${promotion.discountValue}`}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-muted-foreground">Usage</span>
+                    <span className="font-medium text-foreground">
+                      {promotion.currentUses} / {promotion.maxUses}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-muted-foreground">Valid until</span>
+                    <span className="font-medium text-foreground">
+                      {new Date(promotion.validUntil).toLocaleDateString()}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="flex-1"
+                    onClick={() => handleEdit(promotion)}
+                  >
+                    <Edit className="h-4 w-4" />
+                    Edit
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="flex-1 text-destructive hover:bg-destructive/5"
+                    onClick={() => deletePromotion(promotion.id)}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                    Delete
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </AdminSection>
+    </AdminPage>
   );
 }

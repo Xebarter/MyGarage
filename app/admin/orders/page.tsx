@@ -8,7 +8,6 @@ import { Eye, Search, Package, CheckCircle2, Clock3, ShoppingCart, RefreshCw, Ma
 import { format } from 'date-fns';
 import { toast } from 'sonner';
 import { downloadOrdersCsv, type OrdersExportScope } from '@/lib/admin-orders-export';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -17,6 +16,18 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  AdminEmpty,
+  AdminError,
+  AdminFilterChips,
+  AdminKpiGrid,
+  AdminPage,
+  AdminPageHeader,
+  AdminPageSkeleton,
+  AdminSection,
+  AdminStatusBadge,
+  AdminToolbar,
+} from '@/components/admin/ui';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
@@ -58,126 +69,15 @@ function parseOrderDate(value: Date | string): Date {
   return value instanceof Date ? value : new Date(value);
 }
 
-function pipelineLabel(p: CommercePipelineStage): string {
-  switch (p) {
-    case 'pending':
-      return 'Pending';
-    case 'in_flight':
-      return 'In progress';
-    case 'completed':
-      return 'Done';
-    case 'cancelled':
-      return 'Cancelled';
-    default:
-      return p;
-  }
+function serviceStatusLabel(status: string): string {
+  return status.charAt(0).toUpperCase() + status.slice(1).replace(/_/g, ' ');
 }
 
-function SegmentedPills<T extends string>({
-  value,
-  onChange,
-  options,
-  ariaLabel,
-}: {
-  value: T;
-  onChange: (value: T) => void;
-  options: { value: T; label: string; count?: number }[];
-  ariaLabel: string;
-}) {
-  return (
-    <div
-      role="group"
-      aria-label={ariaLabel}
-      className="inline-flex max-w-full flex-wrap rounded-full border border-border/80 bg-background/80 p-0.5 shadow-sm"
-    >
-      {options.map((option) => (
-        <button
-          key={option.value}
-          type="button"
-          onClick={() => onChange(option.value)}
-          className={cn(
-            'rounded-full px-3 py-1.5 text-xs font-semibold transition',
-            value === option.value
-              ? 'bg-primary text-primary-foreground shadow-sm'
-              : 'text-muted-foreground hover:text-foreground',
-          )}
-        >
-          {option.label}
-          {option.count != null ? (
-            <span className="ml-1 tabular-nums opacity-80">{option.count}</span>
-          ) : null}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-function productStatusBadge(status: string): { className: string; label: string } {
-  const label = productOrderStatusLabel(status);
-  switch (status) {
-    case 'pending':
-    case 'pending_fulfillment':
-      return {
-        label,
-        className:
-          'border-amber-500/35 bg-amber-500/10 text-amber-950 dark:text-amber-100',
-      };
-    case 'processing':
-      return {
-        label,
-        className: 'border-sky-500/35 bg-sky-500/10 text-sky-950 dark:text-sky-100',
-      };
-    case 'shipped':
-      return {
-        label,
-        className: 'border-violet-500/35 bg-violet-500/10 text-violet-950 dark:text-violet-100',
-      };
-    case 'delivered':
-      return {
-        label,
-        className:
-          'border-emerald-500/35 bg-emerald-500/10 text-emerald-950 dark:text-emerald-100',
-      };
-    case 'cancelled':
-    case 'refunded':
-      return {
-        label,
-        className: 'border-rose-500/35 bg-rose-500/10 text-rose-950 dark:text-rose-100',
-      };
-    default:
-      return { label, className: '' };
+function orderStatusLabel(row: AdminUnifiedCommerceItem): string {
+  if (row.kind === 'product') {
+    return productOrderStatusLabel(row.statusKey as Order['status']);
   }
-}
-
-function serviceStatusBadge(status: string): { className: string; label: string } {
-  const label = status.charAt(0).toUpperCase() + status.slice(1).replace(/_/g, ' ');
-  switch (status) {
-    case 'pending':
-      return {
-        label,
-        className: 'border-amber-500/35 bg-amber-500/10 text-amber-950 dark:text-amber-100',
-      };
-    case 'matched':
-      return {
-        label,
-        className: 'border-sky-500/35 bg-sky-500/10 text-sky-950 dark:text-sky-100',
-      };
-    case 'in_progress':
-      return {
-        label,
-        className: 'border-violet-500/35 bg-violet-500/10 text-violet-950 dark:text-violet-100',
-      };
-    case 'completed':
-      return {
-        label,
-        className: 'border-emerald-500/35 bg-emerald-500/10 text-emerald-950 dark:text-emerald-100',
-      };
-    default:
-      return {
-        label,
-        className: 'border-rose-500/35 bg-rose-500/10 text-rose-950 dark:text-rose-100',
-      };
-  }
+  return serviceStatusLabel(row.statusKey);
 }
 
 function exportOrders(rows: AdminUnifiedCommerceItem[], scope: OrdersExportScope) {
@@ -187,23 +87,6 @@ function exportOrders(rows: AdminUnifiedCommerceItem[], scope: OrdersExportScope
     return;
   }
   toast.success(count === 1 ? 'Order downloaded' : `Downloaded ${count} orders`);
-}
-
-function OrdersLoadingSkeleton() {
-  return (
-    <div className="mx-auto max-w-[1600px] animate-pulse space-y-6 px-4 py-5 sm:px-6 md:px-8 md:py-8">
-      <div className="h-32 rounded-2xl border border-primary/10 bg-gradient-to-br from-primary/[0.08] via-[#FFF6EA] to-card" />
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {Array.from({ length: 4 }).map((_, i) => (
-          <div key={i} className="h-28 rounded-xl border border-primary/10 bg-card" />
-        ))}
-      </div>
-      <div className="grid gap-6 xl:grid-cols-12">
-        <div className="h-[28rem] rounded-xl border border-primary/10 bg-card xl:col-span-8" />
-        <div className="h-96 rounded-xl border border-primary/10 bg-card xl:col-span-4" />
-      </div>
-    </div>
-  );
 }
 
 export default function OrdersPage() {
@@ -361,34 +244,24 @@ export default function OrdersPage() {
   }, [items]);
 
   if (loading) {
-    return <OrdersLoadingSkeleton />;
+    return <AdminPageSkeleton />;
   }
 
+  const activityDescription =
+    viewMetrics.count === loadedCounts.total
+      ? `${viewMetrics.count} rows · newest first`
+      : `${viewMetrics.count} of ${loadedCounts.total} rows`;
+
   return (
-    <div className="mx-auto max-w-[1600px] space-y-6 px-4 py-5 sm:px-6 md:px-8 md:py-8">
-      <header className="relative overflow-hidden rounded-2xl border border-primary/15 bg-gradient-to-br from-primary/[0.12] via-[#FFF6EA] to-card px-5 py-5 shadow-sm sm:px-7 sm:py-6">
-        <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-[#E8C56B]/25 blur-2xl" aria-hidden />
-        <div className="absolute inset-x-0 top-0 h-[3px] bg-[#E8C56B]" aria-hidden />
-        <div className="relative flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">Commerce</p>
-            <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-foreground md:text-[1.85rem]">
-              Fulfillment desk
-            </h1>
-            <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-muted-foreground">
-              Product checkouts and field bookings on one timeline. Select a row to inspect, fulfill, or update status.
-            </p>
-          </div>
-          <div className="flex shrink-0 flex-wrap gap-2">
+    <AdminPage>
+      <AdminPageHeader
+        title="Fulfillment desk"
+        description="Product checkouts and field bookings on one timeline. Select a row to inspect, fulfill, or update status."
+        actions={
+          <>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="border-border/80 bg-background/85"
-                  disabled={items.length === 0}
-                >
+                <Button type="button" variant="outline" size="sm" disabled={items.length === 0}>
                   <Download className="h-4 w-4" aria-hidden />
                   Download
                 </Button>
@@ -416,33 +289,25 @@ export default function OrdersPage() {
               type="button"
               variant="outline"
               size="sm"
-              className="border-border/80 bg-background/85"
               disabled={refreshing}
               onClick={() => void loadFeed('refresh')}
             >
               <RefreshCw className={cn('h-4 w-4', refreshing && 'animate-spin')} aria-hidden />
               Refresh
             </Button>
-          </div>
-        </div>
-      </header>
+          </>
+        }
+      />
 
-      {error ? (
-        <div
-          role="alert"
-          className="rounded-xl border border-destructive/35 bg-destructive/5 px-4 py-3 text-sm text-destructive"
-        >
-          {error}
-        </div>
-      ) : null}
+      {error ? <AdminError title="Could not load activity" description={error} /> : null}
 
       {feedNotes.length > 0 ? (
-        <details className="rounded-xl border border-amber-500/30 bg-amber-500/[0.07] px-4 py-3 shadow-sm">
-          <summary className="cursor-pointer list-none text-sm font-medium text-amber-950 dark:text-amber-100 [&::-webkit-details-marker]:hidden">
+        <details className="rounded-lg border border-border bg-muted/30 px-4 py-3">
+          <summary className="cursor-pointer list-none text-sm font-medium text-foreground [&::-webkit-details-marker]:hidden">
             Partial data ({feedNotes.length} note{feedNotes.length === 1 ? '' : 's'})
-            <span className="ml-2 text-[10px] font-normal text-muted-foreground">expand</span>
+            <span className="ml-2 text-xs font-normal text-muted-foreground">expand</span>
           </summary>
-          <ul className="mt-2 list-inside list-disc space-y-1 text-xs text-amber-950/90 dark:text-amber-100/90">
+          <ul className="mt-2 list-inside list-disc space-y-1 text-xs text-muted-foreground">
             {feedNotes.map((n) => (
               <li key={n}>{n}</li>
             ))}
@@ -450,52 +315,44 @@ export default function OrdersPage() {
         </details>
       ) : null}
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <AdminKpiGrid>
         <AnalyticsMetricCard
           label="In the queue"
           value={String(loadedCounts.total)}
           sub={`${loadedCounts.products} product · ${loadedCounts.services} service`}
           icon={Package}
-          accent="primary"
         />
         <AnalyticsMetricCard
           label="Matching view"
           value={String(viewMetrics.count)}
           sub="After search and filters"
           icon={Search}
-          accent="amber"
         />
         <AnalyticsMetricCard
           label="Amount in view"
           value={formatUgx(viewMetrics.revenue)}
           sub="Known totals in this filter"
           icon={CheckCircle2}
-          accent="emerald"
         />
         <AnalyticsMetricCard
           label="Needs attention"
           value={String(viewMetrics.pending + viewMetrics.inFlight)}
           sub={`${viewMetrics.pending} pending · ${viewMetrics.inFlight} in progress`}
           icon={Clock3}
-          accent="sky"
         />
-      </div>
+      </AdminKpiGrid>
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
-        <Card className="overflow-hidden border-primary/15 shadow-sm xl:col-span-8">
-          <CardHeader className="space-y-4 border-b border-border/60 bg-gradient-to-br from-primary/[0.04] to-transparent py-4">
-            <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
-              <div>
-                <CardTitle className="text-base font-semibold tracking-tight">Activity</CardTitle>
-                <CardDescription className="mt-1 text-xs sm:text-sm">
-                  {viewMetrics.count === loadedCounts.total
-                    ? `${viewMetrics.count} rows · newest first`
-                    : `${viewMetrics.count} of ${loadedCounts.total} rows`}
-                </CardDescription>
-              </div>
-            </div>
-            <div className="flex flex-col gap-3">
-              <div className="relative max-w-md">
+        <AdminSection
+          className="xl:col-span-8"
+          title="Activity"
+          description={activityDescription}
+          flush
+          contentClassName="p-0"
+        >
+          <div className="space-y-4 border-b border-border px-4 py-4 sm:px-5">
+            <AdminToolbar>
+              <div className="relative w-full sm:max-w-md">
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   id="commerce-search"
@@ -503,34 +360,69 @@ export default function OrdersPage() {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Search id, customer, booking, phone…"
-                  className="h-10 border-border/80 bg-background/85 pl-9"
+                  className="h-9 pl-9"
                 />
               </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <SegmentedPills
-                  ariaLabel="Filter by type"
-                  value={typeFilter}
-                  onChange={setTypeFilter}
-                  options={TYPE_OPTIONS.map((option) => ({
-                    ...option,
-                    count: typeCounts[option.value],
-                  }))}
-                />
-                <SegmentedPills
-                  ariaLabel="Filter by stage"
-                  value={pipelineFilter}
-                  onChange={setPipelineFilter}
-                  options={PIPELINE_OPTIONS.map((option) => ({
-                    ...option,
-                    count: stageCounts[option.value],
-                  }))}
-                />
-              </div>
+            </AdminToolbar>
+            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+              <AdminFilterChips
+                size="sm"
+                value={typeFilter}
+                onChange={(v) => setTypeFilter(v as typeof typeFilter)}
+                options={TYPE_OPTIONS.map((option) => ({
+                  value: option.value,
+                  label: option.label,
+                  count: typeCounts[option.value],
+                }))}
+              />
+              <AdminFilterChips
+                size="sm"
+                value={pipelineFilter}
+                onChange={(v) => setPipelineFilter(v as typeof pipelineFilter)}
+                options={PIPELINE_OPTIONS.map((option) => ({
+                  value: option.value,
+                  label: option.label,
+                  count: stageCounts[option.value],
+                }))}
+              />
             </div>
-          </CardHeader>
-          <CardContent className="p-0">
-            <div className="max-h-[min(70vh,44rem)] overflow-auto">
-              <Table>
+          </div>
+
+          {filteredItems.length === 0 ? (
+            <AdminEmpty
+              title="Nothing matches"
+              description="Widen filters or refresh — new bookings appear as buyers submit."
+              icon={Package}
+              action={
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setQuery('');
+                    setTypeFilter('all');
+                    setPipelineFilter('all');
+                  }}
+                >
+                  Clear filters
+                </Button>
+              }
+            />
+          ) : (
+            <>
+              <div className="divide-y divide-border md:hidden">
+                {filteredItems.map((row) => (
+                  <CommerceMobileRow
+                    key={`${row.kind}-${row.id}`}
+                    row={row}
+                    selected={selected?.kind === row.kind && selected?.id === row.id}
+                    onSelect={() => setSelected(row)}
+                    onDownload={() => exportOrders([row], 'order')}
+                  />
+                ))}
+              </div>
+              <div className="hidden max-h-[min(70vh,44rem)] overflow-auto md:block">
+                <Table>
                 <TableHeader className="sticky top-0 z-10 bg-card/95 backdrop-blur-sm">
                   <TableRow className="border-border/70 hover:bg-transparent">
                     <TableHead className="w-[92px] pl-4 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
@@ -554,154 +446,92 @@ export default function OrdersPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {filteredItems.length === 0 ? (
-                    <TableRow>
-                      <TableCell colSpan={6} className="h-48 text-center align-middle">
-                        <div className="mx-auto flex max-w-sm flex-col items-center px-4">
-                          <div
-                            className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary"
-                            aria-hidden
-                          >
-                            <Package className="h-6 w-6" />
-                          </div>
-                          <p className="mt-4 text-base font-semibold text-foreground">Nothing matches</p>
-                          <p className="mt-1 text-sm text-muted-foreground">
-                            Widen filters or refresh — new bookings appear as buyers submit.
+                  {filteredItems.map((row) => {
+                    const isSelected = selected?.kind === row.kind && selected?.id === row.id;
+                    return (
+                      <TableRow
+                        key={`${row.kind}-${row.id}`}
+                        tabIndex={0}
+                        aria-selected={isSelected}
+                        onClick={() => setSelected(row)}
+                        onKeyDown={(event) => {
+                          if (event.key === 'Enter' || event.key === ' ') {
+                            event.preventDefault();
+                            setSelected(row);
+                          }
+                        }}
+                        className={cn(
+                          'cursor-pointer transition-colors hover:bg-muted/40',
+                          isSelected && 'bg-muted/50',
+                        )}
+                      >
+                        <TableCell className="pl-4 align-middle">
+                          <CommerceKindLabel kind={row.kind} />
+                        </TableCell>
+                        <TableCell className="align-middle">
+                          <p className="line-clamp-2 font-medium text-foreground">{row.summary}</p>
+                          <p className="line-clamp-1 text-xs text-muted-foreground">{row.subtitle}</p>
+                        </TableCell>
+                        <TableCell className="align-middle">
+                          <p className="truncate font-medium text-foreground" title={row.customerName}>
+                            {row.customerName}
                           </p>
-                          <Button
-                            type="button"
-                            variant="outline"
-                            className="mt-5"
-                            onClick={() => {
-                              setQuery('');
-                              setTypeFilter('all');
-                              setPipelineFilter('all');
-                            }}
-                          >
-                            Clear filters
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ) : (
-                    filteredItems.map((row) => {
-                      const isSelected = selected?.kind === row.kind && selected?.id === row.id;
-                      const st =
-                        row.kind === 'product'
-                          ? productStatusBadge(row.statusKey as Order['status'])
-                          : serviceStatusBadge(row.statusKey);
-                      return (
-                        <TableRow
-                          key={`${row.kind}-${row.id}`}
-                          tabIndex={0}
-                          aria-selected={isSelected}
-                          onClick={() => setSelected(row)}
-                          onKeyDown={(event) => {
-                            if (event.key === 'Enter' || event.key === ' ') {
-                              event.preventDefault();
-                              setSelected(row);
-                            }
-                          }}
-                          className={cn(
-                            'cursor-pointer border-border/50 border-l-2 transition-colors hover:bg-primary/[0.04]',
-                            row.pipeline === 'pending' && 'border-l-amber-500',
-                            row.pipeline === 'in_flight' && 'border-l-sky-500',
-                            row.pipeline === 'completed' && 'border-l-primary',
-                            row.pipeline === 'cancelled' && 'border-l-rose-400',
-                            isSelected && 'bg-primary/[0.07]',
+                          <p className="truncate text-xs text-muted-foreground" title={row.customerEmail}>
+                            {row.customerEmail}
+                          </p>
+                        </TableCell>
+                        <TableCell className="align-middle text-xs tabular-nums text-muted-foreground">
+                          {format(parseOrderDate(row.sortAt), 'MMM d · HH:mm')}
+                        </TableCell>
+                        <TableCell className="align-middle text-right">
+                          {row.amountUgx != null ? (
+                            <span className="whitespace-nowrap text-sm font-medium tabular-nums text-foreground">
+                              {formatUgx(row.amountUgx)}
+                            </span>
+                          ) : (
+                            <span className="text-xs text-muted-foreground">—</span>
                           )}
-                        >
-                          <TableCell className="pl-4 align-middle">
-                            {row.kind === 'product' ? (
-                              <Badge
-                                variant="outline"
-                                className="gap-1 border-[#C4A35A]/40 bg-[#E8C56B]/15 text-[10px] font-semibold text-[#6B5420]"
-                              >
-                                <ShoppingCart className="h-3 w-3" aria-hidden />
-                                Product
-                              </Badge>
-                            ) : (
-                              <Badge
-                                variant="outline"
-                                className="gap-1 border-primary/35 bg-primary/10 text-[10px] font-semibold text-primary"
-                              >
-                                <Wrench className="h-3 w-3" aria-hidden />
-                                Service
-                              </Badge>
-                            )}
-                          </TableCell>
-                          <TableCell className="align-middle">
-                            <p className="line-clamp-2 font-medium text-foreground">{row.summary}</p>
-                            <p className="line-clamp-1 text-xs text-muted-foreground">{row.subtitle}</p>
-                          </TableCell>
-                          <TableCell className="align-middle">
-                            <p className="truncate font-medium text-foreground" title={row.customerName}>
-                              {row.customerName}
-                            </p>
-                            <p className="truncate text-xs text-muted-foreground" title={row.customerEmail}>
-                              {row.customerEmail}
-                            </p>
-                          </TableCell>
-                          <TableCell className="align-middle text-xs tabular-nums text-muted-foreground">
-                            {format(parseOrderDate(row.sortAt), 'MMM d · HH:mm')}
-                          </TableCell>
-                          <TableCell className="align-middle text-right">
-                            {row.amountUgx != null ? (
-                              <span className="whitespace-nowrap text-sm font-semibold tabular-nums text-foreground">
-                                {formatUgx(row.amountUgx)}
-                              </span>
-                            ) : (
-                              <span className="text-xs text-muted-foreground">—</span>
-                            )}
-                          </TableCell>
-                          <TableCell className="pr-3 align-middle">
-                            <div className="flex items-center justify-between gap-1">
-                              <Badge
-                                variant="outline"
-                                title={pipelineLabel(row.pipeline)}
-                                className={cn('w-fit text-[10px] font-semibold', st.className)}
-                              >
-                                {st.label}
-                              </Badge>
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="icon"
-                                className="h-7 w-7 shrink-0 text-muted-foreground hover:text-foreground"
-                                aria-label={`Download ${row.customerName}`}
-                                onClick={(event) => {
-                                  event.stopPropagation();
-                                  exportOrders([row], 'order');
-                                }}
-                              >
-                                <Download className="h-3.5 w-3.5" />
-                              </Button>
-                            </div>
-                          </TableCell>
-                        </TableRow>
-                      );
-                    })
-                  )}
+                        </TableCell>
+                        <TableCell className="pr-3 align-middle">
+                          <div className="flex items-center justify-between gap-1">
+                            <AdminStatusBadge
+                              domain="order"
+                              status={row.statusKey}
+                              label={orderStatusLabel(row)}
+                            />
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon"
+                              className="h-7 w-7 shrink-0 text-muted-foreground hover:text-foreground"
+                              aria-label={`Download ${row.customerName}`}
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                exportOrders([row], 'order');
+                              }}
+                            >
+                              <Download className="h-3.5 w-3.5" />
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
                 </TableBody>
               </Table>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="relative h-fit overflow-hidden border-primary/15 shadow-sm xl:sticky xl:top-20 xl:col-span-4">
-          {!selected ? (
-            <CardContent className="flex flex-col items-center px-6 py-16 text-center">
-              <div
-                className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary"
-                aria-hidden
-              >
-                <Eye className="h-7 w-7" />
               </div>
-              <p className="mt-5 text-base font-semibold text-foreground">Select a row</p>
-              <p className="mt-2 max-w-xs text-sm text-muted-foreground">
-                Line items and fulfillment for product orders. Location, provider, and payments for bookings.
-              </p>
-            </CardContent>
+            </>
+          )}
+        </AdminSection>
+
+        <AdminSection className="relative h-fit xl:sticky xl:top-20 xl:col-span-4" flush contentClassName="p-0">
+          {!selected ? (
+            <AdminEmpty
+              title="Select a row"
+              description="Line items and fulfillment for product orders. Location, provider, and payments for bookings."
+              icon={Eye}
+              className="py-16"
+            />
           ) : selected.kind === 'product' && selected.productOrder ? (
             <ProductDetailPanel
               order={selected.productOrder}
@@ -718,11 +548,85 @@ export default function OrdersPage() {
               onStatusChange={(s) => void updateServiceRequestStatus(selected.id, s)}
             />
           ) : (
-            <CardContent className="p-6 text-sm text-muted-foreground">Detail unavailable.</CardContent>
+            <div className="p-6 text-sm text-muted-foreground">Detail unavailable.</div>
           )}
-        </Card>
+        </AdminSection>
       </div>
-    </div>
+    </AdminPage>
+  );
+}
+
+function CommerceKindLabel({ kind }: { kind: 'product' | 'service' }) {
+  if (kind === 'product') {
+    return (
+      <span className="inline-flex items-center gap-1 rounded-md border border-border bg-muted/40 px-2 py-0.5 text-[11px] font-medium text-foreground">
+        <ShoppingCart className="h-3 w-3" aria-hidden />
+        Product
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex items-center gap-1 rounded-md border border-border bg-muted/40 px-2 py-0.5 text-[11px] font-medium text-foreground">
+      <Wrench className="h-3 w-3" aria-hidden />
+      Service
+    </span>
+  );
+}
+
+function CommerceMobileRow({
+  row,
+  selected,
+  onSelect,
+  onDownload,
+}: {
+  row: AdminUnifiedCommerceItem;
+  selected: boolean;
+  onSelect: () => void;
+  onDownload: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onSelect}
+      className={cn(
+        'w-full px-4 py-4 text-left transition-colors hover:bg-muted/40',
+        selected && 'bg-muted/50',
+      )}
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <CommerceKindLabel kind={row.kind} />
+            <AdminStatusBadge domain="order" status={row.statusKey} label={orderStatusLabel(row)} />
+          </div>
+          <p className="mt-2 line-clamp-2 text-sm font-medium text-foreground">{row.summary}</p>
+          <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">{row.customerName}</p>
+        </div>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="h-8 w-8 shrink-0"
+          aria-label={`Download ${row.customerName}`}
+          onClick={(event) => {
+            event.stopPropagation();
+            onDownload();
+          }}
+        >
+          <Download className="h-4 w-4" />
+        </Button>
+      </div>
+      <div className="mt-3 flex items-center justify-between text-sm">
+        <span className="text-xs tabular-nums text-muted-foreground">
+          {format(parseOrderDate(row.sortAt), 'MMM d · HH:mm')}
+        </span>
+        {row.amountUgx != null ? (
+          <span className="font-medium tabular-nums text-foreground">{formatUgx(row.amountUgx)}</span>
+        ) : (
+          <span className="text-xs text-muted-foreground">—</span>
+        )}
+      </div>
+    </button>
   );
 }
 
@@ -737,7 +641,6 @@ function ProductDetailPanel({
   onDownload: () => void;
   onStatusChange: (s: Order['status']) => void;
 }) {
-  const st = productStatusBadge(order.status);
   const statuses: Order['status'][] = [
     'pending_fulfillment',
     'processing',
@@ -748,26 +651,21 @@ function ProductDetailPanel({
   ];
   return (
     <>
-      <div className="absolute inset-x-0 top-0 h-[3px] bg-[#E8C56B]" aria-hidden />
-      <CardHeader className="border-b border-border/60 bg-gradient-to-br from-primary/[0.06] via-[#FFF6EA]/80 to-transparent pb-4 pt-5">
+      <CardHeader className="border-b border-border px-5 pb-4 pt-5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <CardTitle className="text-lg font-semibold tracking-tight">Product order</CardTitle>
-              <Badge
-                variant="outline"
-                className="gap-1 border-[#C4A35A]/40 bg-[#E8C56B]/15 text-[10px] font-semibold text-[#6B5420]"
-              >
-                <ShoppingCart className="h-3 w-3" aria-hidden />
-                Checkout
-              </Badge>
+              <CardTitle className="text-base font-semibold tracking-tight">Product order</CardTitle>
+              <CommerceKindLabel kind="product" />
             </div>
             <CardDescription className="mt-1 font-mono text-xs">#{order.id.slice(0, 8)}</CardDescription>
           </div>
           <div className="flex items-center gap-2">
-            <Badge variant="outline" className={cn('shrink-0 text-[10px] font-semibold', st.className)}>
-              {st.label}
-            </Badge>
+            <AdminStatusBadge
+              domain="order"
+              status={order.status}
+              label={productOrderStatusLabel(order.status)}
+            />
             <Button type="button" variant="outline" size="sm" className="h-8" onClick={onDownload}>
               <Download className="h-3.5 w-3.5" aria-hidden />
               Download
@@ -782,7 +680,7 @@ function ProductDetailPanel({
           {format(parseOrderDate(order.createdAt), 'MMM d, yyyy · HH:mm')}
         </p>
       </CardHeader>
-      <CardContent className="space-y-5 pt-5">
+      <CardContent className="space-y-5 px-5 pb-5 pt-5">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Customer</p>
           <p className="mt-1.5 text-sm font-medium text-foreground">{order.customerName}</p>
@@ -794,7 +692,7 @@ function ProductDetailPanel({
               Ship to
             </p>
             <p className="flex gap-2 text-sm leading-relaxed text-foreground">
-              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden />
+              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
               <span>{order.shippingAddress}</span>
             </p>
           </div>
@@ -842,15 +740,15 @@ function ProductDetailPanel({
                 order.status === status ||
                 (status === 'pending_fulfillment' &&
                   (order.status === 'pending' || order.status === 'pending_fulfillment'));
-              const { label } = productStatusBadge(status);
+              const label = productOrderStatusLabel(status);
               return (
                 <Button
                   key={status}
                   type="button"
-                  variant={active ? 'default' : 'outline'}
+                  variant={active ? 'secondary' : 'outline'}
                   size="sm"
                   disabled={active}
-                  className={cn('h-9 text-xs font-medium', !active && 'border-border/80 bg-background/80')}
+                  className="h-9 text-xs font-medium"
                   onClick={() => onStatusChange(status)}
                 >
                   {label}
@@ -877,29 +775,23 @@ function ServiceDetailPanel({
   onDownload: () => void;
   onStatusChange: (s: (typeof SERVICE_STATUSES)[number]) => void;
 }) {
-  const st = serviceStatusBadge(request.status);
   return (
     <>
-      <div className="absolute inset-x-0 top-0 h-[3px] bg-[#E8C56B]" aria-hidden />
-      <CardHeader className="border-b border-border/60 bg-gradient-to-br from-primary/[0.06] via-[#FFF6EA]/80 to-transparent pb-4 pt-5">
+      <CardHeader className="border-b border-border px-5 pb-4 pt-5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <CardTitle className="text-lg font-semibold tracking-tight">Service booking</CardTitle>
-              <Badge
-                variant="outline"
-                className="gap-1 border-primary/35 bg-primary/10 text-[10px] font-semibold text-primary"
-              >
-                <Wrench className="h-3 w-3" aria-hidden />
-                Field service
-              </Badge>
+              <CardTitle className="text-base font-semibold tracking-tight">Service booking</CardTitle>
+              <CommerceKindLabel kind="service" />
             </div>
             <CardDescription className="mt-1 font-mono text-xs">#{request.id.slice(0, 8)}</CardDescription>
           </div>
           <div className="flex items-center gap-2">
-            <Badge variant="outline" className={cn('shrink-0 text-[10px] font-semibold', st.className)}>
-              {st.label}
-            </Badge>
+            <AdminStatusBadge
+              domain="order"
+              status={request.status}
+              label={serviceStatusLabel(request.status)}
+            />
             <Button type="button" variant="outline" size="sm" className="h-8" onClick={onDownload}>
               <Download className="h-3.5 w-3.5" aria-hidden />
               Download
@@ -914,7 +806,7 @@ function ServiceDetailPanel({
           {format(parseOrderDate(request.createdAt), 'MMM d, yyyy · HH:mm')}
         </p>
       </CardHeader>
-      <CardContent className="space-y-5 pt-5">
+      <CardContent className="space-y-5 px-5 pb-5 pt-5">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Service</p>
           <p className="mt-1.5 text-sm font-medium text-foreground">{request.service}</p>
@@ -923,7 +815,7 @@ function ServiceDetailPanel({
         <div>
           <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Location</p>
           <p className="flex gap-2 text-sm leading-relaxed text-foreground">
-            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden />
+            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
             <span>{request.location}</span>
           </p>
         </div>
@@ -955,9 +847,7 @@ function ServiceDetailPanel({
                   <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                     <span className="font-mono text-[11px] text-muted-foreground">{p.id.slice(0, 8)}</span>
                     <span className="font-medium tabular-nums text-foreground">{formatUgx(p.amountUgx)}</span>
-                    <Badge variant="secondary" className="text-[10px]">
-                      {p.status}
-                    </Badge>
+                    <AdminStatusBadge domain="payment" status={p.status} />
                   </li>
                 ))}
               </ul>
@@ -972,15 +862,15 @@ function ServiceDetailPanel({
           <div className="grid grid-cols-2 gap-2">
             {SERVICE_STATUSES.map((status) => {
               const active = request.status === status;
-              const { label } = serviceStatusBadge(status);
+              const label = serviceStatusLabel(status);
               return (
                 <Button
                   key={status}
                   type="button"
-                  variant={active ? 'default' : 'outline'}
+                  variant={active ? 'secondary' : 'outline'}
                   size="sm"
                   disabled={active}
-                  className={cn('h-9 text-xs font-medium', !active && 'border-border/80 bg-background/80')}
+                  className="h-9 text-xs font-medium"
                   onClick={() => onStatusChange(status)}
                 >
                   {label}

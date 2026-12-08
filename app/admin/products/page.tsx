@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { format } from 'date-fns';
@@ -19,7 +19,17 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { AnalyticsSectionCard } from '@/components/admin/admin-analytics-ui';
+import {
+  AdminEmpty,
+  AdminError,
+  AdminKpi,
+  AdminKpiGrid,
+  AdminPage,
+  AdminPageHeader,
+  AdminPageSkeleton,
+  AdminToolbar,
+} from '@/components/admin/ui';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -106,96 +116,24 @@ function matchesQuery(product: Product, vendorName: string, q: string): boolean 
   return hay.includes(q);
 }
 
-function StatTile({
-  label,
-  value,
-  hint,
-  icon,
-  progress,
-  active,
-  onClick,
-}: {
-  label: string;
-  value: string;
-  hint?: string;
-  icon: ReactNode;
-  progress?: number;
-  active?: boolean;
-  onClick?: () => void;
-}) {
-  const inner = (
-    <Card
-      className={cn(
-        'group overflow-hidden border-border/60 bg-linear-to-b from-card to-muted/15 shadow-sm ring-1 ring-black/3 transition-all duration-200 dark:ring-white/4',
-        onClick && 'cursor-pointer hover:border-border hover:shadow-md',
-        active && 'border-primary/40 ring-primary/15',
-      )}
-    >
-      <CardContent className="flex gap-3.5 p-4 sm:gap-4 sm:p-5">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/12 text-primary shadow-sm transition-transform duration-200 group-hover:scale-105 sm:h-11 sm:w-11 [&>svg]:h-4 [&>svg]:w-4 sm:[&>svg]:h-5 sm:[&>svg]:w-5">
-          {icon}
-        </div>
-        <div className="min-w-0 flex-1 space-y-1">
-          <p className="text-[10px] font-semibold uppercase leading-snug tracking-wider text-muted-foreground sm:text-[11px]">
-            {label}
-          </p>
-          <p className="text-xl font-bold tabular-nums tracking-tight text-foreground sm:text-2xl">{value}</p>
-          {hint ? <p className="text-[11px] leading-snug text-muted-foreground sm:text-xs">{hint}</p> : null}
-          {typeof progress === 'number' ? (
-            <div className="mt-2 h-1 overflow-hidden rounded-full bg-muted">
-              <div
-                className="h-full rounded-full bg-primary/80 transition-[width] duration-500"
-                style={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
-              />
-            </div>
-          ) : null}
-        </div>
-      </CardContent>
-    </Card>
-  );
-
-  if (!onClick) return inner;
-  return (
-    <button type="button" className="w-full text-left" onClick={onClick}>
-      {inner}
-    </button>
-  );
-}
-
-function ProductsLoadingSkeleton() {
-  return (
-    <div className="min-h-full bg-muted/25">
-      <div className="mx-auto max-w-[1600px] animate-pulse space-y-8 px-4 py-8 md:px-8 md:py-10">
-        <div className="h-40 rounded-2xl border border-border/60 bg-muted/30" />
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className="h-28 rounded-xl border border-border/50 bg-muted/25" />
-          ))}
-        </div>
-        <div className="h-[28rem] rounded-2xl border border-border/60 bg-muted/20" />
-      </div>
-    </div>
-  );
-}
-
 function StatusBadges({ product }: { product: Product }) {
   return (
     <div className="flex flex-wrap items-center gap-1.5">
       {product.published ? (
-        <Badge className="border-transparent bg-emerald-500/12 font-medium text-emerald-800 dark:text-emerald-300">
+        <Badge variant="outline" className="border-emerald-200 bg-emerald-50 font-medium text-emerald-800">
           Live
         </Badge>
       ) : (
-        <Badge variant="secondary" className="font-medium">
+        <Badge variant="outline" className="font-medium text-muted-foreground">
           Draft
         </Badge>
       )}
       {product.featured ? (
-        <Badge className="border-transparent bg-amber-500/15 font-medium text-amber-800 dark:text-amber-300">
+        <Badge variant="outline" className="font-medium">
           Featured
         </Badge>
       ) : product.featuredRequestPending ? (
-        <Badge className="border-transparent bg-sky-500/12 font-medium text-sky-800 dark:text-sky-300">
+        <Badge variant="outline" className="font-medium text-muted-foreground">
           Feature requested
         </Badge>
       ) : null}
@@ -403,189 +341,177 @@ export default function ProductsPage() {
     }
   };
 
-  if (loading) return <ProductsLoadingSkeleton />;
+  if (loading) return <AdminPageSkeleton />;
 
   return (
-    <div className="min-h-full bg-muted/25">
-      <div className="mx-auto max-w-[1600px] space-y-8 px-4 py-8 md:px-8 md:py-10">
-        <header className="relative overflow-hidden rounded-2xl border border-border/60 bg-card shadow-sm ring-1 ring-black/3 dark:ring-white/4">
-          <div className="pointer-events-none absolute inset-0 bg-linear-to-br from-primary/6 via-transparent to-transparent" />
-          <div className="pointer-events-none absolute -right-20 top-0 h-64 w-64 rounded-full bg-primary/7 blur-3xl" />
-          <div className="relative flex flex-col gap-6 p-6 md:flex-row md:items-start md:justify-between md:p-8">
-            <div className="flex gap-5">
-              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-primary/15 to-primary/5 text-primary shadow-sm ring-1 ring-primary/10">
-                <Package className="h-8 w-8" strokeWidth={1.75} />
-              </div>
-              <div className="space-y-2">
-                <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-primary">Catalog</p>
-                <h1 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">Products</h1>
-                <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground md:text-[15px]">
-                  Curate the storefront, publish drafts, and approve featured placements. Shoppers only see live
-                  listings.
-                </p>
-              </div>
-            </div>
-            <div className="flex flex-wrap items-center gap-2 md:justify-end">
-              <Button
-                type="button"
-                variant="outline"
-                className="h-10 rounded-xl"
-                disabled={refreshing}
-                onClick={() => void fetchCatalog()}
-              >
-                <RefreshCw className={cn('h-4 w-4', refreshing && 'animate-spin')} />
-                Refresh
-              </Button>
-              <Button type="button" className="h-10 gap-2 rounded-xl" onClick={openCreate}>
-                <Plus className="h-4 w-4" />
-                Add product
-              </Button>
-            </div>
-          </div>
-        </header>
+    <AdminPage>
+      <AdminPageHeader
+        title="Products"
+        description="Curate the storefront, publish drafts, and approve featured placements. Shoppers only see live listings."
+        actions={
+          <>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={refreshing}
+              onClick={() => void fetchCatalog()}
+            >
+              <RefreshCw className={cn('h-4 w-4', refreshing && 'animate-spin')} />
+              Refresh
+            </Button>
+            <Button type="button" size="sm" className="gap-2" onClick={openCreate}>
+              <Plus className="h-4 w-4" />
+              Add product
+            </Button>
+          </>
+        }
+      />
 
-        {error ? (
-          <p className="rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
-            {error}
-          </p>
-        ) : null}
+      {error ? <AdminError title="Catalog unavailable" description={error} /> : null}
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          <StatTile
-            label="Catalog"
-            value={stats.total.toLocaleString()}
-            hint="All SKUs in inventory"
-            icon={<Package />}
-            active={filter === 'all'}
-            onClick={() => setFilter('all')}
-          />
-          <StatTile
-            label="Live"
-            value={stats.live.toLocaleString()}
-            hint={stats.draft ? `${stats.draft.toLocaleString()} currently hidden` : 'Every listing is published'}
-            icon={<Eye />}
-            progress={stats.liveRate}
-            active={filter === 'live'}
-            onClick={() => setFilter('live')}
-          />
-          <StatTile
-            label="Drafts"
-            value={stats.draft.toLocaleString()}
-            hint="Hidden from the shop"
-            icon={<EyeOff />}
-            active={filter === 'draft'}
-            onClick={() => setFilter('draft')}
-          />
-          <StatTile
-            label="Featured"
-            value={stats.featured.toLocaleString()}
-            hint="Homepage and promo placement"
-            icon={<Star />}
-            active={filter === 'featured'}
-            onClick={() => setFilter('featured')}
-          />
-          <StatTile
-            label="Requests"
-            value={stats.requested.toLocaleString()}
-            hint="Vendors waiting for featuring"
-            icon={<Inbox />}
-            active={filter === 'requested'}
-            onClick={() => setFilter('requested')}
-          />
-        </div>
+      <AdminKpiGrid cols={5}>
+        <AdminKpi
+          label="Catalog"
+          value={stats.total.toLocaleString()}
+          sub="All SKUs in inventory"
+          icon={Package}
+          active={filter === 'all'}
+          onClick={() => setFilter('all')}
+        />
+        <AdminKpi
+          label="Live"
+          value={stats.live.toLocaleString()}
+          sub={
+            stats.draft
+              ? `${stats.draft.toLocaleString()} hidden · ${Math.round(stats.liveRate)}% published`
+              : 'Every listing is published'
+          }
+          icon={Eye}
+          active={filter === 'live'}
+          onClick={() => setFilter('live')}
+        />
+        <AdminKpi
+          label="Drafts"
+          value={stats.draft.toLocaleString()}
+          sub="Hidden from the shop"
+          icon={EyeOff}
+          active={filter === 'draft'}
+          onClick={() => setFilter('draft')}
+        />
+        <AdminKpi
+          label="Featured"
+          value={stats.featured.toLocaleString()}
+          sub="Homepage and promo placement"
+          icon={Star}
+          active={filter === 'featured'}
+          onClick={() => setFilter('featured')}
+        />
+        <AdminKpi
+          label="Requests"
+          value={stats.requested.toLocaleString()}
+          sub="Vendors waiting for featuring"
+          icon={Inbox}
+          active={filter === 'requested'}
+          onClick={() => setFilter('requested')}
+        />
+      </AdminKpiGrid>
 
-        <section className="overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm ring-1 ring-black/[0.04] dark:ring-white/[0.06]">
-          <div className="flex flex-col gap-4 border-b border-border/60 bg-muted/20 p-4 md:flex-row md:items-center md:justify-between md:p-5">
-            <div className="relative min-w-0 flex-1 md:max-w-md">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="Search name, SKU, brand, vendor…"
-                className="h-11 rounded-xl bg-background pl-9"
-              />
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <Select value={category} onValueChange={setCategory}>
-                <SelectTrigger className="h-11 w-[11.5rem] rounded-xl bg-background">
-                  <SelectValue placeholder="Category" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All categories</SelectItem>
-                  {categories.map((name) => (
-                    <SelectItem key={name} value={name}>
-                      {name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <Select value={vendorId} onValueChange={setVendorId}>
-                <SelectTrigger className="h-11 w-[12.5rem] rounded-xl bg-background">
-                  <SelectValue placeholder="Vendor" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All vendors</SelectItem>
-                  {catalogVendors.map((vendor) => (
-                    <SelectItem key={vendor.id} value={vendor.id}>
-                      {vendor.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <Select value={sort} onValueChange={(value) => setSort(value as SortKey)}>
-                <SelectTrigger className="h-11 w-[10.5rem] rounded-xl bg-background">
-                  <SelectValue placeholder="Sort" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="newest">Recently updated</SelectItem>
-                  <SelectItem value="name">Name A–Z</SelectItem>
-                  <SelectItem value="price-asc">Price low–high</SelectItem>
-                  <SelectItem value="price-desc">Price high–low</SelectItem>
-                </SelectContent>
-              </Select>
-              <div className="inline-flex rounded-xl border border-border/70 bg-background p-1">
-                <Button
-                  type="button"
-                  size="sm"
-                  variant={view === 'table' ? 'secondary' : 'ghost'}
-                  className="h-9 rounded-lg px-3"
-                  onClick={() => setView('table')}
-                  aria-pressed={view === 'table'}
-                >
-                  <Table2 className="h-4 w-4" />
-                  <span className="sr-only sm:not-sr-only sm:ml-1.5">Table</span>
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant={view === 'gallery' ? 'secondary' : 'ghost'}
-                  className="h-9 rounded-lg px-3"
-                  onClick={() => setView('gallery')}
-                  aria-pressed={view === 'gallery'}
-                >
-                  <LayoutGrid className="h-4 w-4" />
-                  <span className="sr-only sm:not-sr-only sm:ml-1.5">Gallery</span>
-                </Button>
+      <AnalyticsSectionCard
+        title="Listings"
+        description="Search, filter, and manage catalog rows."
+        contentClassName="p-0"
+      >
+          <div className="border-b border-border px-4 py-4 sm:px-5">
+            <AdminToolbar>
+              <div className="relative min-w-0 flex-1 md:max-w-md">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder="Search name, SKU, brand, vendor…"
+                  className="h-9 pl-9"
+                />
               </div>
-            </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <Select value={category} onValueChange={setCategory}>
+                  <SelectTrigger className="h-9 w-[11.5rem]">
+                    <SelectValue placeholder="Category" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All categories</SelectItem>
+                    {categories.map((name) => (
+                      <SelectItem key={name} value={name}>
+                        {name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Select value={vendorId} onValueChange={setVendorId}>
+                  <SelectTrigger className="h-9 w-[12.5rem]">
+                    <SelectValue placeholder="Vendor" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All vendors</SelectItem>
+                    {catalogVendors.map((vendor) => (
+                      <SelectItem key={vendor.id} value={vendor.id}>
+                        {vendor.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Select value={sort} onValueChange={(value) => setSort(value as SortKey)}>
+                  <SelectTrigger className="h-9 w-[10.5rem]">
+                    <SelectValue placeholder="Sort" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="newest">Recently updated</SelectItem>
+                    <SelectItem value="name">Name A–Z</SelectItem>
+                    <SelectItem value="price-asc">Price low–high</SelectItem>
+                    <SelectItem value="price-desc">Price high–low</SelectItem>
+                  </SelectContent>
+                </Select>
+                <div className="inline-flex rounded-lg border border-border bg-muted/40 p-1">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant={view === 'table' ? 'secondary' : 'ghost'}
+                    className="h-8 rounded-md px-3"
+                    onClick={() => setView('table')}
+                    aria-pressed={view === 'table'}
+                  >
+                    <Table2 className="h-4 w-4" />
+                    <span className="sr-only sm:not-sr-only sm:ml-1.5">Table</span>
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant={view === 'gallery' ? 'secondary' : 'ghost'}
+                    className="h-8 rounded-md px-3"
+                    onClick={() => setView('gallery')}
+                    aria-pressed={view === 'gallery'}
+                  >
+                    <LayoutGrid className="h-4 w-4" />
+                    <span className="sr-only sm:not-sr-only sm:ml-1.5">Gallery</span>
+                  </Button>
+                </div>
+              </div>
+            </AdminToolbar>
           </div>
 
           {filtered.length === 0 ? (
-            <div className="flex flex-col items-center justify-center gap-3 px-6 py-20 text-center">
-              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
-                <Package className="h-7 w-7" />
-              </div>
-              <div className="space-y-1">
-                <p className="text-base font-semibold text-foreground">No listings match</p>
-                <p className="max-w-sm text-sm text-muted-foreground">
-                  Adjust filters, or add a product to grow the catalog.
-                </p>
-              </div>
-              <Button type="button" className="mt-2 rounded-xl" onClick={openCreate}>
-                <Plus className="h-4 w-4" />
-                Add product
-              </Button>
-            </div>
+            <AdminEmpty
+              title="No listings match"
+              description="Adjust filters, or add a product to grow the catalog."
+              icon={Package}
+              action={
+                <Button type="button" size="sm" onClick={openCreate}>
+                  <Plus className="h-4 w-4" />
+                  Add product
+                </Button>
+              }
+              className="py-20"
+            />
           ) : view === 'gallery' ? (
             <div className="grid gap-4 p-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
               {pageItems.map((product) => {
@@ -593,7 +519,7 @@ export default function ProductsPage() {
                 return (
                   <article
                     key={product.id}
-                    className="group flex flex-col overflow-hidden rounded-2xl border border-border/70 bg-background shadow-sm transition hover:border-border hover:shadow-md"
+                    className="group flex flex-col overflow-hidden rounded-lg border border-border bg-background transition hover:bg-muted/20"
                   >
                     <button
                       type="button"
@@ -750,7 +676,7 @@ export default function ProductsPage() {
           )}
 
           {filtered.length > 0 ? (
-            <div className="flex flex-col gap-3 border-t border-border/60 bg-muted/15 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+            <div className="flex flex-col gap-3 border-t border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
               <p className="text-xs text-muted-foreground sm:text-sm">
                 Showing {rangeFrom.toLocaleString()}–{rangeTo.toLocaleString()} of {filtered.length.toLocaleString()}
               </p>
@@ -783,8 +709,7 @@ export default function ProductsPage() {
               </div>
             </div>
           ) : null}
-        </section>
-      </div>
+      </AnalyticsSectionCard>
 
       <ProductFormDialog
         open={dialogOpen}
@@ -818,7 +743,7 @@ export default function ProductsPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+    </AdminPage>
   );
 }
 

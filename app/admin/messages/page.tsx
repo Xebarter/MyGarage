@@ -16,7 +16,19 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 
-import { Badge } from '@/components/ui/badge';
+import {
+  AdminEmpty,
+  AdminError,
+  AdminFilterChips,
+  AdminKpi,
+  AdminKpiGrid,
+  AdminListSkeleton,
+  AdminPage,
+  AdminPageHeader,
+  AdminSection,
+  AdminStatusBadge,
+  AdminToolbar,
+} from '@/components/admin/ui';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -66,14 +78,6 @@ const STATUS_FILTERS: Array<{ id: 'all' | ContactMessageStatus; label: string }>
 function statusLabel(status: ContactMessageStatus): string {
   if (status === 'in_progress') return 'In progress';
   return status.charAt(0).toUpperCase() + status.slice(1);
-}
-
-function statusBadgeClass(status: ContactMessageStatus): string {
-  if (status === 'new') return 'border-sky-500/35 bg-sky-500/10 text-sky-950 dark:text-sky-100';
-  if (status === 'read') return 'border-border bg-muted/80 text-muted-foreground';
-  if (status === 'in_progress') return 'border-amber-500/35 bg-amber-500/10 text-amber-950 dark:text-amber-100';
-  if (status === 'resolved') return 'border-emerald-500/35 bg-emerald-500/10 text-emerald-950 dark:text-emerald-100';
-  return 'border-slate-500/35 bg-slate-500/10 text-slate-950 dark:text-slate-100';
 }
 
 function formatDateTime(value: string): string {
@@ -238,80 +242,66 @@ export default function AdminMessagesPage() {
 
   const filterCount = (id: 'all' | ContactMessageStatus) => (id === 'all' ? stats.total : stats[id]);
 
+  const statusChipOptions = STATUS_FILTERS.map((filter) => ({
+    value: filter.id,
+    label: filter.label,
+    count: filterCount(filter.id),
+  }));
+
   return (
-    <div className="p-4 sm:p-6 lg:p-8">
-      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">Messages</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Inquiries submitted from the Contact us form.
-          </p>
-        </div>
-        <Button type="button" variant="outline" onClick={() => void load({ silent: true })} disabled={refreshing}>
-          {refreshing ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
-          Refresh
-        </Button>
-      </div>
+    <AdminPage>
+      <AdminPageHeader
+        title="Messages"
+        description="Inquiries submitted from the Contact us form."
+        actions={
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => void load({ silent: true })}
+            disabled={refreshing}
+          >
+            {refreshing ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
+            Refresh
+          </Button>
+        }
+      />
 
-      <div className="mb-5 grid grid-cols-2 gap-3 md:grid-cols-4">
-        <StatCard label="New" value={stats.new} icon={Mail} />
-        <StatCard label="In progress" value={stats.in_progress} icon={Clock3} />
-        <StatCard label="Resolved" value={stats.resolved} icon={CheckCircle2} />
-        <StatCard label="Total" value={stats.total} icon={MessageSquare} />
-      </div>
+      <AdminKpiGrid>
+        <AdminKpi label="New" value={String(stats.new)} icon={Mail} />
+        <AdminKpi label="In progress" value={String(stats.in_progress)} icon={Clock3} />
+        <AdminKpi label="Resolved" value={String(stats.resolved)} icon={CheckCircle2} />
+        <AdminKpi label="Total" value={String(stats.total)} icon={MessageSquare} />
+      </AdminKpiGrid>
 
-      <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-wrap gap-2">
-          {STATUS_FILTERS.map((filter) => (
-            <button
-              key={filter.id}
-              type="button"
-              onClick={() => setStatusFilter(filter.id)}
-              className={cn(
-                'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition',
-                statusFilter === filter.id
-                  ? 'border-primary bg-primary text-primary-foreground'
-                  : 'border-border bg-card text-muted-foreground hover:bg-accent hover:text-accent-foreground',
-              )}
-            >
-              {filter.label}
-              <span className={cn('tabular-nums', statusFilter === filter.id ? 'opacity-90' : 'opacity-70')}>
-                {filterCount(filter.id)}
-              </span>
-            </button>
-          ))}
-        </div>
-        <div className="relative w-full lg:max-w-sm">
+      <AdminToolbar>
+        <AdminFilterChips
+          options={statusChipOptions}
+          value={statusFilter}
+          onChange={(v) => setStatusFilter(v as 'all' | ContactMessageStatus)}
+        />
+        <div className="relative w-full sm:max-w-sm">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search name, email, phone, or message"
-            className="pl-9"
+            className="h-9 pl-9"
           />
         </div>
-      </div>
+      </AdminToolbar>
 
-      {error ? (
-        <p className="mb-4 rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
-          {error}
-        </p>
-      ) : null}
+      {error ? <AdminError title="Could not load messages" description={error} /> : null}
 
-      <div className="overflow-hidden rounded-xl border border-border bg-card">
+      <AdminSection flush>
         {loading ? (
-          <div className="flex items-center justify-center gap-2 px-6 py-16 text-sm text-muted-foreground">
-            <Loader2 className="h-4 w-4 animate-spin" />
-            Loading messages…
-          </div>
+          <AdminListSkeleton rows={8} className="p-4" />
         ) : items.length === 0 ? (
-          <div className="px-6 py-16 text-center">
-            <MessageSquare className="mx-auto h-10 w-10 text-muted-foreground/50" />
-            <p className="mt-3 font-semibold text-foreground">No messages yet</p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              New submissions from /contact-us will show up here.
-            </p>
-          </div>
+          <AdminEmpty
+            title="No messages yet"
+            description="New submissions from /contact-us will show up here."
+            icon={MessageSquare}
+          />
         ) : (
           <>
             <div className="md:hidden">
@@ -346,9 +336,11 @@ export default function AdminMessagesPage() {
                         {previewText(item.message, 140)}
                       </TableCell>
                       <TableCell className="align-top">
-                        <Badge variant="outline" className={statusBadgeClass(item.status)}>
-                          {statusLabel(item.status)}
-                        </Badge>
+                        <AdminStatusBadge
+                          domain="message"
+                          status={item.status}
+                          label={statusLabel(item.status)}
+                        />
                       </TableCell>
                       <TableCell className="align-top whitespace-nowrap text-sm text-muted-foreground">
                         {formatDateTime(item.createdAt)}
@@ -363,7 +355,7 @@ export default function AdminMessagesPage() {
             </div>
           </>
         )}
-      </div>
+      </AdminSection>
 
       <Sheet open={Boolean(openId)} onOpenChange={(open) => !open && setOpenId(null)}>
         <SheetContent className="flex w-full flex-col gap-0 overflow-y-auto sm:max-w-lg">
@@ -376,9 +368,11 @@ export default function AdminMessagesPage() {
 
               <div className="space-y-5 py-5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <Badge variant="outline" className={statusBadgeClass(active.status)}>
-                    {statusLabel(active.status)}
-                  </Badge>
+                  <AdminStatusBadge
+                    domain="message"
+                    status={active.status}
+                    label={statusLabel(active.status)}
+                  />
                 </div>
 
                 <div className="space-y-2 text-sm">
@@ -473,27 +467,7 @@ export default function AdminMessagesPage() {
           ) : null}
         </SheetContent>
       </Sheet>
-    </div>
-  );
-}
-
-function StatCard({
-  label,
-  value,
-  icon: Icon,
-}: {
-  label: string;
-  value: number;
-  icon: typeof Mail;
-}) {
-  return (
-    <div className="rounded-xl border border-border bg-card p-4">
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</p>
-        <Icon className="h-4 w-4 text-muted-foreground" />
-      </div>
-      <p className="mt-2 text-2xl font-bold tabular-nums text-foreground">{value}</p>
-    </div>
+    </AdminPage>
   );
 }
 
@@ -527,9 +501,12 @@ function MessageMobileCard({
           </p>
           <p className="truncate text-xs text-muted-foreground">{item.email}</p>
         </div>
-        <Badge variant="outline" className={cn('shrink-0 text-[10px] font-semibold', statusBadgeClass(item.status))}>
-          {statusLabel(item.status)}
-        </Badge>
+        <AdminStatusBadge
+          domain="message"
+          status={item.status}
+          label={statusLabel(item.status)}
+          className="shrink-0"
+        />
       </div>
       <p className="line-clamp-2 text-sm text-muted-foreground">{previewText(item.message, 160)}</p>
       <div className="flex items-center justify-between text-[11px] text-muted-foreground">

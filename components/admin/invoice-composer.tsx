@@ -20,7 +20,7 @@ import {
 import { toast } from 'sonner';
 
 import { InvoiceDocumentView } from '@/components/admin/invoice-document-view';
-import { Badge } from '@/components/ui/badge';
+import { AdminFilterChips, AdminStatusBadge } from '@/components/admin/ui';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -202,13 +202,6 @@ function toPayload(doc: ComposerDoc) {
       lineDiscountAmount: Number(line.lineDiscountAmount || 0),
     })),
   };
-}
-
-function statusBadgeClass(status: NonNullable<ComposerDoc['status']>) {
-  if (status === 'draft') return 'border-border/80 bg-muted/70 text-muted-foreground';
-  if (status === 'issued') return 'border-amber-500/30 bg-amber-500/10 text-amber-900 dark:text-amber-100';
-  if (status === 'paid') return 'border-emerald-500/30 bg-emerald-500/10 text-emerald-900 dark:text-emerald-100';
-  return 'border-rose-500/30 bg-rose-500/10 text-rose-900 dark:text-rose-100';
 }
 
 export function InvoiceComposer({ initial, mode }: Props) {
@@ -471,17 +464,15 @@ export function InvoiceComposer({ initial, mode }: Props) {
 
   return (
     <div className="pb-28">
-      <div className="mb-6 flex flex-col gap-4">
+      <div className="mb-6 flex flex-col gap-4 border-b border-border pb-6">
         <div className="flex flex-wrap items-center gap-2">
-          <Button asChild variant="ghost" size="sm" className="rounded-full px-2 text-muted-foreground">
+          <Button asChild variant="ghost" size="sm" className="h-8 px-2 text-muted-foreground">
             <Link href="/admin/invoices">
               <ArrowLeft className="h-4 w-4" />
               All invoices
             </Link>
           </Button>
-          <Badge variant="outline" className={cn('capitalize', statusBadgeClass(status))}>
-            {status}
-          </Badge>
+          <AdminStatusBadge domain="invoice" status={status} />
           {doc.documentNumber ? (
             <span className="text-sm font-medium tabular-nums text-muted-foreground">
               {doc.documentNumber}
@@ -491,38 +482,29 @@ export function InvoiceComposer({ initial, mode }: Props) {
 
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <h1 className="text-3xl font-semibold tracking-tight">
+            <h1 className="text-[1.5rem] font-semibold tracking-tight md:text-[1.65rem]">
               {mode === 'create'
                 ? doc.documentType === 'receipt'
                   ? 'New receipt'
                   : 'New invoice'
                 : doc.documentNumber || 'Untitled draft'}
             </h1>
-            <p className="mt-1.5 text-sm text-muted-foreground">
+            <p className="mt-1 text-sm text-muted-foreground">
               Add the customer, line items, and amounts. Preview anytime before sending.
             </p>
           </div>
 
           {mode === 'create' || editable ? (
-            <div className="inline-flex rounded-full border border-border/70 bg-card p-1 shadow-sm">
-              {(['invoice', 'receipt'] as const).map((type) => (
-                <button
-                  key={type}
-                  type="button"
-                  disabled={!editable || mode === 'edit'}
-                  onClick={() => patch('documentType', type)}
-                  className={cn(
-                    'rounded-full px-4 py-1.5 text-sm font-medium capitalize transition',
-                    doc.documentType === type
-                      ? 'bg-foreground text-background'
-                      : 'text-muted-foreground hover:text-foreground',
-                    (!editable || mode === 'edit') && 'opacity-60',
-                  )}
-                >
-                  {type}
-                </button>
-              ))}
-            </div>
+            <AdminFilterChips
+              size="sm"
+              options={[
+                { value: 'invoice', label: 'Invoice' },
+                { value: 'receipt', label: 'Receipt' },
+              ]}
+              value={doc.documentType}
+              onChange={(v) => patch('documentType', v as AdminInvoiceDocumentType)}
+              className={cn((!editable || mode === 'edit') && 'pointer-events-none opacity-60')}
+            />
           ) : null}
         </div>
       </div>

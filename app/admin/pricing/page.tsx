@@ -1,9 +1,20 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  AdminEmpty,
+  AdminError,
+  AdminFilterChips,
+  AdminKpi,
+  AdminKpiGrid,
+  AdminPage,
+  AdminPageHeader,
+  AdminPageSkeleton,
+  AdminSection,
+  AdminToolbar,
+} from '@/components/admin/ui';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -67,20 +78,12 @@ function formatAmountInput(raw: string): string {
   return Number(digits).toLocaleString('en-UG');
 }
 
-function PricingLoadingSkeleton() {
-  return (
-    <div className="mx-auto max-w-[1600px] animate-pulse space-y-6 px-4 py-6 md:px-8 md:py-8">
-      <div className="h-36 rounded-2xl border border-border/60 bg-muted/30" />
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {Array.from({ length: 4 }).map((_, i) => (
-          <div key={i} className="h-24 rounded-xl border border-border/50 bg-muted/25" />
-        ))}
-      </div>
-      <div className="h-28 rounded-xl border border-border/50 bg-muted/20" />
-      <div className="h-96 rounded-xl border border-border/50 bg-muted/20" />
-    </div>
-  );
-}
+const STATUS_CHIP_OPTIONS: { value: StatusFilter; label: string }[] = [
+  { value: 'all', label: 'All rates' },
+  { value: 'unsaved', label: 'Unsaved' },
+  { value: 'custom', label: 'Custom' },
+  { value: 'default', label: 'Defaults' },
+];
 
 export default function AdminPricingPage() {
   const [rows, setRows] = useState<PriceRow[]>([]);
@@ -285,38 +288,27 @@ export default function AdminPricingPage() {
   }
 
   if (loading) {
-    return <PricingLoadingSkeleton />;
+    return <AdminPageSkeleton />;
   }
 
+  const unsavedKpiSub =
+    dirtyKeys.size > 0
+      ? invalidKeys.size > 0
+        ? `${invalidKeys.size} need a valid amount`
+        : 'Ready to publish to buyers'
+      : 'Sum of current list prices';
+
   return (
-    <div className="mx-auto max-w-[1600px] space-y-6 px-4 pb-28 pt-2 md:px-8 md:pb-32 md:pt-4">
-      <div className="relative overflow-hidden rounded-2xl border border-border/80 bg-linear-to-br from-primary/[0.07] via-card to-card px-5 py-6 shadow-md ring-1 ring-black/4 dark:ring-white/6 md:px-8 md:py-7">
-        <div
-          className="pointer-events-none absolute -right-4 -top-16 h-44 w-44 rounded-full bg-primary/12 blur-3xl"
-          aria-hidden
-        />
-        <div className="relative flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-          <div className="flex gap-3">
-            <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary sm:flex">
-              <Banknote className="h-6 w-6" />
-            </div>
-            <div>
-              <p className="text-xs font-medium text-primary">Platform</p>
-              <h1 className="mt-1 text-2xl font-bold tracking-tight text-foreground md:text-3xl">
-                Service pricing
-              </h1>
-              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-                Set the amounts buyers see when they book. These are platform prices — providers cannot
-                override them. Use Ctrl/⌘+S to save.
-              </p>
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-2 lg:pt-1">
+    <AdminPage className={cn(dirtyKeys.size > 0 && 'pb-28 md:pb-32')}>
+      <AdminPageHeader
+        title="Service pricing"
+        description="Set the amounts buyers see when they book. These are platform prices — providers cannot override them. Use Ctrl/⌘+S to save."
+        actions={
+          <>
             <Button
               type="button"
               variant="outline"
               size="sm"
-              className="border-border/80 bg-background/80"
               disabled={refreshing}
               onClick={() => void handleRefresh()}
             >
@@ -326,102 +318,62 @@ export default function AdminPricingPage() {
             <Button
               type="button"
               size="sm"
-              className="gap-2 shadow-sm"
               disabled={saving || dirtyKeys.size === 0}
               onClick={() => void save()}
             >
               <Save className="h-4 w-4" aria-hidden />
               {saving ? 'Saving…' : dirtyKeys.size > 0 ? `Save ${dirtyKeys.size}` : 'Saved'}
             </Button>
-          </div>
-        </div>
-      </div>
+          </>
+        }
+      />
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-xl border border-violet-500/25 bg-violet-500/6 p-4 shadow-sm dark:bg-violet-500/10">
-          <div className="flex items-center gap-2 text-violet-800 dark:text-violet-300">
-            <Layers className="h-4 w-4 shrink-0" aria-hidden />
-            <span className="text-[11px] font-semibold uppercase tracking-wider">Services</span>
-          </div>
-          <p className="mt-2 text-2xl font-bold tabular-nums tracking-tight text-foreground">{stats.total}</p>
-          <p className="mt-1 text-xs text-muted-foreground">Live catalog lines buyers can book</p>
-        </div>
-        <div className="rounded-xl border border-sky-500/25 bg-sky-500/6 p-4 shadow-sm dark:bg-sky-500/10">
-          <div className="flex items-center gap-2 text-sky-800 dark:text-sky-300">
-            <Filter className="h-4 w-4 shrink-0" aria-hidden />
-            <span className="text-[11px] font-semibold uppercase tracking-wider">In view</span>
-          </div>
-          <p className="mt-2 text-2xl font-bold tabular-nums tracking-tight text-foreground">
-            {filteredRows.length}
-          </p>
-          <p className="mt-1 text-xs text-muted-foreground">After search, category, and status</p>
-        </div>
-        <div className="rounded-xl border border-amber-500/25 bg-amber-500/6 p-4 shadow-sm dark:bg-amber-500/10">
-          <div className="flex items-center gap-2 text-amber-800 dark:text-amber-400">
-            <Tag className="h-4 w-4 shrink-0" aria-hidden />
-            <span className="text-[11px] font-semibold uppercase tracking-wider">Custom rates</span>
-          </div>
-          <p className="mt-2 text-2xl font-bold tabular-nums tracking-tight text-foreground">{stats.custom}</p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {stats.defaults} still on catalog defaults
-          </p>
-        </div>
-        <div
-          className={cn(
-            'rounded-xl border p-4 shadow-sm',
-            dirtyKeys.size > 0
-              ? 'border-primary/30 bg-primary/8'
-              : 'border-emerald-500/25 bg-emerald-500/6 dark:bg-emerald-500/10',
-          )}
-        >
-          <div
-            className={cn(
-              'flex items-center gap-2',
-              dirtyKeys.size > 0 ? 'text-primary' : 'text-emerald-800 dark:text-emerald-400',
-            )}
-          >
-            {dirtyKeys.size > 0 ? (
-              <Save className="h-4 w-4 shrink-0" aria-hidden />
-            ) : (
-              <Check className="h-4 w-4 shrink-0" aria-hidden />
-            )}
-            <span className="text-[11px] font-semibold uppercase tracking-wider">
-              {dirtyKeys.size > 0 ? 'Unsaved' : 'Catalog value'}
-            </span>
-          </div>
-          <p className="mt-2 text-2xl font-bold tabular-nums tracking-tight text-foreground">
-            {dirtyKeys.size > 0 ? dirtyKeys.size : formatUgxAmount(stats.catalogValue)}
-          </p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {dirtyKeys.size > 0
-              ? invalidKeys.size > 0
-                ? `${invalidKeys.size} need a valid amount`
-                : 'Ready to publish to buyers'
-              : 'Sum of current list prices'}
-          </p>
-        </div>
-      </div>
+      <AdminKpiGrid>
+        <AdminKpi
+          label="Services"
+          value={String(stats.total)}
+          sub="Live catalog lines buyers can book"
+          icon={Layers}
+        />
+        <AdminKpi
+          label="In view"
+          value={String(filteredRows.length)}
+          sub="After search, category, and status"
+          icon={Filter}
+        />
+        <AdminKpi
+          label="Custom rates"
+          value={String(stats.custom)}
+          sub={`${stats.defaults} still on catalog defaults`}
+          icon={Tag}
+        />
+        <AdminKpi
+          label={dirtyKeys.size > 0 ? 'Unsaved' : 'Catalog value'}
+          value={dirtyKeys.size > 0 ? String(dirtyKeys.size) : formatUgxAmount(stats.catalogValue)}
+          sub={unsavedKpiSub}
+          icon={dirtyKeys.size > 0 ? Save : Check}
+          active={dirtyKeys.size > 0}
+        />
+      </AdminKpiGrid>
 
-      <Card className="border-border/80 shadow-sm ring-1 ring-black/4 dark:ring-white/6">
-        <CardHeader className="space-y-1 pb-4">
-          <CardTitle className="text-base font-semibold tracking-tight">Search &amp; filter</CardTitle>
-          <CardDescription className="text-xs sm:text-sm">
-            Find a service, jump to a category, or isolate unsaved and custom rates.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {error ? (
-            <div
-              role="alert"
-              className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/35 bg-destructive/5 px-4 py-3 text-sm text-destructive"
-            >
-              <span>{error}</span>
+      <AdminSection
+        title="Search & filter"
+        description="Find a service, jump to a category, or isolate unsaved and custom rates."
+      >
+        {error ? (
+          <AdminError
+            className="mb-4"
+            title="Could not load pricing"
+            description={error}
+            action={
               <Button type="button" size="sm" variant="outline" onClick={() => void load('refresh')}>
                 Retry
               </Button>
-            </div>
-          ) : null}
-          <div className="grid gap-4 md:grid-cols-3">
+            }
+          />
+        ) : null}
+        <AdminToolbar className="flex-col items-stretch gap-4">
+          <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="pricing-search" className="text-xs font-medium text-muted-foreground">
                 Search
@@ -434,14 +386,14 @@ export default function AdminPricingPage() {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Service or category…"
-                  className="h-10 border-border/80 bg-background/80 pl-9"
+                  className="h-9 pl-9"
                 />
               </div>
             </div>
             <div className="space-y-2">
               <Label className="text-xs font-medium text-muted-foreground">Category</Label>
               <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-                <SelectTrigger className="h-10 border-border/80 bg-background/80">
+                <SelectTrigger className="h-9">
                   <SelectValue placeholder="All categories" />
                 </SelectTrigger>
                 <SelectContent>
@@ -454,77 +406,63 @@ export default function AdminPricingPage() {
                 </SelectContent>
               </Select>
             </div>
-            <div className="space-y-2">
-              <Label className="text-xs font-medium text-muted-foreground">Status</Label>
-              <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as StatusFilter)}>
-                <SelectTrigger className="h-10 border-border/80 bg-background/80">
-                  <SelectValue placeholder="All statuses" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All rates</SelectItem>
-                  <SelectItem value="unsaved">Unsaved only</SelectItem>
-                  <SelectItem value="custom">Custom only</SelectItem>
-                  <SelectItem value="default">Catalog defaults</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
           </div>
-        </CardContent>
-      </Card>
+          <div className="space-y-2">
+            <Label className="text-xs font-medium text-muted-foreground">Status</Label>
+            <AdminFilterChips
+              options={STATUS_CHIP_OPTIONS}
+              value={statusFilter}
+              onChange={(v) => setStatusFilter(v as StatusFilter)}
+            />
+          </div>
+        </AdminToolbar>
+      </AdminSection>
 
       {rows.length === 0 && error ? (
-        <Card className="border-border/80 shadow-sm ring-1 ring-black/4 dark:ring-white/6">
-          <CardContent className="flex flex-col items-center justify-center gap-2 px-6 py-16 text-center">
-            <Banknote className="h-8 w-8 text-muted-foreground/60" aria-hidden />
-            <p className="text-sm font-medium text-foreground">Pricing could not be loaded</p>
-            <p className="max-w-sm text-sm text-muted-foreground">{error}</p>
-            <Button type="button" variant="outline" size="sm" className="mt-2" onClick={() => void load('refresh')}>
-              Try again
-            </Button>
-          </CardContent>
-        </Card>
+        <AdminSection>
+          <AdminEmpty
+            title="Pricing could not be loaded"
+            description={error}
+            icon={Banknote}
+            action={
+              <Button type="button" variant="outline" size="sm" onClick={() => void load('refresh')}>
+                Try again
+              </Button>
+            }
+          />
+        </AdminSection>
       ) : grouped.length === 0 ? (
-        <Card className="border-border/80 shadow-sm ring-1 ring-black/4 dark:ring-white/6">
-          <CardContent className="flex flex-col items-center justify-center gap-2 px-6 py-16 text-center">
-            <Search className="h-8 w-8 text-muted-foreground/60" aria-hidden />
-            <p className="text-sm font-medium text-foreground">No services match these filters</p>
-            <p className="max-w-sm text-sm text-muted-foreground">
-              Clear search or switch category and status to see the catalog again.
-            </p>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="mt-2"
-              onClick={() => {
-                setQuery('');
-                setCategoryFilter('all');
-                setStatusFilter('all');
-              }}
-            >
-              Reset filters
-            </Button>
-          </CardContent>
-        </Card>
+        <AdminSection>
+          <AdminEmpty
+            title="No services match these filters"
+            description="Clear search or switch category and status to see the catalog again."
+            icon={Search}
+            action={
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setQuery('');
+                  setCategoryFilter('all');
+                  setStatusFilter('all');
+                }}
+              >
+                Reset filters
+              </Button>
+            }
+          />
+        </AdminSection>
       ) : (
         <div className="space-y-4">
           {grouped.map((group) => {
             const isCollapsed = Boolean(collapsed[group.id]);
-            const accent =
-              group.priority === 'urgent'
-                ? 'from-rose-500/80'
-                : group.priority === 'optional'
-                  ? 'from-muted-foreground/45'
-                  : 'from-sky-500/80';
             return (
-              <section
+              <AdminSection
                 key={group.id}
-                className="relative overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm ring-1 ring-black/4 dark:ring-white/6"
+                flush
+                className="overflow-hidden"
               >
-                <div
-                  className={cn('absolute left-0 top-0 h-full w-1 bg-linear-to-b to-transparent', accent)}
-                  aria-hidden
-                />
                 <button
                   type="button"
                   className="flex w-full items-center justify-between gap-3 px-4 py-4 text-left sm:px-5"
@@ -688,7 +626,7 @@ export default function AdminPricingPage() {
                     </ul>
                   </div>
                 ) : null}
-              </section>
+              </AdminSection>
             );
           })}
         </div>
@@ -696,7 +634,7 @@ export default function AdminPricingPage() {
 
       {dirtyKeys.size > 0 ? (
         <div className="pointer-events-none fixed inset-x-0 bottom-4 z-20 px-4 md:left-[16.5rem] md:px-8">
-          <div className="pointer-events-auto mx-auto flex max-w-[1600px] flex-col gap-3 rounded-2xl border border-border/80 bg-background/95 px-4 py-3 shadow-xl ring-1 ring-black/8 backdrop-blur sm:flex-row sm:items-center sm:justify-between dark:ring-white/10">
+          <div className="pointer-events-auto mx-auto flex max-w-[1400px] flex-col gap-3 rounded-lg border border-border bg-background/95 px-4 py-3 shadow-sm backdrop-blur sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="text-sm font-semibold text-foreground">
                 {dirtyKeys.size} unsaved {dirtyKeys.size === 1 ? 'change' : 'changes'}
@@ -719,6 +657,6 @@ export default function AdminPricingPage() {
           </div>
         </div>
       ) : null}
-    </div>
+    </AdminPage>
   );
 }

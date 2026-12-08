@@ -15,7 +15,18 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 
-import { Badge } from '@/components/ui/badge';
+import {
+  AdminEmpty,
+  AdminFilterChips,
+  AdminKpi,
+  AdminKpiGrid,
+  AdminPage,
+  AdminPageHeader,
+  AdminPageSkeleton,
+  AdminSection,
+  AdminStatusBadge,
+  AdminToolbar,
+} from '@/components/admin/ui';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -68,13 +79,6 @@ const TYPE_FILTERS = [
   { id: 'receipt', label: 'Receipts' },
 ] as const;
 
-function statusBadgeClass(status: InvoiceListItem['status']) {
-  if (status === 'draft') return 'border-border/80 bg-muted/70 text-muted-foreground';
-  if (status === 'issued') return 'border-amber-500/30 bg-amber-500/10 text-amber-900 dark:text-amber-100';
-  if (status === 'paid') return 'border-emerald-500/30 bg-emerald-500/10 text-emerald-900 dark:text-emerald-100';
-  return 'border-rose-500/30 bg-rose-500/10 text-rose-900 dark:text-rose-100';
-}
-
 function formatShortDate(value: string | null | undefined) {
   if (!value) return '—';
   const d = new Date(value);
@@ -85,14 +89,15 @@ function formatShortDate(value: string | null | undefined) {
 export default function AdminInvoicesPage() {
   const [items, setItems] = useState<InvoiceListItem[]>([]);
   const [stats, setStats] = useState<Stats | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [initialLoading, setInitialLoading] = useState(true);
+  const [fetching, setFetching] = useState(false);
   const [q, setQ] = useState('');
   const [type, setType] = useState<(typeof TYPE_FILTERS)[number]['id']>('all');
   const [status, setStatus] = useState<(typeof STATUS_FILTERS)[number]['id']>('all');
   const [emailBusyId, setEmailBusyId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    setLoading(true);
+    setFetching(true);
     try {
       const params = new URLSearchParams();
       if (q.trim()) params.set('q', q.trim());
@@ -107,7 +112,8 @@ export default function AdminInvoicesPage() {
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Failed to load invoices');
     } finally {
-      setLoading(false);
+      setInitialLoading(false);
+      setFetching(false);
     }
   }, [q, type, status]);
 
@@ -136,151 +142,122 @@ export default function AdminInvoicesPage() {
     }
   };
 
-  const filterCount = useMemo(() => {
-    return (id: (typeof STATUS_FILTERS)[number]['id']) => {
-      if (!stats) return 0;
-      if (id === 'all') return stats.total;
-      return stats[id];
-    };
-  }, [stats]);
+  const statusChipOptions = useMemo(
+    () =>
+      STATUS_FILTERS.map((filter) => ({
+        value: filter.id,
+        label: filter.label,
+        count: !stats ? undefined : filter.id === 'all' ? stats.total : stats[filter.id],
+      })),
+    [stats],
+  );
+
+  if (initialLoading) {
+    return <AdminPageSkeleton />;
+  }
 
   return (
-    <div className="mx-auto max-w-[1400px] px-4 pb-16 pt-5 md:px-8 md:pt-7">
-      <header className="mb-8 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-        <div className="max-w-xl">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-primary">Billing</p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-foreground md:text-[2.05rem]">
-            Invoices
-          </h1>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            Bill customers for catalog or walk-in items, then print or email the PDF.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="rounded-full"
-            onClick={() => void load()}
-            disabled={loading}
-          >
-            <RefreshCw className={cn('h-4 w-4', loading && 'animate-spin')} />
-            Refresh
-          </Button>
-          <Button asChild variant="outline" size="sm" className="rounded-full">
-            <Link href="/admin/invoices/new?type=receipt">
-              <Receipt className="h-4 w-4" />
-              New receipt
-            </Link>
-          </Button>
-          <Button asChild size="sm" className="rounded-full px-4 shadow-sm">
-            <Link href="/admin/invoices/new">
-              <Plus className="h-4 w-4" />
-              New invoice
-            </Link>
-          </Button>
-        </div>
-      </header>
-
-      <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {[
-          { label: 'Open drafts', value: stats?.draft ?? 0, money: stats?.draftTotal ?? 0 },
-          { label: 'Awaiting payment', value: stats?.issued ?? 0, money: stats?.issuedTotal ?? 0 },
-          { label: 'Paid', value: stats?.paid ?? 0, money: stats?.paidTotal ?? 0 },
-          { label: 'All documents', value: stats?.total ?? 0, money: null as number | null },
-        ].map((card) => (
-          <div
-            key={card.label}
-            className="rounded-2xl border border-border/60 bg-card/90 px-4 py-3.5 shadow-[0_8px_24px_rgba(24,40,28,0.04)]"
-          >
-            <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
-              {card.label}
-            </p>
-            <p className="mt-1.5 text-2xl font-semibold tabular-nums tracking-tight">{card.value}</p>
-            <p className="mt-0.5 text-xs text-muted-foreground">
-              {card.money == null ? 'Invoices & receipts' : formatUgx(card.money)}
-            </p>
-          </div>
-        ))}
-      </div>
-
-      <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-wrap gap-2">
-          {STATUS_FILTERS.map((filter) => (
-            <button
-              key={filter.id}
+    <AdminPage>
+      <AdminPageHeader
+        title="Invoices"
+        description="Bill customers for catalog or walk-in items, then print or email the PDF."
+        actions={
+          <>
+            <Button
               type="button"
-              onClick={() => setStatus(filter.id)}
-              className={cn(
-                'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition',
-                status === filter.id
-                  ? 'border-primary bg-primary text-primary-foreground'
-                  : 'border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground',
-              )}
+              variant="outline"
+              size="sm"
+              onClick={() => void load()}
+              disabled={fetching}
             >
-              {filter.label}
-              <span className="tabular-nums opacity-80">{filterCount(filter.id)}</span>
-            </button>
-          ))}
-        </div>
+              <RefreshCw className={cn('h-4 w-4', fetching && 'animate-spin')} />
+              Refresh
+            </Button>
+            <Button asChild variant="outline" size="sm">
+              <Link href="/admin/invoices/new?type=receipt">
+                <Receipt className="h-4 w-4" />
+                New receipt
+              </Link>
+            </Button>
+            <Button asChild size="sm">
+              <Link href="/admin/invoices/new">
+                <Plus className="h-4 w-4" />
+                New invoice
+              </Link>
+            </Button>
+          </>
+        }
+      />
+
+      <AdminKpiGrid>
+        <AdminKpi
+          label="Open drafts"
+          value={String(stats?.draft ?? 0)}
+          sub={formatUgx(stats?.draftTotal ?? 0)}
+          icon={FileText}
+        />
+        <AdminKpi
+          label="Awaiting payment"
+          value={String(stats?.issued ?? 0)}
+          sub={formatUgx(stats?.issuedTotal ?? 0)}
+        />
+        <AdminKpi
+          label="Paid"
+          value={String(stats?.paid ?? 0)}
+          sub={formatUgx(stats?.paidTotal ?? 0)}
+        />
+        <AdminKpi
+          label="All documents"
+          value={String(stats?.total ?? 0)}
+          sub="Invoices & receipts"
+        />
+      </AdminKpiGrid>
+
+      <AdminToolbar>
+        <AdminFilterChips
+          options={statusChipOptions}
+          value={status}
+          onChange={(v) => setStatus(v as (typeof STATUS_FILTERS)[number]['id'])}
+        />
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-          <div className="flex flex-wrap gap-1.5">
-            {TYPE_FILTERS.map((filter) => (
-              <button
-                key={filter.id}
-                type="button"
-                onClick={() => setType(filter.id)}
-                className={cn(
-                  'rounded-full px-3 py-1.5 text-xs font-medium transition',
-                  type === filter.id
-                    ? 'bg-foreground text-background'
-                    : 'bg-muted/70 text-muted-foreground hover:bg-muted hover:text-foreground',
-                )}
-              >
-                {filter.label}
-              </button>
-            ))}
-          </div>
+          <AdminFilterChips
+            size="sm"
+            options={TYPE_FILTERS.map((filter) => ({ value: filter.id, label: filter.label }))}
+            value={type}
+            onChange={(v) => setType(v as (typeof TYPE_FILTERS)[number]['id'])}
+          />
           <div className="relative w-full sm:w-72">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
-              className="rounded-full border-border/70 bg-card pl-9"
+              className="border-border bg-background pl-9"
               placeholder="Search number or customer"
               value={q}
               onChange={(e) => setQ(e.target.value)}
             />
           </div>
         </div>
-      </div>
+      </AdminToolbar>
 
-      <div className="overflow-hidden rounded-2xl border border-border/60 bg-card shadow-[0_12px_40px_rgba(24,40,28,0.04)]">
-        {loading ? (
-          <div className="flex items-center justify-center gap-2 px-6 py-20 text-sm text-muted-foreground">
-            <Loader2 className="h-4 w-4 animate-spin" />
-            Loading documents…
-          </div>
-        ) : items.length === 0 ? (
-          <div className="px-6 py-20 text-center">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-              <FileText className="h-5 w-5" />
-            </div>
-            <p className="mt-4 text-base font-semibold">No documents yet</p>
-            <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">
-              Create an invoice for a quote or order, or a receipt for a sale already paid.
-            </p>
-            <div className="mt-5 flex justify-center gap-2">
-              <Button asChild variant="outline" className="rounded-full">
-                <Link href="/admin/invoices/new?type=receipt">New receipt</Link>
-              </Button>
-              <Button asChild className="rounded-full">
-                <Link href="/admin/invoices/new">New invoice</Link>
-              </Button>
-            </div>
-          </div>
+      <AdminSection flush className={cn('transition-opacity', fetching && 'opacity-60')}>
+        {items.length === 0 ? (
+          <AdminEmpty
+            icon={FileText}
+            title="No documents yet"
+            description="Create an invoice for a quote or order, or a receipt for a sale already paid."
+            action={
+              <div className="flex flex-wrap justify-center gap-2">
+                <Button asChild variant="outline" size="sm">
+                  <Link href="/admin/invoices/new?type=receipt">New receipt</Link>
+                </Button>
+                <Button asChild size="sm">
+                  <Link href="/admin/invoices/new">New invoice</Link>
+                </Button>
+              </div>
+            }
+          />
         ) : (
           <>
-            <div className="divide-y divide-border/60 md:hidden">
+            <div className="divide-y divide-border md:hidden">
               {items.map((item) => (
                 <Link
                   key={item.id}
@@ -296,9 +273,7 @@ export default function AdminInvoicesPage() {
                         {item.customerName || 'No customer'}
                       </p>
                     </div>
-                    <Badge variant="outline" className={cn('capitalize', statusBadgeClass(item.status))}>
-                      {item.status}
-                    </Badge>
+                    <AdminStatusBadge domain="invoice" status={item.status} />
                   </div>
                   <div className="mt-3 flex items-center justify-between text-sm">
                     <span className="capitalize text-muted-foreground">{item.documentType}</span>
@@ -328,7 +303,7 @@ export default function AdminInvoicesPage() {
                           href={`/admin/invoices/${item.id}`}
                           className="inline-flex flex-col gap-0.5"
                         >
-                          <span className="font-semibold tracking-tight group-hover:text-primary">
+                          <span className="font-semibold tracking-tight group-hover:text-foreground">
                             {item.documentNumber ?? 'Draft'}
                           </span>
                           <span className="text-xs capitalize text-muted-foreground">
@@ -344,12 +319,7 @@ export default function AdminInvoicesPage() {
                         </p>
                       </TableCell>
                       <TableCell>
-                        <Badge
-                          variant="outline"
-                          className={cn('capitalize', statusBadgeClass(item.status))}
-                        >
-                          {item.status}
-                        </Badge>
+                        <AdminStatusBadge domain="invoice" status={item.status} />
                       </TableCell>
                       <TableCell className="text-right font-semibold tabular-nums">
                         {formatUgx(item.totalAmount)}
@@ -359,7 +329,7 @@ export default function AdminInvoicesPage() {
                       </TableCell>
                       <TableCell className="pr-5">
                         <div className="flex items-center justify-end gap-1 opacity-70 transition group-hover:opacity-100">
-                          <Button asChild variant="ghost" size="icon" className="h-8 w-8 rounded-full">
+                          <Button asChild variant="ghost" size="icon" className="h-8 w-8">
                             <Link href={`/admin/invoices/${item.id}/print`} target="_blank">
                               <Printer className="h-4 w-4" />
                             </Link>
@@ -368,7 +338,7 @@ export default function AdminInvoicesPage() {
                             type="button"
                             variant="ghost"
                             size="icon"
-                            className="h-8 w-8 rounded-full"
+                            className="h-8 w-8"
                             disabled={item.status === 'draft' || emailBusyId === item.id}
                             onClick={(e) => void emailDoc(item.id, e)}
                           >
@@ -378,7 +348,7 @@ export default function AdminInvoicesPage() {
                               <Mail className="h-4 w-4" />
                             )}
                           </Button>
-                          <Button asChild variant="ghost" size="icon" className="h-8 w-8 rounded-full">
+                          <Button asChild variant="ghost" size="icon" className="h-8 w-8">
                             <Link href={`/admin/invoices/${item.id}`}>
                               <ChevronRight className="h-4 w-4" />
                             </Link>
@@ -392,7 +362,7 @@ export default function AdminInvoicesPage() {
             </div>
           </>
         )}
-      </div>
-    </div>
+      </AdminSection>
+    </AdminPage>
   );
 }
