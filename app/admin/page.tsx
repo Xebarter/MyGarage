@@ -61,6 +61,7 @@ type Analytics = {
 
 const QUICK_LINKS = [
   { href: '/admin/orders', label: 'Orders', hint: 'Fulfillment queue', icon: ShoppingCart },
+  { href: '/admin/invoices', label: 'Invoices', hint: 'Bills & receipts', icon: Banknote },
   { href: '/admin/products', label: 'Catalog', hint: 'Listings & stock', icon: Package },
   { href: '/admin/vendors', label: 'Vendors', hint: 'Approvals & providers', icon: Truck },
   { href: '/admin/analytics', label: 'Analytics', hint: 'Full operations view', icon: Banknote },

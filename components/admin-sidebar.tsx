@@ -19,6 +19,7 @@ import {
   MessageSquare,
   Smartphone,
   Store,
+  Receipt,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { createClient } from '@/lib/supabase/client';
@@ -38,6 +39,7 @@ const NAV_GROUPS = [
       { href: '/admin/products', label: 'Products', icon: Package },
       { href: '/admin/pricing', label: 'Service pricing', icon: Banknote },
       { href: '/admin/orders', label: 'Orders', icon: ShoppingCart },
+      { href: '/admin/invoices', label: 'Invoices', icon: Receipt },
       { href: '/admin/promotions', label: 'Promotions', icon: Tag },
     ],
   },
