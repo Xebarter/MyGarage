@@ -1,7 +1,7 @@
 import {
   assignProviderToUnassignedServiceRequest,
-  getAllBuyerServiceRequests,
   getBuyerServiceRequestById,
+  getVendorScopedBuyerServiceRequests,
   updateBuyerServiceRequestDestinationCoords,
   updateBuyerServiceRequestProviderLocation,
   updateBuyerServiceRequestStatus,
@@ -20,9 +20,13 @@ function sameVendor(providerId: unknown, vendorId: string) {
   return a !== '' && a === b;
 }
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
-    const requests = await getAllBuyerServiceRequests();
+    const vendorId = new URL(req.url).searchParams.get('vendorId')?.trim() ?? '';
+    if (!vendorId) {
+      return NextResponse.json({ error: 'vendorId is required' }, { status: 400 });
+    }
+    const requests = await getVendorScopedBuyerServiceRequests(vendorId, 80);
     const historyByRequest = await listVehicleServiceHistoryByRequestIds(
       requests.filter((r) => r.status === 'completed').map((r) => r.id),
     );

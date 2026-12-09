@@ -246,6 +246,30 @@ export async function listAllBuyerServiceRequests(): Promise<BuyerServiceRequest
   return (data as BuyerServiceRequestRow[] | null)?.map(rowToBuyerServiceRequest) ?? [];
 }
 
+/**
+ * Vendor-facing list: own jobs + open pending queue only, capped.
+ * Avoids full-table scans from duty/history polling.
+ */
+export async function listVendorScopedBuyerServiceRequests(
+  vendorId: string,
+  limit = 80,
+): Promise<BuyerServiceRequest[]> {
+  const id = vendorId.trim();
+  if (!id) return [];
+  const supabase = createAdminClient();
+  const capped = Math.min(Math.max(limit, 1), 200);
+  const { data, error } = await supabase
+    .from("buyer_service_requests")
+    .select("*")
+    .or(`provider_id.eq.${id},status.eq.pending`)
+    .order("created_at", { ascending: false })
+    .limit(capped);
+  if (error) {
+    throw new Error(`Supabase list vendor-scoped buyer service requests failed: ${error.message}`);
+  }
+  return (data as BuyerServiceRequestRow[] | null)?.map(rowToBuyerServiceRequest) ?? [];
+}
+
 export async function insertBuyerServiceRequest(request: BuyerServiceRequestInsert): Promise<BuyerServiceRequest> {
   const nextStatus = request.status ?? "pending";
   if (isOpenBuyerServiceStatus(nextStatus)) {
@@ -323,6 +347,24 @@ export async function updateBuyerServiceRequestProviderLocation(
   lng: number,
 ): Promise<BuyerServiceRequest | null> {
   const supabase = createAdminClient();
+  const existing = await getBuyerServiceRequestById(id);
+  if (!existing) return null;
+
+  // Skip no-op GPS writes — frequent tiny updates were a Disk IO hot path.
+  const prevLat = existing.providerLat;
+  const prevLng = existing.providerLng;
+  if (
+    prevLat != null &&
+    prevLng != null &&
+    Math.abs(prevLat - lat) < 0.00015 &&
+    Math.abs(prevLng - lng) < 0.00015
+  ) {
+    const lastAt = existing.providerLocationUpdatedAt?.getTime?.() ?? 0;
+    if (Date.now() - lastAt < 12_000) {
+      return existing;
+    }
+  }
+
   const now = new Date().toISOString();
   const { data, error } = await supabase
     .from("buyer_service_requests")

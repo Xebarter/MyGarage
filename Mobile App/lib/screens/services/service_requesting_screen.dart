@@ -70,7 +70,7 @@ class _ServiceRequestingScreenState extends State<ServiceRequestingScreen>
     _poll?.cancel();
     _tipTimer?.cancel();
     _radar.repeat();
-    _poll = Timer.periodic(const Duration(seconds: 3), (_) => _pollStatus());
+    _poll = Timer.periodic(const Duration(seconds: 10), (_) => _pollStatus());
     _tipTimer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted || _expired) return;
       setState(() {

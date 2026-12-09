@@ -72,9 +72,10 @@ class DispatchApi {
     );
   }
 
-  Future<List<ServiceRequest>> listRequests() {
+  Future<List<ServiceRequest>> listRequests(String vendorId) {
     return _client.get(
       '/api/vendor/service-requests',
+      query: {'vendorId': vendorId},
       parser: (json) {
         final list = json as List<dynamic>? ?? [];
         return list

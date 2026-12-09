@@ -1,7 +1,7 @@
 import { getBuyerServiceRequestForCustomer, getBuyerVehicle, getVendor, countProviderCompletedServiceJobs, updateBuyerServiceRequestDestinationCoords } from '@/lib/db';
 import { serializeBuyerServiceRequest } from '@/lib/supabase/buyer-services-repo';
 import { listAssignmentsForRequest } from '@/lib/supabase/service-dispatch-repo';
-import { cancelBuyerServiceSearch, processStaleOffersBestEffort, restartBuyerServiceSearch } from '@/lib/service-dispatch';
+import { cancelBuyerServiceSearch, processStaleOffersThrottled, restartBuyerServiceSearch } from '@/lib/service-dispatch';
 import { BUYER_SERVICE_CANCEL_REASON_IDS, OTHER_CANCEL_REASON_ID } from '@/lib/service-cancellation';
 import { parseMapPoint } from '@/lib/maps/coords';
 import { resolveServiceDestination } from '@/lib/geocode/address-suggestions';
@@ -18,7 +18,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     if (!customerId) {
       return NextResponse.json({ error: 'customerId is required' }, { status: 400 });
     }
-    await processStaleOffersBestEffort();
+    await processStaleOffersThrottled();
     let request = await getBuyerServiceRequestForCustomer(id, customerId);
     if (!request) {
       return NextResponse.json({ error: 'Not found' }, { status: 404 });

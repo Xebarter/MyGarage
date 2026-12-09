@@ -43,7 +43,7 @@ import {
 import { cn } from '@/lib/utils';
 import { openConciergeChat } from '@/lib/concierge/open';
 
-const POLL_MS = 15_000;
+const POLL_MS = 45_000;
 
 export default function BuyerGarageVehiclePage() {
   const params = useParams<{ id: string }>();

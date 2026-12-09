@@ -87,7 +87,8 @@ Future<void> dispatchBackgroundEntrypoint(ServiceInstance service) async {
   });
 
   Timer? timer;
-  timer = Timer.periodic(const Duration(seconds: 15), (_) {
+  // 45s is enough with push alerts; tight polling was burning Supabase Disk IO.
+  timer = Timer.periodic(const Duration(seconds: 45), (_) {
     unawaited(_pollFromBackground());
   });
   service.on('stop').listen((_) {

@@ -185,11 +185,30 @@ export async function listVendorsForDispatch(): Promise<VendorDispatchRow[]> {
   }));
 }
 
+/** Min gap between heartbeat writes. Online window is 120s; writing every poll burns Disk IO. */
+const DISPATCH_SEEN_MIN_INTERVAL_MS = 45_000;
+
 export async function touchVendorDispatchSeen(vendorId: string): Promise<void> {
   const id = vendorId.trim();
   if (!id) return;
   try {
     const supabase = createAdminClient();
+    const { data: existing, error: readError } = await supabase
+      .from("vendors")
+      .select("dispatch_seen_at")
+      .eq("id", id)
+      .maybeSingle();
+    if (readError && !isMissingColumnError(readError)) {
+      console.error("touchVendorDispatchSeen read failed:", readError.message);
+      return;
+    }
+    if (isMissingColumnError(readError)) return;
+
+    const lastSeen = existing?.dispatch_seen_at ? Date.parse(String(existing.dispatch_seen_at)) : NaN;
+    if (Number.isFinite(lastSeen) && Date.now() - lastSeen < DISPATCH_SEEN_MIN_INTERVAL_MS) {
+      return;
+    }
+
     const { error } = await supabase.from("vendors").update({ dispatch_seen_at: new Date().toISOString() }).eq("id", id);
     if (error && !isMissingColumnError(error)) {
       console.error("touchVendorDispatchSeen failed:", error.message);

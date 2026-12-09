@@ -36,10 +36,15 @@ class DispatchController extends ChangeNotifier {
   String? _lastOfferId;
   /// While a respond is in flight, ignore this assignment if the poll still returns it.
   String? _suppressOfferId;
+  DateTime? _lastHistoryFetch;
 
   /// Live GPS of the provider device (for map) — may be fresher than server.
   double? liveProviderLat;
   double? liveProviderLng;
+
+  static const _pollInterval = Duration(seconds: 20);
+  static const _historyInterval = Duration(seconds: 60);
+  static const _locationPushInterval = Duration(seconds: 12);
 
   void start(String vendorId) {
     if (_vendorId == vendorId && _pollTimer != null) {
@@ -52,7 +57,7 @@ class DispatchController extends ChangeNotifier {
     unawaited(_armBackgroundDuty());
     unawaited(refresh());
     _pollTimer?.cancel();
-    _pollTimer = Timer.periodic(const Duration(seconds: 5), (_) => refresh(silent: true));
+    _pollTimer = Timer.periodic(_pollInterval, (_) => refresh(silent: true));
   }
 
   void stop() {
@@ -146,16 +151,22 @@ class DispatchController extends ChangeNotifier {
         liveProviderLng = null;
       }
 
-      try {
-        final all = await _api.listRequests();
-        history = all.where((r) => r.providerId == vendorId).toList()
-          ..sort((a, b) {
-            final aT = a.updatedAt ?? a.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0);
-            final bT = b.updatedAt ?? b.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0);
-            return bT.compareTo(aT);
-          });
-      } catch (_) {
-        // Keep last known history if the secondary list call fails.
+      final shouldRefreshHistory = !silent ||
+          _lastHistoryFetch == null ||
+          DateTime.now().difference(_lastHistoryFetch!) >= _historyInterval;
+      if (shouldRefreshHistory) {
+        try {
+          final all = await _api.listRequests(vendorId);
+          history = all.where((r) => r.providerId == vendorId).toList()
+            ..sort((a, b) {
+              final aT = a.updatedAt ?? a.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0);
+              final bT = b.updatedAt ?? b.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0);
+              return bT.compareTo(aT);
+            });
+          _lastHistoryFetch = DateTime.now();
+        } catch (_) {
+          // Keep last known history if the secondary list call fails.
+        }
       }
 
       offline = false;
@@ -461,7 +472,7 @@ class DispatchController extends ChangeNotifier {
       _locationSub = Geolocator.getPositionStream(
         locationSettings: const LocationSettings(
           accuracy: LocationAccuracy.high,
-          distanceFilter: 12,
+          distanceFilter: 35,
         ),
       ).listen((pos) {
         liveProviderLat = pos.latitude;
@@ -477,7 +488,7 @@ class DispatchController extends ChangeNotifier {
   void _throttledPush(Position pos) {
     final now = DateTime.now();
     if (_lastLocationPush != null &&
-        now.difference(_lastLocationPush!) < const Duration(seconds: 4)) {
+        now.difference(_lastLocationPush!) < _locationPushInterval) {
       return;
     }
     _lastLocationPush = now;

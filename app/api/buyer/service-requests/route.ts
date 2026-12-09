@@ -19,7 +19,7 @@ export async function GET(req: NextRequest) {
     if (!customerId) {
       return NextResponse.json({ error: 'customerId is required' }, { status: 400 });
     }
-    await processStaleOffersBestEffort();
+    // Do not run dispatch maintenance on every buyer list poll — that was a Disk IO amplifier.
     const requests = await getBuyerServiceRequests(customerId);
     return NextResponse.json(requests.map(serializeBuyerServiceRequest));
   } catch (error) {

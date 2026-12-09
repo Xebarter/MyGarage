@@ -217,6 +217,46 @@ export async function processStaleOffersBestEffort(): Promise<void> {
 }
 
 /**
+ * Polling endpoints used to run full stale/claim maintenance on every hit.
+ * That caused continuous Disk IO with a single on-duty provider. Cap how often
+ * heavy maintenance runs per isolate (best-effort across Cloudflare workers).
+ */
+const DISPATCH_MAINTENANCE_MIN_MS = 20_000;
+let lastDispatchMaintenanceAt = 0;
+let dispatchMaintenanceInFlight: Promise<void> | null = null;
+
+export async function processStaleOffersThrottled(): Promise<void> {
+  const now = Date.now();
+  if (dispatchMaintenanceInFlight) return dispatchMaintenanceInFlight;
+  if (now - lastDispatchMaintenanceAt < DISPATCH_MAINTENANCE_MIN_MS) return;
+  lastDispatchMaintenanceAt = now;
+  dispatchMaintenanceInFlight = processStaleOffersBestEffort().finally(() => {
+    dispatchMaintenanceInFlight = null;
+  });
+  return dispatchMaintenanceInFlight;
+}
+
+const CLAIM_MIN_MS_PER_VENDOR = 15_000;
+const lastClaimAtByVendor = new Map<string, number>();
+
+export async function claimNextOfferForVendorThrottled(vendorId: string): Promise<void> {
+  const id = vendorId.trim();
+  if (!id) return;
+  const now = Date.now();
+  const last = lastClaimAtByVendor.get(id) ?? 0;
+  if (now - last < CLAIM_MIN_MS_PER_VENDOR) return;
+  lastClaimAtByVendor.set(id, now);
+  // Bound map growth if many vendors poll over time.
+  if (lastClaimAtByVendor.size > 500) {
+    const cutoff = now - CLAIM_MIN_MS_PER_VENDOR * 4;
+    for (const [key, at] of lastClaimAtByVendor) {
+      if (at < cutoff) lastClaimAtByVendor.delete(key);
+    }
+  }
+  await claimNextOfferForVendor(id);
+}
+
+/**
  * Providers temporarily skipped for this request.
  * Declined/expired are soft-excluded only during cooldown so search continues
  * until a match, the buyer cancels, or the search times out (status leaves pending).

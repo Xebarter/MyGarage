@@ -631,6 +631,8 @@ export const getBuyerServiceRequestForCustomer = async (id: string, customerId: 
 export const countProviderCompletedServiceJobs = async (providerId: string) =>
   buyerServicesRepo.countCompletedJobsForProvider(providerId);
 export const getAllBuyerServiceRequests = async () => buyerServicesRepo.listAllBuyerServiceRequests();
+export const getVendorScopedBuyerServiceRequests = async (vendorId: string, limit?: number) =>
+  buyerServicesRepo.listVendorScopedBuyerServiceRequests(vendorId, limit);
 export const createBuyerServiceRequest = async (payload: buyerServicesRepo.BuyerServiceRequestInsert) => {
   return buyerServicesRepo.insertBuyerServiceRequest(payload);
 };

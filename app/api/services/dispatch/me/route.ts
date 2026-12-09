@@ -3,7 +3,10 @@ import {
   getPendingAssignmentForVendor,
   touchVendorDispatchSeen,
 } from '@/lib/supabase/service-dispatch-repo';
-import { claimNextOfferForVendor, processStaleOffersBestEffort } from '@/lib/service-dispatch';
+import {
+  claimNextOfferForVendorThrottled,
+  processStaleOffersThrottled,
+} from '@/lib/service-dispatch';
 import { NextRequest, NextResponse } from 'next/server';
 
 export async function GET(req: NextRequest) {
@@ -12,10 +15,11 @@ export async function GET(req: NextRequest) {
     if (!vendorId) {
       return NextResponse.json({ error: 'vendorId is required' }, { status: 400 });
     }
+    // Heartbeat + maintenance are throttled so duty polling does not burn Disk IO.
     await touchVendorDispatchSeen(vendorId);
-    await processStaleOffersBestEffort();
+    await processStaleOffersThrottled();
     try {
-      await claimNextOfferForVendor(vendorId);
+      await claimNextOfferForVendorThrottled(vendorId);
     } catch (error) {
       console.error('claimNextOfferForVendor failed:', error);
     }

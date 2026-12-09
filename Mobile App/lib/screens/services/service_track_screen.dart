@@ -64,7 +64,7 @@ class _ServiceTrackScreenState extends State<ServiceTrackScreen> {
     unawaited(_prepareMarkers());
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _load();
-      _poll = Timer.periodic(const Duration(seconds: 5), (_) => _load(silent: true));
+      _poll = Timer.periodic(const Duration(seconds: 12), (_) => _load(silent: true));
     });
   }
 

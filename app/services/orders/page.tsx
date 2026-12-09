@@ -52,7 +52,7 @@ interface ServiceRequest {
   vehicleId?: string | null;
 }
 
-const POLL_MS = 12_000;
+const POLL_MS = 30_000;
 const STATUS_OPTIONS: { value: string; label: string }[] = [
   { value: 'all', label: 'All' },
   { value: 'pending', label: 'Pending' },
@@ -126,7 +126,17 @@ export default function ServiceOrdersPage() {
     }
 
     try {
-      const response = await fetch('/api/vendor/service-requests');
+      let id = vendorId.trim();
+      if (!id && typeof window !== 'undefined') {
+        id = localStorage.getItem('currentVendorId')?.trim() ?? '';
+      }
+      if (!id) {
+        if (!silent) setLoading(false);
+        return;
+      }
+      const response = await fetch(
+        `/api/vendor/service-requests?vendorId=${encodeURIComponent(id)}`,
+      );
       if (!response.ok) {
         throw new Error('Unable to fetch service requests at the moment.');
       }
@@ -162,7 +172,7 @@ export default function ServiceOrdersPage() {
     } finally {
       if (!silent) setLoading(false);
     }
-  }, []);
+  }, [vendorId]);
 
   useEffect(() => {
     void (async () => {
@@ -180,8 +190,9 @@ export default function ServiceOrdersPage() {
   }, []);
 
   useEffect(() => {
+    if (!vendorId) return;
     void fetchRequests();
-  }, [fetchRequests]);
+  }, [fetchRequests, vendorId]);
 
   useEffect(() => {
     const tick = () => {
