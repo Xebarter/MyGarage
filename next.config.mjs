@@ -9,6 +9,8 @@ const remotePatterns = [
 
 const nextConfig = {
   allowedDevOrigins: ['127.0.0.1'],
+  // pdfkit resolves AFM/ICC assets via file URLs; bundling it breaks fs path checks at build time.
+  serverExternalPackages: ['pdfkit', 'fontkit', 'linebreak', 'png-js'],
   env: {
     NEXT_PUBLIC_FIREBASE_API_KEY: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
     NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
