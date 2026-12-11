@@ -8,6 +8,12 @@ import type { Product, Vendor } from '@/lib/db';
 import { formatProductPriceLabel } from '@/lib/product-variants';
 import { ProductFormDialog } from '@/components/admin/product-form';
 import {
+  adminFetchJson,
+  invalidateAdminQuery,
+  peekAdminQuery,
+  setAdminQuery,
+} from '@/lib/admin/admin-query-cache';
+import {
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,
@@ -141,10 +147,16 @@ function StatusBadges({ product }: { product: Product }) {
   );
 }
 
+const PRODUCTS_CACHE_KEY = '/api/products';
+const VENDORS_CACHE_KEY = '/api/vendors';
+
+type CatalogCache = { products: Product[]; vendors: Vendor[] };
+
 export default function ProductsPage() {
-  const [products, setProducts] = useState<Product[]>([]);
-  const [vendors, setVendors] = useState<Vendor[]>([]);
-  const [loading, setLoading] = useState(true);
+  const initialCached = useRef(peekAdminQuery<CatalogCache>('admin:catalog'));
+  const [products, setProducts] = useState<Product[]>(initialCached.current?.products ?? []);
+  const [vendors, setVendors] = useState<Vendor[]>(initialCached.current?.vendors ?? []);
+  const [loading, setLoading] = useState(!initialCached.current);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState('');
@@ -160,7 +172,7 @@ export default function ProductsPage() {
   const [pendingDelete, setPendingDelete] = useState<Product | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [mutatingIds, setMutatingIds] = useState<Set<string>>(() => new Set());
-  const initialLoadDone = useRef(false);
+  const initialLoadDone = useRef(Boolean(initialCached.current));
 
   const vendorNameById = useMemo(() => {
     const map = new Map<string, string>();
@@ -175,7 +187,7 @@ export default function ProductsPage() {
     [vendorNameById],
   );
 
-  const fetchCatalog = useCallback(async (opts?: { silent?: boolean }) => {
+  const fetchCatalog = useCallback(async (opts?: { silent?: boolean; force?: boolean }) => {
     setError(null);
     if (!opts?.silent && !initialLoadDone.current) {
       setLoading(true);
@@ -184,24 +196,20 @@ export default function ProductsPage() {
     }
 
     try {
-      const [productRes, vendorRes] = await Promise.all([
-        fetch('/api/products'),
-        fetch('/api/vendors'),
+      const force = opts?.force === true;
+      const [productData, vendorData] = await Promise.all([
+        adminFetchJson<unknown>(PRODUCTS_CACHE_KEY, { force }),
+        adminFetchJson<unknown>(VENDORS_CACHE_KEY, { force }).catch(() => []),
       ]);
-      if (!productRes.ok) {
-        throw new Error('Failed to fetch products');
-      }
-      const productData = await productRes.json();
-      setProducts(Array.isArray(productData) ? productData : []);
-
-      if (vendorRes.ok) {
-        const vendorData = await vendorRes.json();
-        setVendors(Array.isArray(vendorData) ? vendorData : []);
-      }
+      const nextProducts = Array.isArray(productData) ? (productData as Product[]) : [];
+      const nextVendors = Array.isArray(vendorData) ? (vendorData as Vendor[]) : [];
+      setProducts(nextProducts);
+      setVendors(nextVendors);
+      setAdminQuery('admin:catalog', { products: nextProducts, vendors: nextVendors });
     } catch (err) {
       console.error('Failed to fetch catalog:', err);
       setError('Could not load the catalog. Try refreshing.');
-      setProducts([]);
+      if (!initialCached.current) setProducts([]);
     } finally {
       initialLoadDone.current = true;
       setLoading(false);
@@ -330,6 +338,8 @@ export default function ProductsPage() {
         const body = (await response.json().catch(() => ({}))) as { error?: string };
         throw new Error(body.error || 'Failed to delete product');
       }
+      invalidateAdminQuery(PRODUCTS_CACHE_KEY);
+      invalidateAdminQuery('admin:catalog');
       setProducts((current) => current.filter((item) => item.id !== pendingDelete.id));
       toast.success('Listing removed');
       setPendingDelete(null);
@@ -347,7 +357,7 @@ export default function ProductsPage() {
     <AdminPage>
       <AdminPageHeader
         title="Products"
-        description="Curate the storefront, publish drafts, and approve featured placements. Shoppers only see live listings."
+        description="Live listings only."
         actions={
           <>
             <Button
@@ -355,7 +365,7 @@ export default function ProductsPage() {
               variant="outline"
               size="sm"
               disabled={refreshing}
-              onClick={() => void fetchCatalog()}
+              onClick={() => void fetchCatalog({ force: true })}
             >
               <RefreshCw className={cn('h-4 w-4', refreshing && 'animate-spin')} />
               Refresh
@@ -374,7 +384,7 @@ export default function ProductsPage() {
         <AdminKpi
           label="Catalog"
           value={stats.total.toLocaleString()}
-          sub="All SKUs in inventory"
+          sub="All SKUs"
           icon={Package}
           active={filter === 'all'}
           onClick={() => setFilter('all')}
@@ -394,7 +404,7 @@ export default function ProductsPage() {
         <AdminKpi
           label="Drafts"
           value={stats.draft.toLocaleString()}
-          sub="Hidden from the shop"
+          sub="Hidden"
           icon={EyeOff}
           active={filter === 'draft'}
           onClick={() => setFilter('draft')}
@@ -402,7 +412,7 @@ export default function ProductsPage() {
         <AdminKpi
           label="Featured"
           value={stats.featured.toLocaleString()}
-          sub="Homepage and promo placement"
+          sub="Featured"
           icon={Star}
           active={filter === 'featured'}
           onClick={() => setFilter('featured')}
@@ -410,7 +420,7 @@ export default function ProductsPage() {
         <AdminKpi
           label="Requests"
           value={stats.requested.toLocaleString()}
-          sub="Vendors waiting for featuring"
+          sub="Pending feature"
           icon={Inbox}
           active={filter === 'requested'}
           onClick={() => setFilter('requested')}
@@ -419,7 +429,7 @@ export default function ProductsPage() {
 
       <AnalyticsSectionCard
         title="Listings"
-        description="Search, filter, and manage catalog rows."
+        description="Search and manage catalog."
         contentClassName="p-0"
       >
           <div className="border-b border-border px-4 py-4 sm:px-5">
@@ -471,7 +481,7 @@ export default function ProductsPage() {
                     <SelectItem value="price-desc">Price high–low</SelectItem>
                   </SelectContent>
                 </Select>
-                <div className="inline-flex rounded-lg border border-border bg-muted/40 p-1">
+                <div className="inline-flex rounded-2xl border border-border/70 bg-muted/40 p-1">
                   <Button
                     type="button"
                     size="sm"
@@ -502,7 +512,7 @@ export default function ProductsPage() {
           {filtered.length === 0 ? (
             <AdminEmpty
               title="No listings match"
-              description="Adjust filters, or add a product to grow the catalog."
+              description="Try different filters or add a product."
               icon={Package}
               action={
                 <Button type="button" size="sm" onClick={openCreate}>
@@ -715,7 +725,11 @@ export default function ProductsPage() {
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         product={editingProduct}
-        onSuccess={() => void fetchCatalog({ silent: true })}
+        onSuccess={() => {
+          invalidateAdminQuery(PRODUCTS_CACHE_KEY);
+          invalidateAdminQuery('admin:catalog');
+          void fetchCatalog({ silent: true, force: true });
+        }}
       />
 
       <AlertDialog open={Boolean(pendingDelete)} onOpenChange={(open) => !open && setPendingDelete(null)}>

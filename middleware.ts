@@ -171,9 +171,12 @@ export async function middleware(request: NextRequest) {
     }
   }
 
+  // Prefer cookie/JWT session for soft navigations (esp. /admin/*). Avoids an Auth
+  // round-trip on every page switch; API routes still call getUser() / requireAdmin.
   const {
-    data: { user },
-  } = await supabase.auth.getUser();
+    data: { session },
+  } = await supabase.auth.getSession();
+  const user = session?.user ?? null;
 
   const isAdminPath = pathname === adminPrefix || pathname.startsWith(`${adminPrefix}/`);
 

@@ -406,8 +406,8 @@ export default function VendorsPage() {
   return (
     <AdminPage>
       <AdminPageHeader
-        title="Vendors & providers"
-        description="Review accounts, grant portal access, and onboard service providers. Dashboards stay inactive until you verify them here."
+        title="Vendors"
+        description="Approve sellers and providers."
         actions={
           <>
             <Button
@@ -540,7 +540,7 @@ export default function VendorsPage() {
         <AdminKpi
           label="Accounts"
           value={stats.total.toLocaleString()}
-          sub="Vendors and providers on the platform"
+          sub="On platform"
           icon={Building2}
           active={filter === 'all'}
           onClick={() => setFilter('all')}
@@ -666,7 +666,7 @@ export default function VendorsPage() {
                       <AdminEmpty
                         icon={Store}
                         title="No accounts match"
-                        description="Try another filter, clear search, or add a new service provider."
+                        description="Try another filter or add a provider."
                         action={
                           <div className="flex flex-wrap justify-center gap-2">
                             <Button

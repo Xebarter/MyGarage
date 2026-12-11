@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Order } from '@/lib/db';
 import type { AdminUnifiedCommerceItem, CommercePipelineStage } from '@/lib/admin-commerce-feed';
 import { productOrderStatusLabel } from '@/lib/product-order-status';
@@ -41,6 +41,12 @@ import {
 import { cn } from '@/lib/utils';
 import { formatUgx } from '@/lib/format-ugx';
 import { AnalyticsMetricCard } from '@/components/admin/admin-analytics-ui';
+import {
+  adminFetchJson,
+  invalidateAdminQuery,
+  peekAdminQuery,
+  setAdminQuery,
+} from '@/lib/admin/admin-query-cache';
 
 const TYPE_OPTIONS: { value: 'all' | 'product' | 'service'; label: string }[] = [
   { value: 'all', label: 'All' },
@@ -88,10 +94,18 @@ function exportOrders(rows: AdminUnifiedCommerceItem[], scope: OrdersExportScope
   toast.success(count === 1 ? 'Order downloaded' : `Downloaded ${count} orders`);
 }
 
+const ORDERS_FEED_KEY = '/api/admin-orders';
+
+type OrdersFeedCache = {
+  items: AdminUnifiedCommerceItem[];
+  notes: string[];
+};
+
 export default function OrdersPage() {
-  const [items, setItems] = useState<AdminUnifiedCommerceItem[]>([]);
-  const [feedNotes, setFeedNotes] = useState<string[]>([]);
-  const [loading, setLoading] = useState(true);
+  const initialCached = useRef(peekAdminQuery<OrdersFeedCache>(ORDERS_FEED_KEY));
+  const [items, setItems] = useState<AdminUnifiedCommerceItem[]>(initialCached.current?.items ?? []);
+  const [feedNotes, setFeedNotes] = useState<string[]>(initialCached.current?.notes ?? []);
+  const [loading, setLoading] = useState(!initialCached.current);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<AdminUnifiedCommerceItem | null>(null);
@@ -102,24 +116,26 @@ export default function OrdersPage() {
   const loadFeed = useCallback(async (mode: 'initial' | 'refresh' = 'initial') => {
     try {
       setError(null);
-      if (mode === 'refresh') setRefreshing(true);
-      const resPrimary = await fetch('/api/admin-orders', { cache: 'no-store' });
-      const res = resPrimary.status === 404 ? await fetch('/api/admin/orders', { cache: 'no-store' }) : resPrimary;
-      const body = (await res.json().catch(() => ({}))) as {
+      if (mode === 'refresh' || initialCached.current) setRefreshing(true);
+      const body = await adminFetchJson<{
         items?: AdminUnifiedCommerceItem[];
         notes?: string[];
         error?: string;
+      }>(ORDERS_FEED_KEY, { force: mode === 'refresh' });
+      const next: OrdersFeedCache = {
+        items: Array.isArray(body.items) ? body.items : [],
+        notes: Array.isArray(body.notes) ? body.notes : [],
       };
-      if (!res.ok) {
-        throw new Error(body.error || `Request failed (${res.status})`);
-      }
-      setItems(Array.isArray(body.items) ? body.items : []);
-      setFeedNotes(Array.isArray(body.notes) ? body.notes : []);
+      setAdminQuery(ORDERS_FEED_KEY, next);
+      setItems(next.items);
+      setFeedNotes(next.notes);
     } catch (e) {
       console.error(e);
       setError(e instanceof Error ? e.message : 'Could not load commerce activity.');
-      setItems([]);
-      setFeedNotes([]);
+      if (!initialCached.current) {
+        setItems([]);
+        setFeedNotes([]);
+      }
       toast.error('Could not load orders & bookings');
     } finally {
       setLoading(false);
@@ -128,7 +144,7 @@ export default function OrdersPage() {
   }, []);
 
   useEffect(() => {
-    void loadFeed('initial');
+    void loadFeed(initialCached.current ? 'refresh' : 'initial');
   }, [loadFeed]);
 
   async function updateProductOrderStatus(orderId: string, newStatus: Order['status']) {
@@ -140,6 +156,7 @@ export default function OrdersPage() {
       });
       if (response.ok) {
         toast.success(`Order marked ${productOrderStatusLabel(newStatus)}`);
+        invalidateAdminQuery(ORDERS_FEED_KEY);
         await loadFeed('refresh');
       } else {
         toast.error('Failed to update product order');
@@ -158,6 +175,7 @@ export default function OrdersPage() {
         body: JSON.stringify({ status }),
       });
       if (response.ok) {
+        invalidateAdminQuery(ORDERS_FEED_KEY);
         await loadFeed('refresh');
         toast.success(`Booking marked ${status.replace(/_/g, ' ')}`);
       } else {
@@ -254,8 +272,8 @@ export default function OrdersPage() {
   return (
     <AdminPage>
       <AdminPageHeader
-        title="Fulfillment desk"
-        description="Product checkouts and field bookings on one timeline. Select a row to inspect, fulfill, or update status."
+        title="Orders"
+        description="Select a row for details."
         actions={
           <>
             <DropdownMenu>
@@ -301,7 +319,7 @@ export default function OrdersPage() {
       {error ? <AdminError title="Could not load activity" description={error} /> : null}
 
       {feedNotes.length > 0 ? (
-        <details className="rounded-lg border border-border bg-muted/30 px-4 py-3">
+        <details className="rounded-2xl border border-border/70 bg-muted/30 px-4 py-3">
           <summary className="cursor-pointer list-none text-sm font-medium text-foreground [&::-webkit-details-marker]:hidden">
             Partial data ({feedNotes.length} note{feedNotes.length === 1 ? '' : 's'})
             <span className="ml-2 text-xs font-normal text-muted-foreground">expand</span>
@@ -324,13 +342,13 @@ export default function OrdersPage() {
         <AnalyticsMetricCard
           label="Matching view"
           value={String(viewMetrics.count)}
-          sub="After search and filters"
+          sub="Filtered"
           icon={Search}
         />
         <AnalyticsMetricCard
           label="Amount in view"
           value={formatUgx(viewMetrics.revenue)}
-          sub="Known totals in this filter"
+          sub="In filter"
           icon={CheckCircle2}
         />
         <AnalyticsMetricCard
@@ -390,7 +408,7 @@ export default function OrdersPage() {
           {filteredItems.length === 0 ? (
             <AdminEmpty
               title="Nothing matches"
-              description="Widen filters or refresh — new bookings appear as buyers submit."
+              description="Widen filters or refresh."
               icon={Package}
               action={
                 <Button
@@ -527,7 +545,7 @@ export default function OrdersPage() {
           {!selected ? (
             <AdminEmpty
               title="Select a row"
-              description="Line items and fulfillment for product orders. Location, provider, and payments for bookings."
+              description="Order or booking details."
               icon={Eye}
               className="py-16"
             />
@@ -584,48 +602,53 @@ function CommerceMobileRow({
   onDownload: () => void;
 }) {
   return (
-    <button
-      type="button"
+    <div
+      role="button"
+      tabIndex={0}
       onClick={onSelect}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          onSelect();
+        }
+      }}
       className={cn(
-        'w-full px-4 py-4 text-left transition-colors hover:bg-muted/40',
+        'flex w-full cursor-pointer items-start gap-1 px-2 py-2 text-left transition-colors hover:bg-muted/40',
         selected && 'bg-muted/50',
       )}
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <CommerceKindLabel kind={row.kind} />
-            <AdminStatusBadge domain="order" status={row.statusKey} label={orderStatusLabel(row)} />
-          </div>
-          <p className="mt-2 line-clamp-2 text-sm font-medium text-foreground">{row.summary}</p>
-          <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">{row.customerName}</p>
+      <div className="min-w-0 flex-1 rounded-xl px-2 py-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <CommerceKindLabel kind={row.kind} />
+          <AdminStatusBadge domain="order" status={row.statusKey} label={orderStatusLabel(row)} />
         </div>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          className="h-8 w-8 shrink-0"
-          aria-label={`Download ${row.customerName}`}
-          onClick={(event) => {
-            event.stopPropagation();
-            onDownload();
-          }}
-        >
-          <Download className="h-4 w-4" />
-        </Button>
+        <p className="mt-2 line-clamp-2 text-sm font-medium text-foreground">{row.summary}</p>
+        <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">{row.customerName}</p>
+        <div className="mt-3 flex items-center justify-between text-sm">
+          <span className="text-xs tabular-nums text-muted-foreground">
+            {format(parseOrderDate(row.sortAt), 'MMM d · HH:mm')}
+          </span>
+          {row.amountUgx != null ? (
+            <span className="font-medium tabular-nums text-foreground">{formatUgx(row.amountUgx)}</span>
+          ) : (
+            <span className="text-xs text-muted-foreground">—</span>
+          )}
+        </div>
       </div>
-      <div className="mt-3 flex items-center justify-between text-sm">
-        <span className="text-xs tabular-nums text-muted-foreground">
-          {format(parseOrderDate(row.sortAt), 'MMM d · HH:mm')}
-        </span>
-        {row.amountUgx != null ? (
-          <span className="font-medium tabular-nums text-foreground">{formatUgx(row.amountUgx)}</span>
-        ) : (
-          <span className="text-xs text-muted-foreground">—</span>
-        )}
-      </div>
-    </button>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        className="mt-1 h-8 w-8 shrink-0"
+        aria-label={`Download ${row.customerName}`}
+        onClick={(event) => {
+          event.stopPropagation();
+          onDownload();
+        }}
+      >
+        <Download className="h-4 w-4" />
+      </Button>
+    </div>
   );
 }
 
@@ -836,7 +859,7 @@ function ServiceDetailPanel({
             Payments ({payments.length})
           </p>
           {payments.length === 0 ? (
-            <p className="rounded-lg border border-dashed border-border bg-muted/20 px-3 py-2 text-xs text-muted-foreground">
+            <p className="rounded-2xl border border-dashed border-border/80 bg-muted/20 px-3 py-2 text-xs text-muted-foreground">
               No payments linked yet — amount may appear after checkout completes.
             </p>
           ) : (

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState, type MouseEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import Link from 'next/link';
 import {
   ChevronRight,
@@ -39,6 +39,11 @@ import {
 } from '@/components/ui/table';
 import { formatUgx } from '@/lib/format-ugx';
 import { cn } from '@/lib/utils';
+import {
+  adminFetchJson,
+  peekAdminQuery,
+  setAdminQuery,
+} from '@/lib/admin/admin-query-cache';
 
 type InvoiceListItem = {
   id: string;
@@ -87,40 +92,59 @@ function formatShortDate(value: string | null | undefined) {
 }
 
 export default function AdminInvoicesPage() {
-  const [items, setItems] = useState<InvoiceListItem[]>([]);
-  const [stats, setStats] = useState<Stats | null>(null);
-  const [initialLoading, setInitialLoading] = useState(true);
-  const [fetching, setFetching] = useState(false);
   const [q, setQ] = useState('');
   const [type, setType] = useState<(typeof TYPE_FILTERS)[number]['id']>('all');
   const [status, setStatus] = useState<(typeof STATUS_FILTERS)[number]['id']>('all');
+  const listKey = useMemo(() => {
+    const params = new URLSearchParams();
+    if (q.trim()) params.set('q', q.trim());
+    if (type !== 'all') params.set('type', type);
+    if (status !== 'all') params.set('status', status);
+    params.set('pageSize', '100');
+    return `/api/admin/invoices?${params.toString()}`;
+  }, [q, type, status]);
+  const initialCached = useRef(peekAdminQuery<{ items: InvoiceListItem[]; stats: Stats | null }>(listKey));
+  const [items, setItems] = useState<InvoiceListItem[]>(initialCached.current?.items ?? []);
+  const [stats, setStats] = useState<Stats | null>(initialCached.current?.stats ?? null);
+  const [initialLoading, setInitialLoading] = useState(!initialCached.current);
+  const [fetching, setFetching] = useState(false);
   const [emailBusyId, setEmailBusyId] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (opts?: { force?: boolean }) => {
     setFetching(true);
     try {
-      const params = new URLSearchParams();
-      if (q.trim()) params.set('q', q.trim());
-      if (type !== 'all') params.set('type', type);
-      if (status !== 'all') params.set('status', status);
-      params.set('pageSize', '100');
-      const res = await fetch(`/api/admin/invoices?${params.toString()}`);
-      const json = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(json.error || 'Failed to load invoices');
-      setItems(Array.isArray(json.items) ? json.items : []);
-      setStats(json.stats ?? null);
+      const json = await adminFetchJson<{
+        items?: InvoiceListItem[];
+        stats?: Stats | null;
+        error?: string;
+      }>(listKey, { force: opts?.force === true });
+      const next = {
+        items: Array.isArray(json.items) ? json.items : [],
+        stats: json.stats ?? null,
+      };
+      setAdminQuery(listKey, next);
+      setItems(next.items);
+      setStats(next.stats);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Failed to load invoices');
     } finally {
       setInitialLoading(false);
       setFetching(false);
     }
-  }, [q, type, status]);
+  }, [listKey]);
 
   useEffect(() => {
-    const t = window.setTimeout(() => void load(), 200);
+    const cached = peekAdminQuery<{ items: InvoiceListItem[]; stats: Stats | null }>(listKey);
+    if (cached) {
+      setItems(cached.items);
+      setStats(cached.stats);
+      setInitialLoading(false);
+    } else {
+      setInitialLoading(true);
+    }
+    const t = window.setTimeout(() => void load({ force: !cached }), 200);
     return () => window.clearTimeout(t);
-  }, [load]);
+  }, [load, listKey]);
 
   const emailDoc = async (id: string, e?: MouseEvent) => {
     e?.stopPropagation();
@@ -160,7 +184,7 @@ export default function AdminInvoicesPage() {
     <AdminPage>
       <AdminPageHeader
         title="Invoices"
-        description="Bill customers for catalog or walk-in items, then print or email the PDF."
+        description="Create and send."
         actions={
           <>
             <Button
@@ -243,7 +267,7 @@ export default function AdminInvoicesPage() {
           <AdminEmpty
             icon={FileText}
             title="No documents yet"
-            description="Create an invoice for a quote or order, or a receipt for a sale already paid."
+            description="Start an invoice or receipt."
             action={
               <div className="flex flex-wrap justify-center gap-2">
                 <Button asChild variant="outline" size="sm">

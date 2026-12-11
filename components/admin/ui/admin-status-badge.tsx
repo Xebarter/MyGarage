@@ -3,12 +3,15 @@ import { cn } from '@/lib/utils';
 type StatusTone = 'neutral' | 'amber' | 'sky' | 'emerald' | 'rose' | 'violet';
 
 const TONE_CLASS: Record<StatusTone, string> = {
-  neutral: 'border-border bg-muted text-muted-foreground',
-  amber: 'border-amber-200 bg-amber-50 text-amber-800',
-  sky: 'border-sky-200 bg-sky-50 text-sky-800',
-  emerald: 'border-emerald-200 bg-emerald-50 text-emerald-800',
-  rose: 'border-rose-200 bg-rose-50 text-rose-800',
-  violet: 'border-violet-200 bg-violet-50 text-violet-800',
+  neutral: 'border-border/70 bg-muted/80 text-muted-foreground',
+  amber:
+    'border-[color-mix(in_oklch,var(--admin-orange)_35%,transparent)] bg-[color-mix(in_oklch,var(--admin-orange)_14%,white)] text-[oklch(0.42_0.1_55)]',
+  sky: 'border-[color-mix(in_oklch,var(--admin-turquoise)_35%,transparent)] bg-[color-mix(in_oklch,var(--admin-turquoise)_14%,white)] text-[oklch(0.4_0.08_210)]',
+  emerald:
+    'border-[color-mix(in_oklch,var(--admin-mint)_40%,transparent)] bg-[color-mix(in_oklch,var(--admin-mint)_16%,white)] text-[oklch(0.4_0.08_170)]',
+  rose: 'border-[color-mix(in_oklch,var(--admin-coral)_35%,transparent)] bg-[color-mix(in_oklch,var(--admin-coral)_12%,white)] text-[oklch(0.45_0.12_30)]',
+  violet:
+    'border-[color-mix(in_oklch,var(--admin-lavender)_40%,transparent)] bg-[color-mix(in_oklch,var(--admin-lavender)_16%,white)] text-[oklch(0.42_0.08_300)]',
 };
 
 const ORDER_STATUS: Record<string, { label: string; tone: StatusTone }> = {
@@ -87,7 +90,7 @@ export function AdminStatusBadge({
   return (
     <span
       className={cn(
-        'inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-medium whitespace-nowrap',
+        'inline-flex items-center rounded-xl border px-2 py-0.5 text-[11px] font-medium whitespace-nowrap',
         TONE_CLASS[meta.tone],
         className,
       )}

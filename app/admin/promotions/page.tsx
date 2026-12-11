@@ -296,8 +296,8 @@ export default function PromotionsPage() {
   return (
     <AdminPage>
       <AdminPageHeader
-        title="Promotions & discounts"
-        description="Manage discount codes, home carousel banners, and vendor ad applications."
+        title="Promotions"
+        description="Codes, banners, ads."
         actions={
           <Button type="button" size="sm" onClick={() => setShowForm(true)}>
             <Plus className="h-4 w-4" />
@@ -380,7 +380,7 @@ export default function PromotionsPage() {
                 }}
               />
               {promoDraft.bannerUrl ? (
-                <div className="overflow-hidden rounded-lg border border-border bg-muted/30">
+                <div className="overflow-hidden rounded-2xl border border-border/70 bg-muted/30">
                   <img
                     src={promoDraft.bannerUrl}
                     alt="Promo banner preview"
@@ -442,7 +442,7 @@ export default function PromotionsPage() {
 
       <AdminSection
         title="Promotion carousel"
-        description="Only products added here appear on the home page carousel, using the uploaded banner image."
+        description="Home carousel products."
         action={
           <Button
             type="button"
@@ -466,7 +466,7 @@ export default function PromotionsPage() {
         }
       >
         {promoItems.length === 0 ? (
-          <AdminEmpty title="No promoted products yet" description="Add a banner to feature products on the home carousel." />
+          <AdminEmpty title="No promoted products yet" description="Add a banner product." />
         ) : (
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {promoItemsSorted.map((item) => {
@@ -475,7 +475,7 @@ export default function PromotionsPage() {
                 <div
                   key={item.id}
                   className={cn(
-                    'overflow-hidden rounded-lg border border-border bg-background',
+                    'overflow-hidden rounded-2xl border border-border/70 shadow-[var(--admin-shadow-sm)] bg-background',
                     dragPromoId === item.id && 'ring-1 ring-primary/40',
                   )}
                   draggable
@@ -627,7 +627,7 @@ export default function PromotionsPage() {
         )}
       </AdminSection>
 
-      <AdminSection title="Discount codes" description="Promo codes shoppers can apply at checkout.">
+      <AdminSection title="Discount codes" description="Checkout promo codes.">
         {promotions.length === 0 ? (
           <AdminEmpty
             title="No promotions yet"

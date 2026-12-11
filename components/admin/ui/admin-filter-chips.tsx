@@ -25,7 +25,7 @@ export function AdminFilterChips({
     <div
       role="tablist"
       className={cn(
-        'inline-flex max-w-full flex-wrap gap-1 rounded-lg border border-border bg-muted/40 p-1',
+        'inline-flex max-w-full gap-1 overflow-x-auto rounded-2xl border border-border/70 bg-muted/50 p-1 [scrollbar-width:thin] sm:flex-wrap sm:overflow-visible',
         className,
       )}
     >
@@ -39,10 +39,10 @@ export function AdminFilterChips({
             aria-selected={active}
             onClick={() => onChange(opt.value)}
             className={cn(
-              'inline-flex items-center gap-1.5 rounded-md font-medium transition-colors',
-              size === 'sm' ? 'px-2.5 py-1 text-[12px]' : 'px-3 py-1.5 text-[13px]',
+              'inline-flex shrink-0 items-center gap-1.5 rounded-xl font-medium transition-all duration-200 touch-manipulation',
+              size === 'sm' ? 'min-h-8 px-2.5 py-1 text-[12px]' : 'min-h-9 px-3 py-1.5 text-[13px]',
               active
-                ? 'bg-card text-foreground shadow-sm ring-1 ring-border'
+                ? 'bg-card text-[var(--admin-navy)] shadow-[var(--admin-shadow-sm)]'
                 : 'text-muted-foreground hover:text-foreground',
             )}
           >

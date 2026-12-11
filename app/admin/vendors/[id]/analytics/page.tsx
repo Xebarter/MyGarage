@@ -121,7 +121,7 @@ export default function VendorAnalyticsPage() {
     <div className="space-y-6">
       <AdminPageHeader
         title={`${vendor?.name ?? 'Vendor'} — Analytics`}
-        description="Performance snapshot: revenue, orders, catalog size, and status mix."
+        description="Revenue, orders, and catalog."
         actions={
           <Button variant="outline" size="sm" asChild>
             <Link href={`/admin/vendors/${id}`}>
@@ -136,13 +136,13 @@ export default function VendorAnalyticsPage() {
         <AdminKpi
           label="Total revenue"
           value={formatUgx(analytics.totalRevenue)}
-          sub="Attributed product revenue"
+          sub="Product revenue"
           icon={DollarSign}
         />
         <AdminKpi
           label="Orders"
           value={analytics.totalOrders.toLocaleString()}
-          sub="Recorded product orders"
+          sub="Orders"
           icon={ShoppingBag}
         />
         <AdminKpi
@@ -154,14 +154,14 @@ export default function VendorAnalyticsPage() {
         <AdminKpi
           label="Avg. order value"
           value={formatUgx(analytics.averageOrderValue)}
-          sub="Mean revenue per order"
+          sub="Avg order"
           icon={TrendingUp}
         />
       </AdminKpiGrid>
 
       <AdminSection
         title="Orders by status"
-        description="Share of orders in each state — useful for fulfillment and support."
+        description="Orders by status."
       >
         {statusTotal === 0 ? (
           <p className="text-sm text-muted-foreground">No order status data for this vendor.</p>

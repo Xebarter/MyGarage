@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AdminEmpty,
   AdminError,
@@ -28,6 +28,11 @@ import { formatUgxAmount } from '@/lib/format-service-price';
 import { userServiceCategories } from '@/lib/services-catalog';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
+import {
+  adminFetchJson,
+  peekAdminQuery,
+  setAdminQuery,
+} from '@/lib/admin/admin-query-cache';
 import {
   Banknote,
   Check,
@@ -85,10 +90,44 @@ const STATUS_CHIP_OPTIONS: { value: StatusFilter; label: string }[] = [
   { value: 'default', label: 'Defaults' },
 ];
 
+const PRICING_CACHE_KEY = '/api/admin/service-pricing';
+
+const PRIORITY_STYLE = {
+  urgent: {
+    accent: 'border-l-[color-mix(in_oklch,var(--admin-coral)_70%,transparent)]',
+    well: 'bg-[color-mix(in_oklch,var(--admin-coral)_18%,white)] text-[oklch(0.42_0.14_30)]',
+    badge:
+      'border-[color-mix(in_oklch,var(--admin-coral)_35%,transparent)] bg-[color-mix(in_oklch,var(--admin-coral)_14%,white)] text-[oklch(0.42_0.14_30)]',
+    label: 'Urgent',
+  },
+  common: {
+    accent: 'border-l-[color-mix(in_oklch,var(--admin-turquoise)_70%,transparent)]',
+    well: 'bg-[color-mix(in_oklch,var(--admin-turquoise)_18%,white)] text-[oklch(0.36_0.1_210)]',
+    badge:
+      'border-[color-mix(in_oklch,var(--admin-turquoise)_35%,transparent)] bg-[color-mix(in_oklch,var(--admin-turquoise)_14%,white)] text-[oklch(0.36_0.1_210)]',
+    label: 'Common',
+  },
+  optional: {
+    accent: 'border-l-[color-mix(in_oklch,var(--admin-lavender)_70%,transparent)]',
+    well: 'bg-[color-mix(in_oklch,var(--admin-lavender)_18%,white)] text-[oklch(0.38_0.1_300)]',
+    badge:
+      'border-[color-mix(in_oklch,var(--admin-lavender)_35%,transparent)] bg-[color-mix(in_oklch,var(--admin-lavender)_14%,white)] text-[oklch(0.38_0.1_300)]',
+    label: 'Optional',
+  },
+} as const;
+
 export default function AdminPricingPage() {
-  const [rows, setRows] = useState<PriceRow[]>([]);
-  const [drafts, setDrafts] = useState<Record<string, string>>({});
-  const [loading, setLoading] = useState(true);
+  const initialCached = useRef(peekAdminQuery<{ prices: PriceRow[] }>(PRICING_CACHE_KEY));
+  const [rows, setRows] = useState<PriceRow[]>(initialCached.current?.prices ?? []);
+  const [drafts, setDrafts] = useState<Record<string, string>>(() =>
+    Object.fromEntries(
+      (initialCached.current?.prices ?? []).map((row) => [
+        rowKey(row.categoryId, row.serviceName),
+        String(row.priceUgx),
+      ]),
+    ),
+  );
+  const [loading, setLoading] = useState(!initialCached.current);
   const [refreshing, setRefreshing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -107,11 +146,13 @@ export default function AdminPricingPage() {
     async (mode: 'initial' | 'refresh' = 'initial') => {
       try {
         setError(null);
-        if (mode === 'refresh') setRefreshing(true);
-        const res = await fetch('/api/admin/service-pricing');
-        const json = (await res.json()) as { prices?: PriceRow[]; error?: string };
-        if (!res.ok) throw new Error(json.error || 'Failed to load pricing');
-        applyRows(json.prices ?? []);
+        if (mode === 'refresh' || initialCached.current) setRefreshing(true);
+        const json = await adminFetchJson<{ prices?: PriceRow[]; error?: string }>(PRICING_CACHE_KEY, {
+          force: mode === 'refresh',
+        });
+        const prices = json.prices ?? [];
+        setAdminQuery(PRICING_CACHE_KEY, { prices });
+        applyRows(prices);
       } catch (e) {
         const message = e instanceof Error ? e.message : 'Failed to load pricing';
         setError(message);
@@ -125,7 +166,7 @@ export default function AdminPricingPage() {
   );
 
   useEffect(() => {
-    void load('initial');
+    void load(initialCached.current ? 'refresh' : 'initial');
   }, [load]);
 
   const dirtyKeys = useMemo(() => {
@@ -172,7 +213,9 @@ export default function AdminPricingPage() {
       });
       const json = (await res.json()) as { prices?: PriceRow[]; error?: string };
       if (!res.ok) throw new Error(json.error || 'Failed to save prices');
-      applyRows(json.prices ?? rows);
+      const prices = json.prices ?? rows;
+      setAdminQuery(PRICING_CACHE_KEY, { prices });
+      applyRows(prices);
       toast.success(
         payload.length === 1 ? '1 service price saved' : `${payload.length} service prices saved`,
       );
@@ -302,7 +345,7 @@ export default function AdminPricingPage() {
     <AdminPage className={cn(dirtyKeys.size > 0 && 'pb-28 md:pb-32')}>
       <AdminPageHeader
         title="Service pricing"
-        description="Set the amounts buyers see when they book. These are platform prices — providers cannot override them. Use Ctrl/⌘+S to save."
+        description="Booking prices · Ctrl/⌘+S."
         actions={
           <>
             <Button
@@ -332,20 +375,23 @@ export default function AdminPricingPage() {
         <AdminKpi
           label="Services"
           value={String(stats.total)}
-          sub="Live catalog lines buyers can book"
+          sub="Bookable"
           icon={Layers}
+          tone="turquoise"
         />
         <AdminKpi
           label="In view"
           value={String(filteredRows.length)}
-          sub="After search, category, and status"
+          sub="Filtered"
           icon={Filter}
+          tone="lavender"
         />
         <AdminKpi
           label="Custom rates"
           value={String(stats.custom)}
           sub={`${stats.defaults} still on catalog defaults`}
           icon={Tag}
+          tone="orange"
         />
         <AdminKpi
           label={dirtyKeys.size > 0 ? 'Unsaved' : 'Catalog value'}
@@ -353,13 +399,11 @@ export default function AdminPricingPage() {
           sub={unsavedKpiSub}
           icon={dirtyKeys.size > 0 ? Save : Check}
           active={dirtyKeys.size > 0}
+          tone={dirtyKeys.size > 0 ? 'coral' : 'mint'}
         />
       </AdminKpiGrid>
 
-      <AdminSection
-        title="Search & filter"
-        description="Find a service, jump to a category, or isolate unsaved and custom rates."
-      >
+      <AdminSection title="Filter">
         {error ? (
           <AdminError
             className="mb-4"
@@ -435,7 +479,7 @@ export default function AdminPricingPage() {
         <AdminSection>
           <AdminEmpty
             title="No services match these filters"
-            description="Clear search or switch category and status to see the catalog again."
+            description="Clear filters to see services."
             icon={Search}
             action={
               <Button
@@ -457,15 +501,19 @@ export default function AdminPricingPage() {
         <div className="space-y-4">
           {grouped.map((group) => {
             const isCollapsed = Boolean(collapsed[group.id]);
+            const priority = PRIORITY_STYLE[group.priority];
             return (
               <AdminSection
                 key={group.id}
                 flush
-                className="overflow-hidden"
+                className={cn('overflow-hidden border-l-4', priority.accent)}
               >
                 <button
                   type="button"
-                  className="flex w-full items-center justify-between gap-3 px-4 py-4 text-left sm:px-5"
+                  className={cn(
+                    'flex w-full items-center justify-between gap-3 px-4 py-4 text-left sm:px-5',
+                    priority.well,
+                  )}
                   onClick={() =>
                     setCollapsed((prev) => ({ ...prev, [group.id]: !prev[group.id] }))
                   }
@@ -476,8 +524,11 @@ export default function AdminPricingPage() {
                       <h2 className="text-sm font-semibold tracking-tight text-foreground sm:text-base">
                         {group.title}
                       </h2>
+                      <Badge variant="outline" className={priority.badge}>
+                        {priority.label}
+                      </Badge>
                       {group.dirtyCount > 0 ? (
-                        <Badge className="border-primary/25 bg-primary/10 text-primary">
+                        <Badge className="border-[color-mix(in_oklch,var(--admin-coral)_35%,transparent)] bg-[color-mix(in_oklch,var(--admin-coral)_14%,white)] text-[oklch(0.42_0.14_30)]">
                           {group.dirtyCount} unsaved
                         </Badge>
                       ) : null}
@@ -500,7 +551,7 @@ export default function AdminPricingPage() {
                 </button>
                 {!isCollapsed ? (
                   <div className="border-t border-border/60">
-                    <div className="hidden grid-cols-[minmax(0,1.5fr)_11rem_minmax(12rem,16rem)_7.5rem] gap-3 border-b border-border/50 bg-muted/25 px-5 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground lg:grid">
+                    <div className="hidden grid-cols-[minmax(0,1.5fr)_11rem_minmax(12rem,16rem)_7.5rem] gap-3 border-b border-border/50 bg-[color-mix(in_oklch,var(--admin-mint)_8%,white)] px-5 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground lg:grid">
                       <span>Service</span>
                       <span>Buyer sees</span>
                       <span>List price</span>
@@ -521,8 +572,10 @@ export default function AdminPricingPage() {
                             key={key}
                             className={cn(
                               'grid gap-3 px-4 py-4 sm:px-5 lg:grid-cols-[minmax(0,1.5fr)_11rem_minmax(12rem,16rem)_7.5rem] lg:items-center',
-                              dirty && 'bg-primary/[0.04]',
-                              invalid && 'bg-destructive/[0.04]',
+                              dirty &&
+                                !invalid &&
+                                'bg-[color-mix(in_oklch,var(--admin-coral)_7%,white)]',
+                              invalid && 'bg-destructive/[0.05]',
                             )}
                           >
                             <div className="min-w-0">
@@ -540,7 +593,11 @@ export default function AdminPricingPage() {
                               <p
                                 className={cn(
                                   'text-sm font-semibold tabular-nums tracking-tight',
-                                  invalid ? 'text-destructive' : 'text-foreground',
+                                  invalid
+                                    ? 'text-destructive'
+                                    : dirty
+                                      ? 'text-[oklch(0.42_0.14_30)]'
+                                      : 'text-[var(--admin-navy)]',
                                 )}
                               >
                                 {parsed === null ? 'Enter an amount' : formatUgxAmount(parsed)}
@@ -565,7 +622,9 @@ export default function AdminPricingPage() {
                                   className={cn(
                                     'h-10 border-border/80 bg-background/90 pl-12 pr-3 text-right font-medium tabular-nums',
                                     invalid && 'border-destructive/50 focus-visible:ring-destructive/30',
-                                    dirty && !invalid && 'border-primary/40',
+                                    dirty &&
+                                      !invalid &&
+                                      'border-[color-mix(in_oklch,var(--admin-coral)_45%,transparent)] focus-visible:ring-[color-mix(in_oklch,var(--admin-coral)_30%,transparent)]',
                                   )}
                                   onFocus={() => setFocusedKey(key)}
                                   onBlur={() => setFocusedKey(null)}
@@ -589,11 +648,15 @@ export default function AdminPricingPage() {
                                 {invalid ? (
                                   <Badge variant="destructive">Invalid</Badge>
                                 ) : dirty ? (
-                                  <Badge className="border-primary/25 bg-primary/10 text-primary">Unsaved</Badge>
+                                  <Badge className="border-[color-mix(in_oklch,var(--admin-coral)_35%,transparent)] bg-[color-mix(in_oklch,var(--admin-coral)_14%,white)] text-[oklch(0.42_0.14_30)]">
+                                    Unsaved
+                                  </Badge>
                                 ) : row.isCustom ? (
-                                  <Badge variant="secondary">Custom</Badge>
+                                  <Badge className="border-[color-mix(in_oklch,var(--admin-orange)_35%,transparent)] bg-[color-mix(in_oklch,var(--admin-orange)_14%,white)] text-[oklch(0.42_0.12_55)]">
+                                    Custom
+                                  </Badge>
                                 ) : (
-                                  <Badge variant="outline" className="text-muted-foreground">
+                                  <Badge className="border-[color-mix(in_oklch,var(--admin-mint)_40%,transparent)] bg-[color-mix(in_oklch,var(--admin-mint)_14%,white)] text-[oklch(0.38_0.1_170)]">
                                     Default
                                   </Badge>
                                 )}
@@ -610,7 +673,7 @@ export default function AdminPricingPage() {
                                   {differsFromCatalog ? (
                                     <button
                                       type="button"
-                                      className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+                                      className="inline-flex items-center gap-1 text-[11px] font-medium text-[oklch(0.38_0.1_170)] underline-offset-2 hover:underline"
                                       onClick={() => resetToCatalogDefault(row)}
                                     >
                                       <RotateCcw className="h-3 w-3" aria-hidden />
@@ -634,9 +697,9 @@ export default function AdminPricingPage() {
 
       {dirtyKeys.size > 0 ? (
         <div className="pointer-events-none fixed inset-x-0 bottom-4 z-20 px-4 md:left-[16.5rem] md:px-8">
-          <div className="pointer-events-auto mx-auto flex max-w-[1400px] flex-col gap-3 rounded-lg border border-border bg-background/95 px-4 py-3 backdrop-blur sm:flex-row sm:items-center sm:justify-between">
+          <div className="pointer-events-auto mx-auto flex max-w-[1400px] flex-col gap-3 rounded-2xl border border-[color-mix(in_oklch,var(--admin-coral)_35%,transparent)] bg-[color-mix(in_oklch,var(--admin-coral)_10%,white)] px-4 py-3 shadow-[var(--admin-shadow-md)] backdrop-blur sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="text-sm font-semibold text-foreground">
+              <p className="text-sm font-semibold text-[oklch(0.42_0.14_30)]">
                 {dirtyKeys.size} unsaved {dirtyKeys.size === 1 ? 'change' : 'changes'}
               </p>
               <p className="text-xs text-muted-foreground">

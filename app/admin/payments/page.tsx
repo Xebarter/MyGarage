@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowDownLeft,
@@ -21,6 +21,12 @@ import {
   Wrench,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import {
+  adminFetchJson,
+  invalidateAdminQuery,
+  peekAdminQuery,
+  setAdminQuery,
+} from '@/lib/admin/admin-query-cache';
 import {
   AdminError,
   AdminKpi,
@@ -241,7 +247,7 @@ function PanelSection({
   return (
     <div
       className={cn(
-        'rounded-lg border border-border bg-muted/30 p-3.5 sm:p-4',
+        'rounded-2xl border border-border/70 bg-muted/30 p-3.5 sm:p-4',
         className,
       )}
     >
@@ -258,7 +264,7 @@ function PanelSection({
 
 function PaymentCollectionCard({ p }: { p: PaymentRecord }) {
   return (
-    <article className="overflow-hidden rounded-lg border border-border bg-card transition-colors hover:bg-muted/20">
+    <article className="overflow-hidden rounded-2xl border border-border/70 bg-card shadow-[var(--admin-shadow-sm)] transition-colors hover:bg-muted/20">
       <div className="flex flex-col gap-4 p-4 sm:gap-5 sm:p-5">
         <header className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 space-y-2">
@@ -318,7 +324,7 @@ function PaymentCollectionCard({ p }: { p: PaymentRecord }) {
         </PanelSection>
 
         {p.flow === 'product_checkout' && !p.checkout && p.lineItems.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-border bg-muted/20 px-4 py-3.5 text-sm text-muted-foreground">
+          <div className="rounded-2xl border border-dashed border-border/80 bg-muted/20 px-4 py-3.5 text-sm text-muted-foreground">
             No product checkout is linked to this payment transaction.
           </div>
         ) : null}
@@ -350,7 +356,7 @@ function PaymentCollectionCard({ p }: { p: PaymentRecord }) {
                   {p.lineItems.map((li) => (
                     <li
                       key={li.id}
-                      className="rounded-lg border border-border bg-card p-3 sm:p-3.5"
+                      className="rounded-2xl border border-border/70 bg-card shadow-[var(--admin-shadow-sm)] p-3 sm:p-3.5"
                     >
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div className="min-w-0">
@@ -415,7 +421,7 @@ function PaymentCollectionCard({ p }: { p: PaymentRecord }) {
         ) : null}
 
         {p.flow === 'service_payment' && !p.service ? (
-          <div className="rounded-lg border border-dashed border-border bg-muted/20 px-4 py-3.5 text-sm text-muted-foreground">
+          <div className="rounded-2xl border border-dashed border-border/80 bg-muted/20 px-4 py-3.5 text-sm text-muted-foreground">
             Service payment details could not be loaded (record missing or not yet synced).
           </div>
         ) : null}
@@ -434,7 +440,7 @@ function PaymentCollectionCard({ p }: { p: PaymentRecord }) {
               <MetaRow label="Location">{p.service.location || '—'}</MetaRow>
               <MetaRow label="Payment status">{p.service.paymentStatus}</MetaRow>
             </dl>
-            <div className="flex items-start gap-3 rounded-lg border border-border bg-card p-3">
+            <div className="flex items-start gap-3 rounded-2xl border border-border/70 bg-card shadow-[var(--admin-shadow-sm)] p-3">
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
                 <Store className="h-4 w-4" />
               </div>
@@ -518,7 +524,7 @@ function DisbursementCard({
     !d.payoutAccountConfigured && ['pending_approval', 'approved'].includes(d.status);
 
   return (
-    <article className="overflow-hidden rounded-lg border border-border bg-card transition-colors hover:bg-muted/20">
+    <article className="overflow-hidden rounded-2xl border border-border/70 bg-card shadow-[var(--admin-shadow-sm)] transition-colors hover:bg-muted/20">
       <div className="space-y-4 p-4 sm:p-5">
         <header className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex min-w-0 gap-3">
@@ -585,7 +591,7 @@ function DisbursementCard({
           )}
         </PanelSection>
 
-        <div className="grid gap-3 rounded-lg border border-border bg-muted/30 p-3 sm:grid-cols-3 sm:p-4">
+        <div className="grid gap-3 rounded-2xl border border-border/70 bg-muted/30 p-3 sm:grid-cols-3 sm:p-4">
           <div className="space-y-0.5">
             <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Gross</p>
             <p className="text-sm font-semibold tabular-nums">{formatUgx(d.grossAmount)}</p>
@@ -782,75 +788,96 @@ function normalizeDisbursementRow(x: Record<string, unknown>): DisbursementRecor
   };
 }
 
+const PAYMENTS_CACHE_KEY = '/api/admin/payments';
+
+type PaymentsCache = {
+  payments: PaymentRecord[];
+  disbursements: DisbursementRecord[];
+};
+
+function mapPaymentsPayload(data: {
+  payments?: unknown;
+  disbursements?: unknown;
+}): PaymentsCache {
+  const rawPayments = Array.isArray(data.payments) ? data.payments : [];
+  return {
+    payments: rawPayments.map((x: Record<string, unknown>) => {
+      const id = String(x.id ?? '');
+      const customerName = String(x.customerName ?? 'Unknown buyer');
+      const vendorName = String(x.vendorName ?? '—');
+      const providerReference = String(x.providerReference ?? '');
+      const searchBlob =
+        typeof x.searchBlob === 'string'
+          ? x.searchBlob
+          : [id, customerName, vendorName, providerReference].filter(Boolean).join(' ').toLowerCase();
+      const checkoutType = x.checkoutType === 'service' ? 'service' : 'product';
+      return {
+        id,
+        flow:
+          x.flow === 'service_payment' || checkoutType === 'service'
+            ? 'service_payment'
+            : 'product_checkout',
+        checkoutType,
+        customerName,
+        vendorName,
+        buyer: (x.buyer as PaymentBuyer | null | undefined) ?? null,
+        checkout: (x.checkout as PaymentCheckoutSummary | null | undefined) ?? null,
+        lineItems: Array.isArray(x.lineItems) ? (x.lineItems as PaymentLineItem[]) : [],
+        service: (x.service as PaymentServiceDetail | null | undefined) ?? null,
+        amount: Number(x.amount ?? 0),
+        currency: 'UGX' as const,
+        provider: 'paytota' as const,
+        providerReference,
+        status: x.status as PaymentRecord['status'],
+        createdAt: String(x.createdAt ?? ''),
+        searchBlob,
+      };
+    }),
+    disbursements: Array.isArray(data.disbursements)
+      ? (data.disbursements as Record<string, unknown>[]).map(normalizeDisbursementRow)
+      : [],
+  };
+}
+
 export default function AdminPaymentsPage() {
-  const [payments, setPayments] = useState<PaymentRecord[]>([]);
-  const [disbursements, setDisbursements] = useState<DisbursementRecord[]>([]);
+  const initialCached = useRef(peekAdminQuery<PaymentsCache>(PAYMENTS_CACHE_KEY));
+  const [payments, setPayments] = useState<PaymentRecord[]>(initialCached.current?.payments ?? []);
+  const [disbursements, setDisbursements] = useState<DisbursementRecord[]>(
+    initialCached.current?.disbursements ?? [],
+  );
   const [query, setQuery] = useState('');
   const [disbStatusFilter, setDisbStatusFilter] = useState<DisbursementStatusFilter>('all');
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!initialCached.current);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [savingDisbursementId, setSavingDisbursementId] = useState<string | null>(null);
   const [rejectTarget, setRejectTarget] = useState<DisbursementRecord | null>(null);
   const [rejectReason, setRejectReason] = useState('');
 
-  const loadData = useCallback(async (opts?: { quiet?: boolean; skipSuccessToast?: boolean }) => {
-    const quiet = opts?.quiet ?? false;
+  const loadData = useCallback(async (opts?: { quiet?: boolean; skipSuccessToast?: boolean; force?: boolean }) => {
+    const quiet = opts?.quiet ?? Boolean(initialCached.current);
     if (quiet) setRefreshing(true);
     else setLoading(true);
     setError(null);
     try {
-      const res = await fetch('/api/admin/payments');
-      if (res.status === 403) {
+      const data = await adminFetchJson<{
+        payments?: unknown;
+        disbursements?: unknown;
+        error?: string;
+      }>(PAYMENTS_CACHE_KEY, { force: opts?.force === true || quiet });
+      const next = mapPaymentsPayload(data);
+      setAdminQuery(PAYMENTS_CACHE_KEY, next);
+      setPayments(next.payments);
+      setDisbursements(next.disbursements);
+      if (quiet && !opts?.skipSuccessToast) toast.success('Payments data refreshed');
+    } catch (err) {
+      const message = err instanceof Error ? err.message : '';
+      if (/403|admin access|Forbidden/i.test(message)) {
         setPayments([]);
         setDisbursements([]);
         setError('You need admin access to load payments and disbursements.');
         return;
       }
-      if (!res.ok) throw new Error('Failed to fetch payment operations data');
-      const data = await res.json();
-      const rawPayments = Array.isArray(data.payments) ? data.payments : [];
-      setPayments(
-        rawPayments.map((x: Record<string, unknown>) => {
-          const id = String(x.id ?? '');
-          const customerName = String(x.customerName ?? 'Unknown buyer');
-          const vendorName = String(x.vendorName ?? '—');
-          const providerReference = String(x.providerReference ?? '');
-          const searchBlob =
-            typeof x.searchBlob === 'string'
-              ? x.searchBlob
-              : [id, customerName, vendorName, providerReference].filter(Boolean).join(' ').toLowerCase();
-          const checkoutType = x.checkoutType === 'service' ? 'service' : 'product';
-          return {
-            id,
-            flow:
-              x.flow === 'service_payment' || checkoutType === 'service'
-                ? 'service_payment'
-                : 'product_checkout',
-            checkoutType,
-            customerName,
-            vendorName,
-            buyer: (x.buyer as PaymentBuyer | null | undefined) ?? null,
-            checkout: (x.checkout as PaymentCheckoutSummary | null | undefined) ?? null,
-            lineItems: Array.isArray(x.lineItems) ? (x.lineItems as PaymentLineItem[]) : [],
-            service: (x.service as PaymentServiceDetail | null | undefined) ?? null,
-            amount: Number(x.amount ?? 0),
-            currency: 'UGX' as const,
-            provider: 'paytota' as const,
-            providerReference,
-            status: x.status as PaymentRecord['status'],
-            createdAt: String(x.createdAt ?? ''),
-            searchBlob,
-          };
-        }),
-      );
-      setDisbursements(
-        Array.isArray(data.disbursements)
-          ? (data.disbursements as Record<string, unknown>[]).map(normalizeDisbursementRow)
-          : [],
-      );
-      if (quiet && !opts?.skipSuccessToast) toast.success('Payments data refreshed');
-    } catch {
       setError('Unable to load payments and disbursements right now.');
       if (quiet) toast.error('Could not refresh payments data');
     } finally {
@@ -860,7 +887,7 @@ export default function AdminPaymentsPage() {
   }, []);
 
   useEffect(() => {
-    void loadData();
+    void loadData({ quiet: Boolean(initialCached.current), skipSuccessToast: true });
   }, [loadData]);
 
   const updateDisbursement = async (
@@ -885,7 +912,8 @@ export default function AdminPaymentsPage() {
         return false;
       }
       toast.success('Disbursement updated');
-      await loadData({ quiet: true, skipSuccessToast: true });
+      invalidateAdminQuery(PAYMENTS_CACHE_KEY);
+      await loadData({ quiet: true, skipSuccessToast: true, force: true });
       return true;
     } catch {
       toast.error('Network error while updating disbursement');
@@ -1074,8 +1102,8 @@ export default function AdminPaymentsPage() {
   return (
     <AdminPage>
       <AdminPageHeader
-        title="Payments & disbursements"
-        description="Reconcile collections, review buyer and seller context, and run the vendor payout queue from one workspace."
+        title="Payments"
+        description="Collections and payouts."
         actions={
           <Button
             variant="outline"
@@ -1103,12 +1131,14 @@ export default function AdminPaymentsPage() {
               : 'No successful payments in this sample'
           }
           icon={Banknote}
+          tone="primary"
         />
         <AdminKpi
           label="Attempted volume"
           value={formatUgx(stats.attemptedVolume)}
           sub={stats.paymentCount ? `All statuses · ${stats.successRate}% succeeded` : undefined}
           icon={TrendingUp}
+          tone="turquoise"
         />
         <AdminKpi
           label="Pending payouts"
@@ -1119,6 +1149,7 @@ export default function AdminPaymentsPage() {
               : 'Queue is clear'
           }
           icon={Clock3}
+          tone="orange"
         />
         <AdminKpi
           label="Paid out"
@@ -1129,6 +1160,7 @@ export default function AdminPaymentsPage() {
               : undefined
           }
           icon={Landmark}
+          tone="mint"
         />
       </AdminKpiGrid>
 
@@ -1151,7 +1183,7 @@ export default function AdminPaymentsPage() {
         <div className="hidden xl:grid xl:grid-cols-2 xl:gap-6">
           <AdminSection
             title="Collections"
-            description="Each entry shows the buyer, what was purchased, and the vendor or provider who earns the settlement."
+            description="Buyer · purchase · seller"
             flush
             action={
               <span className="flex h-8 w-8 items-center justify-center rounded-md bg-muted text-muted-foreground">
@@ -1163,7 +1195,7 @@ export default function AdminPaymentsPage() {
           </AdminSection>
           <AdminSection
             title="Disbursement queue"
-            description="Approve payouts, execute them, and mark items paid or failed."
+            description="Approve and pay vendors."
             flush
             action={
               <span className="flex h-8 w-8 items-center justify-center rounded-md bg-muted text-muted-foreground">
@@ -1177,10 +1209,10 @@ export default function AdminPaymentsPage() {
 
         <div className="xl:hidden">
           <Tabs defaultValue="collections" className="w-full">
-            <TabsList className="grid h-auto w-full grid-cols-2 gap-1 rounded-lg border border-border bg-muted/40 p-1">
+            <TabsList className="grid h-auto w-full grid-cols-2 gap-1 rounded-2xl border border-border/70 bg-muted/40 p-1">
               <TabsTrigger
                 value="collections"
-                className="rounded-md text-sm font-medium data-[state=active]:bg-card data-[state=active]:shadow-sm data-[state=active]:ring-1 data-[state=active]:ring-border"
+                className="rounded-md text-sm font-medium data-[state=active]:bg-card data-[state=active]:shadow-[var(--admin-shadow-sm)]"
               >
                 Collections
                 <Badge variant="secondary" className="ml-2 hidden px-1.5 sm:inline-flex">
@@ -1189,7 +1221,7 @@ export default function AdminPaymentsPage() {
               </TabsTrigger>
               <TabsTrigger
                 value="disbursements"
-                className="rounded-md text-sm font-medium data-[state=active]:bg-card data-[state=active]:shadow-sm data-[state=active]:ring-1 data-[state=active]:ring-border"
+                className="rounded-md text-sm font-medium data-[state=active]:bg-card data-[state=active]:shadow-[var(--admin-shadow-sm)]"
               >
                 Disbursements
                 <Badge variant="secondary" className="ml-2 hidden px-1.5 sm:inline-flex">
@@ -1200,7 +1232,7 @@ export default function AdminPaymentsPage() {
             <TabsContent value="collections" className="mt-4 outline-none">
               <AdminSection
                 title="Collections"
-                description="Inbound payments and full buyer/seller context."
+                description="Inbound payments."
                 flush
               >
                 {collectionsList}
@@ -1209,7 +1241,7 @@ export default function AdminPaymentsPage() {
             <TabsContent value="disbursements" className="mt-4 outline-none">
               <AdminSection
                 title="Disbursement queue"
-                description="Payout workflow for vendors."
+                description="Vendor payouts."
                 flush
               >
                 {disbursementsList}

@@ -1,10 +1,10 @@
-import { AdminAnalyticsClient } from '@/components/admin/admin-analytics-client';
+import { AdminAnalyticsLoader } from '@/components/admin/admin-analytics-loader';
 
 export const metadata = {
   title: 'Analytics — MyGarage Admin',
-  description: 'Revenue, operations, and insights across the marketplace.',
+  description: 'Marketplace analytics.',
 };
 
 export default function AdminAnalyticsPage() {
-  return <AdminAnalyticsClient />;
+  return <AdminAnalyticsLoader />;
 }

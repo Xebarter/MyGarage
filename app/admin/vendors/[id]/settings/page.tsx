@@ -137,10 +137,10 @@ export default function VendorSettingsPage() {
     <div className="space-y-6">
       <AdminPageHeader
         title="Vendor settings"
-        description={`Update profile details for ${vendor.name}.`}
+        description={vendor.name}
       />
 
-      <AdminSection title="Profile" description="Contact and display information.">
+      <AdminSection title="Profile" description="Contact details.">
         <form onSubmit={saveSettings} className="grid gap-4 lg:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="vendor-name">Business name</Label>
@@ -245,7 +245,7 @@ export default function VendorSettingsPage() {
 
       <AdminSection
         title="Danger zone"
-        description="Permanently remove this vendor and related catalog associations."
+        description="Permanent delete."
         className="border-destructive/25"
       >
         <div className="flex gap-2">

@@ -17,7 +17,7 @@ export function VendorWorkspaceNav({ vendorId }: { vendorId: string }) {
 
   return (
     <nav
-      className="flex min-w-max gap-6 border-b border-border"
+      className="-mx-1 flex min-w-max gap-1 overflow-x-auto rounded-2xl border border-border/70 bg-muted/40 p-1 shadow-[var(--admin-shadow-sm)] [scrollbar-width:thin]"
       aria-label="Vendor workspace"
     >
       {links.map((link) => {
@@ -29,10 +29,10 @@ export function VendorWorkspaceNav({ vendorId }: { vendorId: string }) {
             key={href}
             href={href}
             className={cn(
-              '-mb-px border-b-2 pb-2.5 text-sm font-medium transition-colors',
+              'min-h-9 shrink-0 rounded-xl px-3 py-2 text-sm font-medium transition-all duration-200 touch-manipulation',
               isActive
-                ? 'border-foreground text-foreground'
-                : 'border-transparent text-muted-foreground hover:border-border hover:text-foreground',
+                ? 'bg-card text-[var(--admin-navy)] shadow-[var(--admin-shadow-sm)]'
+                : 'text-muted-foreground hover:text-foreground',
             )}
           >
             {link.label}

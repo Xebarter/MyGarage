@@ -84,7 +84,7 @@ export default function VendorOrdersPage() {
     <div className="space-y-6">
       <AdminPageHeader
         title={`${vendor?.name ?? 'Vendor'} — Orders`}
-        description="Orders containing this vendor's products."
+        description="Vendor orders."
       />
 
       {error ? <AdminError title="Could not load orders" description={error} /> : null}

@@ -154,7 +154,7 @@ export default function AdminUploadsPage() {
     <AdminPage>
       <AdminPageHeader
         title="App uploads"
-        description="Publish Android and iOS builds for buyers, suppliers, and service providers. A missing build shows as coming soon."
+        description="App builds."
         actions={
           <Button type="button" variant="outline" size="sm" onClick={() => void load(true)} disabled={loading}>
             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
@@ -164,13 +164,13 @@ export default function AdminUploadsPage() {
       />
 
       <AdminKpiGrid cols={3}>
-        <AdminKpi label="Published" value={loading ? '—' : `${published} of 6`} sub="Android and iOS builds" />
+        <AdminKpi label="Published" value={loading ? '—' : `${published} of 6`} sub="Android · iOS" />
         <AdminKpi
           label="Last release"
           value={latest ? formatRelative(latest) : loading ? '—' : 'None yet'}
           sub={latest ? formatUpdated(latest) : 'No files uploaded'}
         />
-        <AdminKpi label="File limit" value="75 MB" sub="APK or IPA · signed download links" />
+        <AdminKpi label="File limit" value="75 MB" sub="APK · IPA" />
       </AdminKpiGrid>
 
       {loadError ? (
@@ -395,13 +395,13 @@ function AppReleaseCard({
 
       <div className="px-4 sm:px-5">
         {loading && !release ? (
-          <div className="animate-pulse space-y-3 rounded-lg border border-border bg-muted/30 px-4 py-4">
+          <div className="animate-pulse space-y-3 rounded-2xl border border-border/70 bg-muted/30 px-4 py-4">
             <div className="h-3 w-16 rounded bg-muted" />
             <div className="h-4 w-3/4 rounded bg-muted" />
             <div className="h-3 w-1/2 rounded bg-muted" />
           </div>
         ) : release ? (
-          <div className="rounded-lg border border-border bg-muted/20 px-4 py-4">
+          <div className="rounded-2xl border border-border/70 bg-muted/20 px-4 py-4">
             <div className="flex items-center justify-between gap-3">
               <span className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground">
                 <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" aria-hidden />
@@ -439,7 +439,7 @@ function AppReleaseCard({
             ) : null}
           </div>
         ) : (
-          <div className="rounded-lg border border-dashed border-border bg-muted/10 px-4 py-4">
+          <div className="rounded-2xl border border-dashed border-border/80 bg-muted/10 px-4 py-4">
             <p className="text-sm font-medium text-foreground">No build published</p>
             <p className="mt-1 text-sm text-muted-foreground">
               {platformLabel} will show as coming soon until you publish a file.

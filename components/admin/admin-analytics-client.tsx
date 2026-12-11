@@ -31,9 +31,7 @@ import {
   AnalyticsMetricCard,
   AnalyticsPageSkeleton,
   AnalyticsSectionCard,
-  analyticsIntroClass,
   analyticsStatTileClass,
-  analyticsTabTriggerClass,
 } from '@/components/admin/admin-analytics-ui';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
@@ -64,6 +62,7 @@ import {
   Bell,
   CalendarClock,
   CheckCircle2,
+  ChevronDown,
   ClipboardList,
   Clock,
   CreditCard,
@@ -108,6 +107,22 @@ import {
 
 const COLORS = ANALYTICS_CHART_COLORS;
 
+const analyticsSoftCardClass =
+  'rounded-2xl border border-border/70 bg-card shadow-[var(--admin-shadow-sm)]';
+const analyticsSoftCardHoverClass =
+  'rounded-2xl border border-border/70 bg-card shadow-[var(--admin-shadow-sm)] transition-all duration-200 hover:shadow-[var(--admin-shadow-md)]';
+const analyticsSoftMutedStripClass = 'rounded-2xl border border-border/70 bg-muted/30';
+const analyticsIconWellMutedClass = 'rounded-xl bg-muted text-muted-foreground';
+const analyticsIconWellPrimaryClass = 'rounded-xl bg-primary/12 text-primary';
+const analyticsIconWellLavenderClass =
+  'rounded-xl bg-[color-mix(in_oklch,var(--admin-lavender)_28%,white)] text-[oklch(0.42_0.08_300)]';
+const analyticsIconWellCoralClass =
+  'rounded-xl bg-[color-mix(in_oklch,var(--admin-coral)_28%,white)] text-[oklch(0.45_0.12_30)]';
+const analyticsIconWellMintClass =
+  'rounded-xl bg-[color-mix(in_oklch,var(--admin-mint)_28%,white)] text-[oklch(0.42_0.08_170)]';
+const analyticsBriefingCardClass =
+  'flex min-w-0 flex-1 gap-4 rounded-2xl border border-border/70 bg-card p-5 shadow-[var(--admin-shadow-sm)]';
+
 function formatUgx(n: number) {
   return `UGX ${n.toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
 }
@@ -123,22 +138,122 @@ function buildQuery(params: Record<string, string | undefined>) {
 
 const SectionCard = AnalyticsSectionCard;
 
-const ANALYTICS_TABS = [
-  { value: 'overview', label: 'Overview', icon: LayoutDashboard },
-  { value: 'sales', label: 'Sales', icon: ShoppingCart },
-  { value: 'inventory', label: 'Inventory', icon: Package },
-  { value: 'services', label: 'Services', icon: Wrench },
-  { value: 'customers', label: 'Customers', icon: Users },
-  { value: 'vendors', label: 'Vendors', icon: Store },
-  { value: 'orders', label: 'Orders', icon: ClipboardList },
-  { value: 'marketing', label: 'Marketing', icon: Megaphone },
-  { value: 'finance', label: 'Finance', icon: Landmark },
-  { value: 'operations', label: 'Ops', icon: Activity },
-  { value: 'predictive', label: 'Insights', icon: Lightbulb },
-  { value: 'reports', label: 'Reports', icon: FileSpreadsheet },
-  { value: 'visuals', label: 'Visuals', icon: BarChart3 },
-  { value: 'alerts', label: 'Alerts', icon: Bell },
-] as const;
+type AnalyticsTabValue =
+  | 'overview'
+  | 'sales'
+  | 'inventory'
+  | 'services'
+  | 'customers'
+  | 'vendors'
+  | 'orders'
+  | 'marketing'
+  | 'finance'
+  | 'operations'
+  | 'predictive'
+  | 'reports'
+  | 'visuals'
+  | 'alerts';
+
+type AnalyticsGroupId = 'overview' | 'commerce' | 'people' | 'money' | 'health' | 'tools';
+
+const ANALYTICS_GROUPS: {
+  id: AnalyticsGroupId;
+  label: string;
+  icon: typeof LayoutDashboard;
+  tabs: { value: AnalyticsTabValue; label: string }[];
+  /** Solid selected-state colors (no gradients). */
+  activeClass: string;
+  iconClass: string;
+}[] = [
+  {
+    id: 'overview',
+    label: 'Overview',
+    icon: LayoutDashboard,
+    tabs: [{ value: 'overview', label: 'Overview' }],
+    activeClass: 'bg-primary/12 text-primary shadow-[var(--admin-shadow-sm)]',
+    iconClass: 'text-primary',
+  },
+  {
+    id: 'commerce',
+    label: 'Commerce',
+    icon: ShoppingCart,
+    tabs: [
+      { value: 'sales', label: 'Sales' },
+      { value: 'orders', label: 'Orders' },
+      { value: 'inventory', label: 'Inventory' },
+    ],
+    activeClass:
+      'bg-[color-mix(in_oklch,var(--admin-turquoise)_22%,white)] text-[oklch(0.36_0.1_210)] shadow-[var(--admin-shadow-sm)]',
+    iconClass: 'text-[oklch(0.42_0.1_210)]',
+  },
+  {
+    id: 'people',
+    label: 'People',
+    icon: Users,
+    tabs: [
+      { value: 'customers', label: 'Customers' },
+      { value: 'vendors', label: 'Vendors' },
+      { value: 'services', label: 'Services' },
+    ],
+    activeClass:
+      'bg-[color-mix(in_oklch,var(--admin-lavender)_22%,white)] text-[oklch(0.38_0.1_300)] shadow-[var(--admin-shadow-sm)]',
+    iconClass: 'text-[oklch(0.42_0.1_300)]',
+  },
+  {
+    id: 'money',
+    label: 'Money',
+    icon: Landmark,
+    tabs: [
+      { value: 'finance', label: 'Finance' },
+      { value: 'marketing', label: 'Marketing' },
+    ],
+    activeClass:
+      'bg-[color-mix(in_oklch,var(--admin-orange)_22%,white)] text-[oklch(0.4_0.12_55)] shadow-[var(--admin-shadow-sm)]',
+    iconClass: 'text-[oklch(0.45_0.12_55)]',
+  },
+  {
+    id: 'health',
+    label: 'Health',
+    icon: Activity,
+    tabs: [
+      { value: 'operations', label: 'Ops' },
+      { value: 'alerts', label: 'Alerts' },
+      { value: 'predictive', label: 'Insights' },
+    ],
+    activeClass:
+      'bg-[color-mix(in_oklch,var(--admin-coral)_20%,white)] text-[oklch(0.42_0.14_30)] shadow-[var(--admin-shadow-sm)]',
+    iconClass: 'text-[oklch(0.48_0.14_30)]',
+  },
+  {
+    id: 'tools',
+    label: 'Tools',
+    icon: FileSpreadsheet,
+    tabs: [
+      { value: 'reports', label: 'Reports' },
+      { value: 'visuals', label: 'Visuals' },
+    ],
+    activeClass:
+      'bg-[color-mix(in_oklch,var(--admin-mint)_22%,white)] text-[oklch(0.36_0.1_170)] shadow-[var(--admin-shadow-sm)]',
+    iconClass: 'text-[oklch(0.4_0.1_170)]',
+  },
+];
+
+const TAB_TO_GROUP: Record<AnalyticsTabValue, AnalyticsGroupId> = {
+  overview: 'overview',
+  sales: 'commerce',
+  orders: 'commerce',
+  inventory: 'commerce',
+  customers: 'people',
+  vendors: 'people',
+  services: 'people',
+  finance: 'money',
+  marketing: 'money',
+  operations: 'health',
+  alerts: 'health',
+  predictive: 'health',
+  reports: 'tools',
+  visuals: 'tools',
+};
 
 function InventorySkuTable({
   rows,
@@ -242,7 +357,7 @@ function InventoryVelocityRow({
     <li className="flex flex-col gap-3 py-3.5 first:pt-2 last:pb-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
       <div className="flex min-w-0 flex-1 items-start gap-3">
         <span
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-muted/80 text-xs font-bold tabular-nums text-muted-foreground"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-muted/80 text-xs font-bold tabular-nums text-muted-foreground"
           aria-hidden
         >
           {rank}
@@ -368,7 +483,7 @@ function NoSalesListingsExplorer({
   if (items.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
-        <div className="flex h-12 w-12 items-center justify-center rounded-md bg-muted text-muted-foreground">
+        <div className={cn('flex h-12 w-12 items-center justify-center', analyticsIconWellMintClass)}>
           <Package className="h-6 w-6" aria-hidden />
         </div>
         <p className="mt-4 text-sm font-semibold text-foreground">All tracked listings moved</p>
@@ -382,15 +497,15 @@ function NoSalesListingsExplorer({
   return (
     <div className="space-y-5">
       <div className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-lg border border-border bg-muted/20 px-4 py-3">
+        <div className="rounded-2xl border border-border/70 bg-muted/30 px-4 py-3">
           <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Idle SKUs</p>
           <p className="mt-1 text-xl font-semibold tabular-nums tracking-tight">{items.length}</p>
         </div>
-        <div className="rounded-lg border border-border bg-muted/20 px-4 py-3">
+        <div className="rounded-2xl border border-border/70 bg-muted/30 px-4 py-3">
           <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Categories</p>
           <p className="mt-1 text-xl font-semibold tabular-nums tracking-tight">{categoryCounts.length}</p>
         </div>
-        <div className="rounded-lg border border-border bg-muted/20 px-4 py-3">
+        <div className="rounded-2xl border border-border/70 bg-muted/30 px-4 py-3">
           <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Priced in view</p>
           <p className="mt-1 text-xl font-semibold tabular-nums tracking-tight">
             {pricedInView}
@@ -434,7 +549,7 @@ function NoSalesListingsExplorer({
           <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
             Filter by category
           </p>
-          <ul className="max-h-[min(16rem,42vh)] min-h-[180px] divide-y divide-border/50 overflow-y-auto overscroll-contain rounded-lg border border-border [scrollbar-width:thin]">
+          <ul className="max-h-[min(16rem,42vh)] min-h-[180px] divide-y divide-border/50 overflow-y-auto overscroll-contain rounded-2xl border border-border/70 bg-card shadow-[var(--admin-shadow-sm)] [scrollbar-width:thin]">
             {categoryCounts.map(([cat, n]) => {
               const active = categoryFilter === cat;
               const share = items.length > 0 ? Math.round((n / items.length) * 100) : 0;
@@ -495,7 +610,7 @@ function NoSalesListingsExplorer({
       </div>
 
       {filteredSorted.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-border bg-muted/20 px-6 py-12 text-center">
+        <div className="rounded-2xl border border-dashed border-border/80 bg-muted/30 px-6 py-12 text-center">
           <p className="text-sm font-medium text-foreground">No listings match these filters</p>
           <p className="mt-1 text-xs text-muted-foreground">Clear search or pick another category.</p>
           <Button type="button" variant="secondary" size="sm" className="mt-4" onClick={clearFilters}>
@@ -637,25 +752,12 @@ function VendorAnalyticsSection({
   if (leaderboard.length === 0) {
     return (
       <div className="space-y-6">
-        <div className={cn(analyticsIntroClass, 'flex-col sm:flex-row sm:items-center sm:justify-between sm:p-5')}>
-          <div className="flex gap-4">
-            <div
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
-              aria-hidden
-            >
-              <Store className="h-5 w-5" />
-            </div>
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-violet-700 dark:text-violet-400">
-                Vendors
-              </p>
-              <p className="mt-1 max-w-xl text-sm text-muted-foreground">
-                No vendor revenue rows match the current filters. Adjust the date range or clear vendor / category
-                filters above.
-              </p>
-            </div>
-          </div>
-          <Button type="button" variant="outline" size="sm" className="no-print shrink-0 gap-2" asChild>
+        <p className="text-sm text-muted-foreground">
+          No vendor revenue rows match the current filters. Adjust the date range or clear vendor / category filters
+          above.
+        </p>
+        <div className="no-print flex justify-end">
+          <Button type="button" variant="outline" size="sm" className="shrink-0 gap-2" asChild>
             <Link href="/admin/vendors">
               <Store className="h-3.5 w-3.5" />
               Vendor directory
@@ -673,25 +775,8 @@ function VendorAnalyticsSection({
 
   return (
     <div className="space-y-8">
-      <div className={cn(analyticsIntroClass, 'flex-col sm:flex-row sm:items-start sm:justify-between sm:p-5')}>
-        <div className="flex min-w-0 gap-4">
-          <div
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
-            aria-hidden
-          >
-            <Store className="h-5 w-5" />
-          </div>
-          <div className="min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-wider text-violet-700 dark:text-violet-400">
-              Seller network
-            </p>
-            <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-              Rankings use <span className="font-medium text-foreground">product order revenue</span> in the selected
-              window. Open a vendor workspace for catalog, orders, and dedicated analytics.
-            </p>
-          </div>
-        </div>
-        <Button type="button" variant="outline" size="sm" className="no-print shrink-0 gap-2" asChild>
+      <div className="no-print flex justify-end">
+        <Button type="button" variant="outline" size="sm" className="shrink-0 gap-2" asChild>
           <Link href="/admin/vendors">
             <ExternalLink className="h-3.5 w-3.5" />
             Vendor directory
@@ -741,9 +826,9 @@ function VendorAnalyticsSection({
       </div>
 
       <div className="grid gap-6 lg:grid-cols-5">
-        <div className="overflow-hidden rounded-lg border border-border bg-card lg:col-span-3">
+        <div className="overflow-hidden rounded-2xl border border-border/70 bg-card shadow-[var(--admin-shadow-sm)] lg:col-span-3">
           <div className="border-b border-border/60 bg-muted/30 px-4 py-3 sm:px-5">
-            <h4 className="text-sm font-semibold tracking-tight text-foreground">Revenue by vendor</h4>
+            <h4 className="text-sm font-semibold tracking-tight text-[var(--admin-navy)]">Revenue by vendor</h4>
             <p className="mt-0.5 text-xs text-muted-foreground">Top {Math.min(12, leaderboard.length)} by product revenue in this period.</p>
           </div>
           <div className="p-4 sm:p-5">
@@ -772,9 +857,9 @@ function VendorAnalyticsSection({
         </div>
 
         <div className="flex flex-col gap-3 lg:col-span-2">
-          <div className="overflow-hidden rounded-lg border border-border bg-card">
+          <div className="overflow-hidden rounded-2xl border border-border/70 bg-card shadow-[var(--admin-shadow-sm)]">
             <div className="border-b border-border/60 bg-muted/30 px-4 py-3">
-              <h4 className="flex items-center gap-2 text-sm font-semibold tracking-tight text-foreground">
+              <h4 className="flex items-center gap-2 text-sm font-semibold tracking-tight text-[var(--admin-navy)]">
                 <Trophy className="h-4 w-4 text-amber-500" aria-hidden />
                 Top 3 spotlight
               </h4>
@@ -785,7 +870,7 @@ function VendorAnalyticsSection({
                 <li key={v.vendorId} className="flex items-center gap-3 px-4 py-3">
                   <span
                     className={cn(
-                      'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-xs font-bold tabular-nums',
+                      'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-bold tabular-nums',
                       vendorRankBadgeClass(i + 1),
                     )}
                   >
@@ -809,9 +894,9 @@ function VendorAnalyticsSection({
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-lg border border-border bg-card">
+      <div className="overflow-hidden rounded-2xl border border-border/70 bg-card shadow-[var(--admin-shadow-sm)]">
         <div className="border-b border-border/60 bg-muted/30 px-4 py-3 sm:px-5">
-          <h4 className="text-sm font-semibold tracking-tight text-foreground">Full leaderboard</h4>
+          <h4 className="text-sm font-semibold tracking-tight text-[var(--admin-navy)]">Full leaderboard</h4>
           <p className="mt-0.5 text-xs text-muted-foreground">
             Search, sort, and open any vendor. Position numbers follow your sort. Revenue bars scale to the largest row
             in the current results.
@@ -851,7 +936,7 @@ function VendorAnalyticsSection({
           </div>
 
           {filteredSorted.length === 0 ? (
-            <div className="rounded-lg border border-dashed border-border/80 bg-muted/10 py-12 text-center">
+            <div className="rounded-2xl border border-dashed border-border/80 bg-muted/30 py-12 text-center">
               <Search className="mx-auto h-8 w-8 text-muted-foreground/60" aria-hidden />
               <p className="mt-2 text-sm font-medium text-foreground">No vendors match</p>
               <p className="mt-1 text-xs text-muted-foreground">Try a different search term.</p>
@@ -865,13 +950,13 @@ function VendorAnalyticsSection({
                 return (
                   <li
                     key={v.vendorId}
-                    className="rounded-lg border border-border bg-card p-4 transition-colors hover:bg-muted/20"
+                    className={cn(analyticsSoftCardHoverClass, 'p-4 hover:bg-muted/20')}
                   >
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-4">
                       <div className="flex min-w-0 flex-1 items-start gap-3">
                         <span
                           className={cn(
-                            'flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-sm font-bold tabular-nums',
+                            'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm font-bold tabular-nums',
                             sortBy === 'revenue' && rank <= 3
                               ? vendorRankBadgeClass(rank)
                               : 'bg-muted/90 text-muted-foreground',
@@ -993,26 +1078,8 @@ function OrdersAnalyticsSection({
 
   return (
     <div className="space-y-8">
-      <div className={cn(analyticsIntroClass, 'flex-col sm:flex-row sm:items-start sm:justify-between sm:p-5')}>
-        <div className="flex min-w-0 gap-4">
-          <div
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
-            aria-hidden
-          >
-            <ShoppingCart className="h-5 w-5" />
-          </div>
-          <div className="min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-wider text-cyan-800 dark:text-cyan-400">
-              Orders & payments
-            </p>
-            <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-              <span className="font-medium text-foreground">Product order statuses</span> reflect in-range shipments with
-              line items matching your filters. <span className="font-medium text-foreground">Payment rates</span> come
-              from payment collection rows (succeeded vs failed). Open the orders desk for full detail.
-            </p>
-          </div>
-        </div>
-        <Button type="button" variant="outline" size="sm" className="no-print shrink-0 gap-2" asChild>
+      <div className="no-print flex justify-end">
+        <Button type="button" variant="outline" size="sm" className="shrink-0 gap-2" asChild>
           <Link href="/admin/orders">
             <ExternalLink className="h-3.5 w-3.5" />
             Orders desk
@@ -1062,9 +1129,9 @@ function OrdersAnalyticsSection({
       </div>
 
       <div className="grid gap-6 lg:grid-cols-5">
-        <div className="overflow-hidden rounded-lg border border-border bg-card lg:col-span-3">
+        <div className="overflow-hidden rounded-2xl border border-border/70 bg-card shadow-[var(--admin-shadow-sm)] lg:col-span-3">
           <div className="border-b border-border/60 bg-muted/30 px-4 py-3 sm:px-5">
-            <h4 className="text-sm font-semibold tracking-tight text-foreground">Payment outcome mix</h4>
+            <h4 className="text-sm font-semibold tracking-tight text-[var(--admin-navy)]">Payment outcome mix</h4>
             <p className="mt-0.5 text-xs text-muted-foreground">Approximate split of tracked collection attempts in range.</p>
           </div>
           <div className="space-y-4 p-4 sm:p-5">
@@ -1113,9 +1180,9 @@ function OrdersAnalyticsSection({
           </div>
         </div>
 
-        <div className="overflow-hidden rounded-lg border border-border bg-card lg:col-span-2">
+        <div className="overflow-hidden rounded-2xl border border-border/70 bg-card shadow-[var(--admin-shadow-sm)] lg:col-span-2">
           <div className="border-b border-border/60 bg-muted/30 px-4 py-3">
-            <h4 className="flex items-center gap-2 text-sm font-semibold tracking-tight text-foreground">
+            <h4 className="flex items-center gap-2 text-sm font-semibold tracking-tight text-[var(--admin-navy)]">
               <Timer className="h-4 w-4 text-cyan-600 dark:text-cyan-400" aria-hidden />
               Fulfillment clock
             </h4>
@@ -1137,9 +1204,9 @@ function OrdersAnalyticsSection({
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-lg border border-border bg-card">
+      <div className="overflow-hidden rounded-2xl border border-border/70 bg-card shadow-[var(--admin-shadow-sm)]">
         <div className="border-b border-border/60 bg-muted/30 px-4 py-3 sm:px-5">
-          <h4 className="text-sm font-semibold tracking-tight text-foreground">Product order status mix</h4>
+          <h4 className="text-sm font-semibold tracking-tight text-[var(--admin-navy)]">Product order status mix</h4>
           <p className="mt-0.5 text-xs text-muted-foreground">
             Distribution of <span className="tabular-nums font-medium text-foreground">{statusBreakdownTotal}</span>{' '}
             in-range product orders (after catalog filters). Search to focus a state.
@@ -1147,7 +1214,7 @@ function OrdersAnalyticsSection({
         </div>
         <div className="space-y-6 p-4 sm:p-5">
           {statusRows.length === 0 ? (
-            <div className="rounded-lg border border-dashed border-border/80 bg-muted/10 py-12 text-center">
+            <div className="rounded-2xl border border-dashed border-border/80 bg-muted/30 py-12 text-center">
               <ShoppingCart className="mx-auto h-9 w-9 text-muted-foreground/60" aria-hidden />
               <p className="mt-3 text-sm font-medium text-foreground">No product orders in this window</p>
               <p className="mt-1 text-xs text-muted-foreground">Widen the date range or relax vendor / category filters.</p>
@@ -1205,7 +1272,7 @@ function OrdersAnalyticsSection({
                       return (
                         <li
                           key={row.status}
-                          className="rounded-lg border border-border/60 bg-muted/10 px-3 py-2.5 sm:px-4"
+                          className="rounded-2xl border border-border/70 bg-muted/30 px-3 py-2.5 sm:px-4"
                         >
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <div className="flex min-w-0 items-center gap-2">
@@ -1325,43 +1392,24 @@ function MarketingAnalyticsSection({ marketing }: { marketing: AdminComprehensiv
 
   return (
     <div className="space-y-8">
-      <div className={cn(analyticsIntroClass, 'flex-col sm:flex-row sm:items-start sm:justify-between sm:p-5')}>
-        <div className="flex min-w-0 gap-4">
-          <div
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
-            aria-hidden
-          >
-            <Megaphone className="h-5 w-5" />
-          </div>
-          <div className="min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-wider text-fuchsia-800 dark:text-fuchsia-400">
-              Marketing & growth
-            </p>
-            <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-              Promotions pull from the campaigns table; merchandising scores blend featured placement with a lightweight
-              sales signal. Traffic, CPA, and search-term depth still need telemetry — see the roadmap cards below.
-            </p>
-          </div>
-        </div>
-        <div className="flex shrink-0 flex-wrap gap-2">
-          <Button type="button" variant="outline" size="sm" className="no-print gap-2" asChild>
-            <Link href="/admin/promotions">
-              <Tag className="h-3.5 w-3.5" />
-              Promotions
-            </Link>
-          </Button>
-          <Button type="button" variant="outline" size="sm" className="no-print gap-2" asChild>
-            <Link href="/admin/products">
-              <Package className="h-3.5 w-3.5" />
-              Catalog
-            </Link>
-          </Button>
-        </div>
+      <div className="no-print flex flex-wrap justify-end gap-2">
+        <Button type="button" variant="outline" size="sm" className="gap-2" asChild>
+          <Link href="/admin/promotions">
+            <Tag className="h-3.5 w-3.5" />
+            Promotions
+          </Link>
+        </Button>
+        <Button type="button" variant="outline" size="sm" className="gap-2" asChild>
+          <Link href="/admin/products">
+            <Package className="h-3.5 w-3.5" />
+            Catalog
+          </Link>
+        </Button>
       </div>
 
       <div className="grid gap-4 md:grid-cols-3">
-        <div className="flex gap-3 rounded-lg border border-border bg-card p-4">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
+        <div className="flex gap-3 rounded-2xl border border-border/70 bg-card shadow-[var(--admin-shadow-sm)] p-4">
+          <div className={cn('flex h-10 w-10 shrink-0 items-center justify-center', analyticsIconWellMutedClass)}>
             <Globe className="h-5 w-5" aria-hidden />
           </div>
           <div className="min-w-0">
@@ -1369,8 +1417,8 @@ function MarketingAnalyticsSection({ marketing }: { marketing: AdminComprehensiv
             <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{trafficNote}</p>
           </div>
         </div>
-        <div className="flex gap-3 rounded-lg border border-border bg-card p-4">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
+        <div className="flex gap-3 rounded-2xl border border-border/70 bg-card shadow-[var(--admin-shadow-sm)] p-4">
+          <div className={cn('flex h-10 w-10 shrink-0 items-center justify-center', analyticsIconWellMutedClass)}>
             <DollarSign className="h-5 w-5" aria-hidden />
           </div>
           <div className="min-w-0">
@@ -1378,8 +1426,8 @@ function MarketingAnalyticsSection({ marketing }: { marketing: AdminComprehensiv
             <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{cpaNote}</p>
           </div>
         </div>
-        <div className="flex gap-3 rounded-lg border border-border bg-card p-4">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
+        <div className="flex gap-3 rounded-2xl border border-border/70 bg-card shadow-[var(--admin-shadow-sm)] p-4">
+          <div className={cn('flex h-10 w-10 shrink-0 items-center justify-center', analyticsIconWellMutedClass)}>
             <Search className="h-5 w-5" aria-hidden />
           </div>
           <div className="min-w-0">
@@ -1425,9 +1473,9 @@ function MarketingAnalyticsSection({ marketing }: { marketing: AdminComprehensiv
       </div>
 
       <div className="grid gap-6 lg:grid-cols-5">
-        <div className="overflow-hidden rounded-lg border border-border bg-card lg:col-span-3">
+        <div className="overflow-hidden rounded-2xl border border-border/70 bg-card shadow-[var(--admin-shadow-sm)] lg:col-span-3">
           <div className="border-b border-border/60 bg-muted/30 px-4 py-3 sm:px-5">
-            <h4 className="text-sm font-semibold tracking-tight text-foreground">Redemptions by code</h4>
+            <h4 className="text-sm font-semibold tracking-tight text-[var(--admin-navy)]">Redemptions by code</h4>
             <p className="mt-0.5 text-xs text-muted-foreground">Top campaigns by current-use counter in this export.</p>
           </div>
           <div className="p-4 sm:p-5">
@@ -1467,9 +1515,9 @@ function MarketingAnalyticsSection({ marketing }: { marketing: AdminComprehensiv
           </div>
         </div>
 
-        <div className="overflow-hidden rounded-lg border border-border bg-card lg:col-span-2">
+        <div className="overflow-hidden rounded-2xl border border-border/70 bg-card shadow-[var(--admin-shadow-sm)] lg:col-span-2">
           <div className="border-b border-border/60 bg-muted/30 px-4 py-3">
-            <h4 className="flex items-center gap-2 text-sm font-semibold tracking-tight text-foreground">
+            <h4 className="flex items-center gap-2 text-sm font-semibold tracking-tight text-[var(--admin-navy)]">
               <Tag className="h-4 w-4 text-fuchsia-500" aria-hidden />
               Hot codes
             </h4>
@@ -1531,9 +1579,9 @@ function MarketingAnalyticsSection({ marketing }: { marketing: AdminComprehensiv
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-lg border border-border bg-card">
+      <div className="overflow-hidden rounded-2xl border border-border/70 bg-card shadow-[var(--admin-shadow-sm)]">
         <div className="border-b border-border/60 bg-muted/30 px-4 py-3 sm:px-5">
-          <h4 className="text-sm font-semibold tracking-tight text-foreground">All campaigns in sample</h4>
+          <h4 className="text-sm font-semibold tracking-tight text-[var(--admin-navy)]">All campaigns in sample</h4>
           <p className="mt-0.5 text-xs text-muted-foreground">Search, sort, and inspect discount type & caps.</p>
         </div>
         <div className="space-y-4 p-4 sm:p-5">
@@ -1572,7 +1620,7 @@ function MarketingAnalyticsSection({ marketing }: { marketing: AdminComprehensiv
           </div>
 
           {filteredCampaigns.length === 0 ? (
-            <div className="rounded-lg border border-dashed border-border/80 bg-muted/10 py-10 text-center text-sm text-muted-foreground">
+            <div className="rounded-2xl border border-dashed border-border/80 bg-muted/30 py-10 text-center text-sm text-muted-foreground">
               No campaigns match that filter.
             </div>
           ) : (
@@ -1583,7 +1631,7 @@ function MarketingAnalyticsSection({ marketing }: { marketing: AdminComprehensiv
                 return (
                   <li
                     key={c.code}
-                    className="rounded-lg border border-border bg-muted/20 p-4 transition-colors hover:bg-muted/30"
+                    className={cn(analyticsSoftMutedStripClass, 'p-4 shadow-[var(--admin-shadow-sm)] transition-all duration-200 hover:bg-muted/40 hover:shadow-[var(--admin-shadow-md)]')}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
@@ -1636,16 +1684,16 @@ function MarketingAnalyticsSection({ marketing }: { marketing: AdminComprehensiv
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-lg border border-border bg-card">
+      <div className="overflow-hidden rounded-2xl border border-border/70 bg-card shadow-[var(--admin-shadow-sm)]">
         <div className="border-b border-border/60 bg-muted/30 px-4 py-3 sm:px-5">
-          <h4 className="text-sm font-semibold tracking-tight text-foreground">Merchandising proxy</h4>
+          <h4 className="text-sm font-semibold tracking-tight text-[var(--admin-navy)]">Merchandising proxy</h4>
           <p className="mt-0.5 text-xs text-muted-foreground">
             Featured listings weighted by a simple sales signal — not true page views until events are logged.
           </p>
         </div>
         <div className="space-y-6 p-4 sm:p-5">
           {proxyMostViewed.length === 0 ? (
-            <div className="rounded-lg border border-dashed border-border/80 bg-muted/10 py-12 text-center">
+            <div className="rounded-2xl border border-dashed border-border/80 bg-muted/30 py-12 text-center">
               <BarChart3 className="mx-auto h-9 w-9 text-muted-foreground/60" aria-hidden />
               <p className="mt-3 text-sm font-medium text-foreground">No merchandising scores</p>
               <p className="mt-1 text-xs text-muted-foreground">Feature products in the catalog to populate this list.</p>
@@ -1697,7 +1745,7 @@ function MarketingAnalyticsSection({ marketing }: { marketing: AdminComprehensiv
                     return (
                       <li
                         key={p.id}
-                        className="rounded-lg border border-border/60 bg-muted/10 px-3 py-2.5 sm:px-4"
+                        className="rounded-2xl border border-border/70 bg-muted/30 px-3 py-2.5 sm:px-4"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="min-w-0 font-medium leading-snug text-foreground line-clamp-2">{p.name}</span>
@@ -1755,6 +1803,18 @@ export function AdminAnalyticsClient() {
   const [error, setError] = useState<string | null>(null);
   const [autoRefresh, setAutoRefresh] = useState(false);
   const [compareMode, setCompareMode] = useState(true);
+  const [activeTab, setActiveTab] = useState<AnalyticsTabValue>('overview');
+  const [filtersOpen, setFiltersOpen] = useState(false);
+
+  const primaryGroup = TAB_TO_GROUP[activeTab];
+  const activeGroup = ANALYTICS_GROUPS.find((g) => g.id === primaryGroup) ?? ANALYTICS_GROUPS[0];
+  const activeFilterCount = [vendorId, productCategory, serviceCategory].filter(Boolean).length;
+
+  const selectGroup = useCallback((groupId: AnalyticsGroupId) => {
+    const group = ANALYTICS_GROUPS.find((g) => g.id === groupId);
+    if (!group) return;
+    setActiveTab(group.tabs[0].value);
+  }, []);
 
   useEffect(() => {
     dataRef.current = data;
@@ -1789,22 +1849,33 @@ export function AdminAnalyticsClient() {
         productCategory: productCategory || undefined,
         serviceCategory: serviceCategory || undefined,
       });
-      let res = await fetch(`/api/admin-analytics${q}`, { cache: 'no-store' });
-      if (res.status === 404) {
-        res = await fetch(`/api/admin/analytics${q}`, { cache: 'no-store' });
+      const url = `/api/admin-analytics${q}`;
+      const { adminFetchJson, setAdminQuery, peekAdminQuery } = await import(
+        '@/lib/admin/admin-query-cache'
+      );
+      const cached = peekAdminQuery<AdminComprehensiveAnalytics>(url);
+      if (cached?.overview && !hasData) {
+        setData(cached);
+        dataRef.current = cached;
+        setLoading(false);
+        setRefreshing(true);
       }
-      const payload = (await res.json().catch(() => ({}))) as
-        | AdminComprehensiveAnalytics
-        | { error?: string; hint?: string };
-      if (!res.ok) {
+      let payload: AdminComprehensiveAnalytics | { error?: string; hint?: string };
+      try {
+        payload = await adminFetchJson(url, { force: true, staleMs: 60_000 });
+      } catch {
+        payload = await adminFetchJson(`/api/admin/analytics${q}`, { force: true, staleMs: 60_000 });
+      }
+      if (payload && typeof payload === 'object' && 'error' in payload && (payload as { error?: string }).error) {
         const errObj = payload as { error?: string; hint?: string };
-        const msg = [errObj.error, errObj.hint].filter(Boolean).join(' — ') || `Request failed (${res.status})`;
+        const msg = [errObj.error, errObj.hint].filter(Boolean).join(' — ') || 'Request failed';
         throw new Error(msg);
       }
       const next = payload as AdminComprehensiveAnalytics;
       if (!next?.overview) {
         throw new Error('Invalid analytics response from server');
       }
+      setAdminQuery(url, next);
       setData(next);
       dataRef.current = next;
     } catch (e) {
@@ -2228,7 +2299,7 @@ export function AdminAnalyticsClient() {
   if (!data) {
     return (
       <div className="mx-auto flex min-h-[55vh] max-w-lg flex-col items-center justify-center gap-6 px-6 py-16 text-center">
-        <div className="rounded-lg border border-destructive/25 bg-destructive/5 p-5 text-destructive">
+        <div className={cn(analyticsSoftCardClass, 'border-destructive/25 bg-destructive/5 p-5 text-destructive')}>
           <AlertTriangle className="mx-auto h-8 w-8" />
         </div>
         <div className="space-y-2">
@@ -2247,13 +2318,13 @@ export function AdminAnalyticsClient() {
 
   return (
     <div
-      className="relative mx-auto max-w-[1400px] space-y-6 px-4 py-6 md:px-8 md:py-8 print:p-4"
+      className="relative mx-auto max-w-[1400px] space-y-4 px-3 py-4 sm:space-y-5 sm:px-5 md:space-y-6 md:px-8 md:py-8 print:p-4"
       id="admin-analytics-root"
     >
       {error && data ? (
         <div
           role="alert"
-          className="no-print flex flex-col gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+          className="no-print flex flex-col gap-3 rounded-2xl border border-amber-200/80 bg-amber-50 px-4 py-3 shadow-[var(--admin-shadow-sm)] sm:flex-row sm:items-center sm:justify-between"
         >
           <p className="text-sm text-foreground">
             {error} Showing the last successful load. Adjust filters or retry.
@@ -2267,15 +2338,14 @@ export function AdminAnalyticsClient() {
 
       <div className="no-print space-y-4">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div className="max-w-2xl space-y-1">
-            <h1 className="text-[1.5rem] font-semibold tracking-tight text-foreground md:text-[1.65rem]">
+          <div className="max-w-2xl space-y-1.5">
+            <h1 className="text-[1.5rem] font-semibold tracking-tight text-[var(--admin-navy)] md:text-[1.7rem]">
               Analytics
             </h1>
-            <p className="max-w-xl text-sm leading-relaxed text-muted-foreground">
-              Revenue, services, vendors, and operations for the selected window. Estimates are labeled in data
-              assumptions.
+            <p className="hidden max-w-xl text-sm leading-relaxed text-muted-foreground sm:block">
+              Revenue, health, and alerts.
             </p>
-            <p className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-2 text-xs text-muted-foreground">
+            <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
               <span className="inline-flex items-center gap-1.5">
                 <span className="h-1.5 w-1.5 rounded-full bg-primary" />
                 Live · {lastUpdatedLabel}
@@ -2290,52 +2360,29 @@ export function AdminAnalyticsClient() {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => load()}
-              disabled={refreshing}
-            >
+            <Button type="button" variant="outline" size="sm" onClick={() => load()} disabled={refreshing}>
               <RefreshCw className={cn('h-4 w-4', refreshing && 'animate-spin')} />
               Refresh
             </Button>
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              onClick={() => downloadAnalyticsCsv(data)}
-            >
+            <Button type="button" variant="secondary" size="sm" onClick={() => downloadAnalyticsCsv(data)}>
               <Download className="h-4 w-4" />
-              Export CSV
+              Export
             </Button>
             <Button type="button" variant="ghost" size="sm" onClick={() => window.print()}>
               <Printer className="h-4 w-4" />
-              Print / PDF
+              Print
             </Button>
           </div>
         </div>
 
-        <div className="sticky top-14 z-10 rounded-lg border border-border bg-card/95 p-4 backdrop-blur-md supports-[backdrop-filter]:bg-card/90 md:static md:top-0">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <p className="text-[13px] font-medium text-foreground">Scope</p>
-              <p className="mt-0.5 text-xs text-muted-foreground">Applies to every tab, CSV, and print.</p>
-            </div>
-            <Button type="button" variant="ghost" size="sm" className="h-8 px-3" onClick={resetFilters}>
-              <RotateCcw className="h-3.5 w-3.5" />
-              Reset
-            </Button>
-          </div>
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-            <div className="space-y-2 xl:col-span-2">
-              <Label className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                Period
-              </Label>
+        <div className="sticky top-14 z-10 space-y-3 rounded-2xl border border-primary/20 bg-[color-mix(in_oklch,var(--primary)_5%,white)] p-2.5 shadow-[var(--admin-shadow-sm)] backdrop-blur-md sm:p-4 md:static md:top-0">
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <div className="min-w-0 flex-1 space-y-2">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">Period</p>
               <RangeSelector
                 value={preset}
                 onChange={(v) => setPreset(v as typeof preset)}
-                className="w-full"
+                className="w-full max-w-full sm:max-w-xl"
                 options={[
                   { value: '7d', label: '7D' },
                   { value: '30d', label: '30D' },
@@ -2345,128 +2392,160 @@ export function AdminAnalyticsClient() {
                 ]}
                 ariaLabel="Date range preset"
               />
+              {preset === 'custom' ? (
+                <div className="flex flex-wrap gap-2 pt-1">
+                  <Input
+                    id="analytics-from"
+                    type="date"
+                    aria-label="From date"
+                    value={fromStr}
+                    onChange={(e) => {
+                      setPreset('custom');
+                      setFromStr(e.target.value);
+                    }}
+                    className="h-9 w-[10.5rem]"
+                  />
+                  <Input
+                    id="analytics-to"
+                    type="date"
+                    aria-label="To date"
+                    value={toStr}
+                    onChange={(e) => {
+                      setPreset('custom');
+                      setToStr(e.target.value);
+                    }}
+                    className="h-9 w-[10.5rem]"
+                  />
+                </div>
+              ) : null}
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="analytics-from" className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                From
-              </Label>
-              <Input
-                id="analytics-from"
-                type="date"
-                value={fromStr}
-                disabled={preset !== 'custom'}
-                onChange={(e) => {
-                  setPreset('custom');
-                  setFromStr(e.target.value);
-                }}
-                className="h-9"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="analytics-to" className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                To
-              </Label>
-              <Input
-                id="analytics-to"
-                type="date"
-                value={toStr}
-                disabled={preset !== 'custom'}
-                onChange={(e) => {
-                  setPreset('custom');
-                  setToStr(e.target.value);
-                }}
-                className="h-9"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Vendor</Label>
-              <Select
-                value={vendorId || '__all_vendors__'}
-                onValueChange={(v) => setVendorId(v === '__all_vendors__' ? '' : v)}
+            <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+              <Button
+                type="button"
+                variant={filtersOpen || activeFilterCount > 0 ? 'secondary' : 'outline'}
+                size="sm"
+                className="h-9 min-h-9 shrink-0 gap-1.5 touch-manipulation"
+                aria-expanded={filtersOpen}
+                onClick={() => setFiltersOpen((o) => !o)}
               >
-                <SelectTrigger className="h-9 w-full">
-                  <SelectValue placeholder="All vendors" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="__all_vendors__">All vendors</SelectItem>
-                  {data.filterOptions.vendors.map((v) => (
-                    <SelectItem key={v.id} value={v.id}>
-                      {v.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <Label className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                Product category
-              </Label>
-              <Select
-                value={productCategory || '__all_pc__'}
-                onValueChange={(v) => setProductCategory(v === '__all_pc__' ? '' : v)}
+                <Filter className="h-3.5 w-3.5" />
+                Filters
+                {activeFilterCount > 0 ? (
+                  <Badge variant="secondary" className="h-5 min-w-5 px-1.5 text-[10px] tabular-nums">
+                    {activeFilterCount}
+                  </Badge>
+                ) : null}
+                <ChevronDown className={cn('h-3.5 w-3.5 transition-transform', filtersOpen && 'rotate-180')} />
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="h-9 min-h-9 shrink-0 touch-manipulation"
+                onClick={resetFilters}
               >
-                <SelectTrigger className="h-9 w-full">
-                  <SelectValue placeholder="All categories" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="__all_pc__">All categories</SelectItem>
-                  {data.filterOptions.productCategories.map((c) => (
-                    <SelectItem key={c} value={c}>
-                      {c}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <Label className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                Service type
-              </Label>
-              <Select
-                value={serviceCategory || '__all_sc__'}
-                onValueChange={(v) => setServiceCategory(v === '__all_sc__' ? '' : v)}
-              >
-                <SelectTrigger className="h-9 w-full">
-                  <SelectValue placeholder="All service categories" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="__all_sc__">All service categories</SelectItem>
-                  {data.filterOptions.serviceCategories.map((c) => (
-                    <SelectItem key={c} value={c}>
-                      {c}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                <RotateCcw className="h-3.5 w-3.5" />
+                Reset
+              </Button>
             </div>
           </div>
-          <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-border/50 pt-3">
-            <div className="flex items-center gap-2">
-              <Checkbox
-                id="analytics-auto-refresh"
-                checked={autoRefresh}
-                onCheckedChange={(c) => setAutoRefresh(c === true)}
-              />
-              <Label htmlFor="analytics-auto-refresh" className="cursor-pointer text-sm font-normal">
-                Auto-refresh every 60s
-              </Label>
+
+          {filtersOpen ? (
+            <div className="space-y-4 border-t border-border/60 pt-3">
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="space-y-1.5">
+                  <Label className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                    Vendor
+                  </Label>
+                  <Select
+                    value={vendorId || '__all_vendors__'}
+                    onValueChange={(v) => setVendorId(v === '__all_vendors__' ? '' : v)}
+                  >
+                    <SelectTrigger className="h-9 w-full">
+                      <SelectValue placeholder="All vendors" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="__all_vendors__">All vendors</SelectItem>
+                      {data.filterOptions.vendors.map((v) => (
+                        <SelectItem key={v.id} value={v.id}>
+                          {v.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                    Product category
+                  </Label>
+                  <Select
+                    value={productCategory || '__all_pc__'}
+                    onValueChange={(v) => setProductCategory(v === '__all_pc__' ? '' : v)}
+                  >
+                    <SelectTrigger className="h-9 w-full">
+                      <SelectValue placeholder="All categories" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="__all_pc__">All categories</SelectItem>
+                      {data.filterOptions.productCategories.map((c) => (
+                        <SelectItem key={c} value={c}>
+                          {c}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                    Service type
+                  </Label>
+                  <Select
+                    value={serviceCategory || '__all_sc__'}
+                    onValueChange={(v) => setServiceCategory(v === '__all_sc__' ? '' : v)}
+                  >
+                    <SelectTrigger className="h-9 w-full">
+                      <SelectValue placeholder="All service categories" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="__all_sc__">All service categories</SelectItem>
+                      {data.filterOptions.serviceCategories.map((c) => (
+                        <SelectItem key={c} value={c}>
+                          {c}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+                <div className="flex items-center gap-2">
+                  <Checkbox
+                    id="analytics-auto-refresh"
+                    checked={autoRefresh}
+                    onCheckedChange={(c) => setAutoRefresh(c === true)}
+                  />
+                  <Label htmlFor="analytics-auto-refresh" className="cursor-pointer text-sm font-normal">
+                    Auto-refresh every 60s
+                  </Label>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Checkbox
+                    id="analytics-compare"
+                    checked={compareMode}
+                    onCheckedChange={(c) => setCompareMode(c === true)}
+                  />
+                  <Label htmlFor="analytics-compare" className="cursor-pointer text-sm font-normal">
+                    Comparison charts in Visuals
+                  </Label>
+                </div>
+              </div>
             </div>
-            <div className="flex items-center gap-2">
-              <Checkbox
-                id="analytics-compare"
-                checked={compareMode}
-                onCheckedChange={(c) => setCompareMode(c === true)}
-              />
-              <Label htmlFor="analytics-compare" className="cursor-pointer text-sm font-normal">
-                Comparison charts in Visuals
-              </Label>
-            </div>
-          </div>
+          ) : null}
         </div>
 
         {data.meta.dataNotes.length > 0 ? (
-          <details className="no-print rounded-lg border border-border bg-card px-4 py-3">
-            <summary className="cursor-pointer list-none text-sm font-medium text-foreground [&::-webkit-details-marker]:hidden">
+          <details className="no-print rounded-2xl border border-border/70 bg-card px-4 py-3 shadow-[var(--admin-shadow-sm)]">
+            <summary className="cursor-pointer list-none text-sm font-medium text-[var(--admin-navy)] [&::-webkit-details-marker]:hidden">
               <span className="inline-flex items-center gap-2">
                 Data assumptions & limits
                 <Badge variant="secondary" className="h-5 rounded-full px-1.5 text-[10px] tabular-nums">
@@ -2483,102 +2562,161 @@ export function AdminAnalyticsClient() {
         ) : null}
       </div>
 
-      <Tabs defaultValue="overview" className="gap-7 print:hidden">
-        <div className="no-print sticky top-14 z-[9] -mx-1 overflow-x-auto bg-background/70 pb-3 pt-1 backdrop-blur-md [scrollbar-width:thin] md:static md:top-0 md:bg-transparent md:backdrop-blur-none">
-          <TabsList
-            aria-label="Analytics sections"
-            className="inline-flex h-auto min-h-10 w-max max-w-none flex-nowrap justify-start gap-0.5 rounded-lg border border-border bg-muted/40 p-1 md:flex-wrap"
-          >
-            {ANALYTICS_TABS.map(({ value, label, icon: TabIcon }) => (
-              <TabsTrigger key={value} value={value} className={analyticsTabTriggerClass}>
-                <TabIcon className="h-3.5 w-3.5 shrink-0 opacity-80" aria-hidden />
-                {label}
-                {value === 'alerts' && alertStats.total > 0 ? (
-                  <Badge
-                    variant={alertStats.critical > 0 ? 'destructive' : 'secondary'}
-                    className="ml-0.5 h-5 min-w-5 px-1.5 text-[10px] font-bold tabular-nums"
+      <Tabs
+        value={activeTab}
+        onValueChange={(v) => setActiveTab(v as AnalyticsTabValue)}
+        className="gap-5 print:hidden"
+      >
+        <div className="no-print sticky top-14 z-[9] space-y-2 bg-background/80 pb-2 pt-1 backdrop-blur-md md:static md:top-0 md:bg-transparent md:backdrop-blur-none">
+          <div className="-mx-1 overflow-x-auto [scrollbar-width:thin]">
+            <div
+              role="tablist"
+              aria-label="Analytics groups"
+              className="inline-flex h-auto min-h-10 w-max max-w-none flex-nowrap gap-1 rounded-2xl border border-border/70 bg-muted/50 p-1"
+            >
+              {ANALYTICS_GROUPS.map((group) => {
+                const GroupIcon = group.icon;
+                const selected = primaryGroup === group.id;
+                const showAlertBadge = group.id === 'health' && alertStats.total > 0;
+                return (
+                  <button
+                    key={group.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={selected}
+                    onClick={() => selectGroup(group.id)}
+                    className={cn(
+                      'inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-[13px] font-medium transition-all duration-200 touch-manipulation',
+                      selected
+                        ? group.activeClass
+                        : 'text-muted-foreground hover:bg-card/80 hover:text-foreground',
+                    )}
                   >
-                    {alertStats.total}
-                  </Badge>
-                ) : null}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </div>
-
-        <TabsContent value="overview" className="space-y-8 focus-visible:outline-none">
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-stretch lg:justify-between">
-            <div className={analyticsIntroClass}>
-              <div
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
-                aria-hidden
-              >
-                <LayoutDashboard className="h-5 w-5" />
-              </div>
-              <div className="min-w-0 space-y-3">
-                <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                    Platform overview
-                  </p>
-                  <p className="mt-1.5 text-sm leading-relaxed text-foreground/95">
-                    Snapshot for the current scope — revenue, throughput, and margin before drilling into other tabs.
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <Badge variant="secondary" className="max-w-full gap-1 font-normal">
-                    <Clock className="h-3 w-3 shrink-0 opacity-70" aria-hidden />
-                    <span className="truncate">Updated {lastUpdatedLabel || '—'}</span>
-                  </Badge>
-                  <Badge variant="secondary" className="max-w-full gap-1 font-normal">
-                    <Tag className="h-3 w-3 shrink-0 opacity-70" aria-hidden />
-                    <span className="truncate">
-                      Top category · {salesAggregates.topCategoryName}
-                      {salesAggregates.topCategoryRevenue > 0
-                        ? ` (${formatUgx(salesAggregates.topCategoryRevenue)})`
-                        : ''}
-                    </span>
-                  </Badge>
-                  {overviewAggregates.productSharePct != null && overviewAggregates.serviceSharePct != null ? (
-                    <Badge variant="secondary" className="max-w-full gap-1 font-normal">
-                      <PieChartIconLucide className="h-3 w-3 shrink-0 opacity-70" aria-hidden />
-                      <span className="truncate">
-                        Mix · Products {overviewAggregates.productSharePct.toFixed(0)}% · Services{' '}
-                        {overviewAggregates.serviceSharePct.toFixed(0)}%
-                      </span>
-                    </Badge>
-                  ) : null}
-                  {data.overview.revenueMomPct != null ? (
-                    <Badge
-                      variant="secondary"
-                      className={cn(
-                        'max-w-full gap-1 font-normal',
-                        data.overview.revenueMomPct >= 0
-                          ? 'border-emerald-500/30 bg-emerald-500/8 text-emerald-900 dark:text-emerald-100'
-                          : 'border-rose-500/30 bg-rose-500/8 text-rose-900 dark:text-rose-100',
-                      )}
-                    >
-                      {data.overview.revenueMomPct >= 0 ? (
-                        <ArrowUpRight className="h-3 w-3 shrink-0" aria-hidden />
-                      ) : (
-                        <ArrowDownRight className="h-3 w-3 shrink-0" aria-hidden />
-                      )}
-                      <span className="truncate">
-                        Rev. {Math.abs(data.overview.revenueMomPct).toFixed(1)}% vs prior period
-                      </span>
-                    </Badge>
-                  ) : null}
-                </div>
-              </div>
+                    <GroupIcon
+                      className={cn('h-3.5 w-3.5 shrink-0', selected ? group.iconClass : 'opacity-80')}
+                      aria-hidden
+                    />
+                    {group.label}
+                    {showAlertBadge ? (
+                      <Badge
+                        variant={alertStats.critical > 0 ? 'destructive' : 'secondary'}
+                        className="ml-0.5 h-5 min-w-5 px-1.5 text-[10px] font-bold tabular-nums"
+                      >
+                        {alertStats.total}
+                      </Badge>
+                    ) : null}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {activeGroup.id !== 'overview' ? (
+            <div className="-mx-1 overflow-x-auto [scrollbar-width:thin]">
+              <div
+                role="tablist"
+                aria-label={`${activeGroup.label} sections`}
+                className="inline-flex w-max flex-nowrap gap-1"
+              >
+                {activeGroup.tabs.map((tab) => {
+                  const selected = activeTab === tab.value;
+                  return (
+                    <button
+                      key={tab.value}
+                      type="button"
+                      role="tab"
+                      aria-selected={selected}
+                      onClick={() => setActiveTab(tab.value)}
+                      className={cn(
+                        'min-h-9 shrink-0 rounded-xl px-3 py-2 text-[13px] font-medium transition-all duration-200 touch-manipulation',
+                        selected
+                          ? 'bg-primary/10 text-primary'
+                          : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                      )}
+                    >
+                      {tab.label}
+                      {tab.value === 'alerts' && alertStats.total > 0 ? (
+                        <span className="ml-1.5 tabular-nums text-[11px] opacity-80">{alertStats.total}</span>
+                      ) : null}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ) : null}
+        </div>
+
+        {/* Hidden list keeps Radix TabsContent mounting; primary/secondary buttons drive value */}
+        <TabsList className="sr-only" aria-hidden>
+          {ANALYTICS_GROUPS.flatMap((g) => g.tabs).map((tab) => (
+            <TabsTrigger key={tab.value} value={tab.value}>
+              {tab.label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+
+        <TabsContent value="overview" className="space-y-5 focus-visible:outline-none">
+          <div className="hidden flex-wrap gap-2 sm:flex">
+            <Badge
+              variant="secondary"
+              className="max-w-full gap-1 border-primary/25 bg-primary/10 font-normal text-primary"
+            >
+              <Clock className="h-3 w-3 shrink-0 opacity-70" aria-hidden />
+              <span className="truncate">Updated {lastUpdatedLabel || '—'}</span>
+            </Badge>
+            <Badge
+              variant="secondary"
+              className="max-w-full gap-1 border-[color-mix(in_oklch,var(--admin-lavender)_35%,transparent)] bg-[color-mix(in_oklch,var(--admin-lavender)_14%,white)] font-normal text-[oklch(0.4_0.08_300)]"
+            >
+              <Tag className="h-3 w-3 shrink-0 opacity-70" aria-hidden />
+              <span className="truncate">
+                Top category · {salesAggregates.topCategoryName}
+                {salesAggregates.topCategoryRevenue > 0
+                  ? ` (${formatUgx(salesAggregates.topCategoryRevenue)})`
+                  : ''}
+              </span>
+            </Badge>
+            {overviewAggregates.productSharePct != null && overviewAggregates.serviceSharePct != null ? (
+              <Badge
+                variant="secondary"
+                className="max-w-full gap-1 border-[color-mix(in_oklch,var(--admin-turquoise)_35%,transparent)] bg-[color-mix(in_oklch,var(--admin-turquoise)_14%,white)] font-normal text-[oklch(0.38_0.08_210)]"
+              >
+                <PieChartIconLucide className="h-3 w-3 shrink-0 opacity-70" aria-hidden />
+                <span className="truncate">
+                  Mix · Products {overviewAggregates.productSharePct.toFixed(0)}% · Services{' '}
+                  {overviewAggregates.serviceSharePct.toFixed(0)}%
+                </span>
+              </Badge>
+            ) : null}
+            {data.overview.revenueMomPct != null ? (
+              <Badge
+                variant="secondary"
+                className={cn(
+                  'max-w-full gap-1 font-normal',
+                  data.overview.revenueMomPct >= 0
+                    ? 'border-emerald-500/30 bg-emerald-500/8 text-emerald-900 dark:text-emerald-100'
+                    : 'border-rose-500/30 bg-rose-500/8 text-rose-900 dark:text-rose-100',
+                )}
+              >
+                {data.overview.revenueMomPct >= 0 ? (
+                  <ArrowUpRight className="h-3 w-3 shrink-0" aria-hidden />
+                ) : (
+                  <ArrowDownRight className="h-3 w-3 shrink-0" aria-hidden />
+                )}
+                <span className="truncate">
+                  Rev. {Math.abs(data.overview.revenueMomPct).toFixed(1)}% vs prior period
+                </span>
+              </Badge>
+            ) : null}
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
             <AnalyticsMetricCard
               label="Total revenue"
               value={formatUgx(data.overview.revenueTotal)}
               sub={`Products ${formatUgx(data.overview.productOrderRevenue)} · Services ${formatUgx(data.overview.serviceRevenue)}`}
               icon={DollarSign}
-              accent="violet"
+              accent="primary"
               trend={
                 data.overview.revenueMomPct != null
                   ? { pct: data.overview.revenueMomPct, label: 'vs prior period' }
@@ -2588,7 +2726,7 @@ export function AdminAnalyticsClient() {
             <AnalyticsMetricCard
               label="Orders & payments"
               value={(data.overview.productOrdersCount + data.overview.servicePaymentsCount).toLocaleString()}
-              sub={`${data.overview.productOrdersCount.toLocaleString()} product orders · ${data.overview.servicePaymentsCount.toLocaleString()} service payments`}
+              sub={`${data.overview.productOrdersCount.toLocaleString()} product · ${data.overview.servicePaymentsCount.toLocaleString()} service`}
               icon={ShoppingCart}
               accent="emerald"
             />
@@ -2608,117 +2746,19 @@ export function AdminAnalyticsClient() {
             />
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <AnalyticsMetricCard
-              label="Platform commission (est.)"
-              value={formatUgx(data.overview.platformCommissionEstimate)}
-              sub="Fees in the selected window"
-              icon={Layers2}
-              accent="indigo"
-            />
-            <AnalyticsMetricCard
-              label="Active vendors"
-              value={data.overview.activeVendors.toLocaleString()}
-              sub={`${data.overview.activeServiceProviders.toLocaleString()} active service providers`}
-              icon={Store}
-              accent="fuchsia"
-            />
-            <AnalyticsMetricCard
-              label="Conversion"
-              value={data.overview.conversionRate != null ? `${data.overview.conversionRate.toFixed(1)}%` : '—'}
-              sub={data.overview.conversionNote}
-              icon={Percent}
-              accent="teal"
-              className="sm:col-span-2 lg:col-span-1"
-            />
-          </div>
-
-          {data.overview.revenueYoyPct != null ? (
-            <div className="flex flex-col gap-3 rounded-lg border border-border bg-muted/20 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-start gap-3">
-                <div
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
-                  aria-hidden
-                >
-                  <LineChartIcon className="h-5 w-5" />
-                </div>
-                <div>
-                  <p className="text-sm font-semibold text-foreground">Year-over-year revenue (approx.)</p>
-                  <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-                    Compares this window to the same length in the prior year when the metric is available.
-                  </p>
-                </div>
-              </div>
-              <p
-                className={cn(
-                  'text-2xl font-bold tabular-nums sm:text-right',
-                  data.overview.revenueYoyPct >= 0
-                    ? 'text-emerald-700 dark:text-emerald-400'
-                    : 'text-rose-700 dark:text-rose-400',
-                )}
-              >
-                {data.overview.revenueYoyPct >= 0 ? '+' : ''}
-                {data.overview.revenueYoyPct.toFixed(1)}%
-              </p>
-            </div>
-          ) : null}
-
-          <div className="grid gap-6 lg:grid-cols-2">
+          <div className="grid gap-4 lg:grid-cols-5">
             <SectionCard
-              title="Revenue by category"
-              description="Product and service mix across categories in this period — each bar uses a distinct color for quick scanning."
-            >
-              {data.sales.revenueByCategory.length === 0 ? (
-                <p className="py-10 text-center text-sm text-muted-foreground">No category revenue in this window.</p>
-              ) : (
-                <div className="h-[280px] w-full min-w-0">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart
-                      data={data.sales.revenueByCategory}
-                      margin={{ top: 8, right: 12, left: 4, bottom: 8 }}
-                    >
-                      <CartesianGrid strokeDasharray="3 3" className="stroke-muted" vertical={false} />
-                      <XAxis
-                        dataKey="name"
-                        tick={{ fontSize: 11 }}
-                        tickFormatter={(v: string) => (v.length > 14 ? `${v.slice(0, 14)}…` : v)}
-                        interval={0}
-                      />
-                      <YAxis
-                        tick={{ fontSize: 11 }}
-                        tickFormatter={(v) => (typeof v === 'number' && v >= 1e6 ? `${(v / 1e6).toFixed(1)}M` : `${v}`)}
-                      />
-                      <Tooltip
-                        formatter={(v: number) => formatUgx(v)}
-                        cursor={{ fill: 'hsl(var(--muted) / 0.35)' }}
-                      />
-                      <Bar dataKey="revenue" radius={[6, 6, 0, 0]} maxBarSize={52}>
-                        {data.sales.revenueByCategory.map((_, i) => (
-                          <Cell key={i} fill={COLORS[i % COLORS.length]} />
-                        ))}
-                      </Bar>
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-              )}
-              {overviewAggregates.categoryCount > 0 ? (
-                <p className="mt-3 text-center text-[11px] text-muted-foreground">
-                  {overviewAggregates.categoryCount} categor
-                  {overviewAggregates.categoryCount === 1 ? 'y' : 'ies'} in chart
-                </p>
-              ) : null}
-            </SectionCard>
-            <SectionCard
-              title="Seasonal trend"
-              description="Revenue by calendar month in the selected window — points connect month-to-month totals."
+              title="Revenue trend"
+              description="Monthly totals this window"
+              className="lg:col-span-3"
             >
               {data.sales.seasonalByMonth.length === 0 ? (
                 <p className="py-10 text-center text-sm text-muted-foreground">No monthly revenue points in this window.</p>
               ) : (
-                <div className="h-[280px] w-full min-w-0">
+                <div className="h-[220px] w-full min-w-0 sm:h-[280px]">
                   <ResponsiveContainer width="100%" height="100%">
                     <LineChart data={data.sales.seasonalByMonth} margin={{ top: 8, right: 12, left: 4, bottom: 8 }}>
-                      <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+                      <CartesianGrid strokeDasharray="3 3" className="stroke-muted" vertical={false} />
                       <XAxis dataKey="month" tick={{ fontSize: 11 }} />
                       <YAxis
                         tick={{ fontSize: 11 }}
@@ -2728,123 +2768,319 @@ export function AdminAnalyticsClient() {
                       <Line
                         type="monotone"
                         dataKey="revenue"
-                        stroke="#10b981"
+                        stroke={COLORS[0]}
                         strokeWidth={2.5}
-                        dot={{ r: 4, fill: '#10b981', strokeWidth: 2, stroke: 'hsl(var(--card))' }}
+                        dot={{ r: 4, fill: COLORS[0], strokeWidth: 2, stroke: 'hsl(var(--card))' }}
                         activeDot={{ r: 6 }}
                       />
                     </LineChart>
                   </ResponsiveContainer>
                 </div>
               )}
-              {overviewAggregates.seasonalMonths > 0 ? (
-                <p className="mt-3 text-center text-[11px] text-muted-foreground">
-                  {overviewAggregates.seasonalMonths} month
-                  {overviewAggregates.seasonalMonths === 1 ? '' : 's'} in range
-                </p>
-              ) : null}
             </SectionCard>
+            <SectionCard
+              title="Revenue by category"
+              description="Mix across categories"
+              className="lg:col-span-2"
+            >
+              {data.sales.revenueByCategory.length === 0 ? (
+                <p className="py-10 text-center text-sm text-muted-foreground">No category revenue in this window.</p>
+              ) : (
+                <div className="h-[220px] w-full min-w-0 sm:h-[280px]">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart
+                      data={data.sales.revenueByCategory}
+                      margin={{ top: 8, right: 8, left: 0, bottom: 8 }}
+                    >
+                      <CartesianGrid strokeDasharray="3 3" className="stroke-muted" vertical={false} />
+                      <XAxis
+                        dataKey="name"
+                        tick={{ fontSize: 10 }}
+                        tickFormatter={(v: string) => (v.length > 10 ? `${v.slice(0, 10)}…` : v)}
+                        interval={0}
+                      />
+                      <YAxis
+                        tick={{ fontSize: 10 }}
+                        width={36}
+                        tickFormatter={(v) => (typeof v === 'number' && v >= 1e6 ? `${(v / 1e6).toFixed(1)}M` : `${v}`)}
+                      />
+                      <Tooltip formatter={(v: number) => formatUgx(v)} cursor={{ fill: 'hsl(var(--muted) / 0.35)' }} />
+                      <Bar dataKey="revenue" radius={[10, 10, 0, 0]} maxBarSize={44}>
+                        {data.sales.revenueByCategory.map((_, i) => (
+                          <Cell key={i} fill={COLORS[i % COLORS.length]} />
+                        ))}
+                      </Bar>
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              )}
+            </SectionCard>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div
+              className={cn(
+                analyticsStatTileClass,
+                'space-y-1 border-[color-mix(in_oklch,var(--admin-lavender)_40%,transparent)] bg-[color-mix(in_oklch,var(--admin-lavender)_12%,white)]',
+              )}
+            >
+              <p className="text-[12px] font-medium text-[oklch(0.42_0.08_300)]">Commission (est.)</p>
+              <p className="text-lg font-semibold tabular-nums text-[var(--admin-navy)]">
+                {formatUgx(data.overview.platformCommissionEstimate)}
+              </p>
+            </div>
+            <div
+              className={cn(
+                analyticsStatTileClass,
+                'space-y-1 border-[color-mix(in_oklch,var(--admin-turquoise)_40%,transparent)] bg-[color-mix(in_oklch,var(--admin-turquoise)_12%,white)]',
+              )}
+            >
+              <p className="text-[12px] font-medium text-[oklch(0.4_0.08_210)]">Active vendors</p>
+              <p className="text-lg font-semibold tabular-nums text-[var(--admin-navy)]">
+                {data.overview.activeVendors.toLocaleString()}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {data.overview.activeServiceProviders.toLocaleString()} service providers
+              </p>
+            </div>
+            <div
+              className={cn(
+                analyticsStatTileClass,
+                'space-y-1 border-[color-mix(in_oklch,var(--admin-orange)_40%,transparent)] bg-[color-mix(in_oklch,var(--admin-orange)_12%,white)]',
+              )}
+            >
+              <p className="text-[12px] font-medium text-[oklch(0.45_0.1_55)]">Conversion</p>
+              <p className="text-lg font-semibold tabular-nums text-[var(--admin-navy)]">
+                {data.overview.conversionRate != null ? `${data.overview.conversionRate.toFixed(1)}%` : '—'}
+              </p>
+              <p className="line-clamp-2 text-xs text-muted-foreground">{data.overview.conversionNote}</p>
+            </div>
+            <div
+              className={cn(
+                analyticsStatTileClass,
+                'space-y-1 border-[color-mix(in_oklch,var(--admin-mint)_40%,transparent)] bg-[color-mix(in_oklch,var(--admin-mint)_12%,white)]',
+              )}
+            >
+              <p className="text-[12px] font-medium text-[oklch(0.4_0.08_170)]">YoY revenue</p>
+              <p
+                className={cn(
+                  'text-lg font-semibold tabular-nums',
+                  data.overview.revenueYoyPct == null
+                    ? 'text-[var(--admin-navy)]'
+                    : data.overview.revenueYoyPct >= 0
+                      ? 'text-[oklch(0.38_0.1_170)]'
+                      : 'text-[oklch(0.45_0.14_30)]',
+                )}
+              >
+                {data.overview.revenueYoyPct == null
+                  ? '—'
+                  : `${data.overview.revenueYoyPct >= 0 ? '+' : ''}${data.overview.revenueYoyPct.toFixed(1)}%`}
+              </p>
+            </div>
+          </div>
+
+          <div className="grid gap-4 lg:grid-cols-5">
+            <SectionCard
+              title="Needs attention"
+              description={
+                alertStats.total > 0
+                  ? `${alertStats.total} open alert${alertStats.total === 1 ? '' : 's'}`
+                  : 'No alerts in scope'
+              }
+              className="lg:col-span-2 border-[color-mix(in_oklch,var(--admin-coral)_35%,transparent)] bg-[color-mix(in_oklch,var(--admin-coral)_6%,white)]"
+              action={
+                <Button type="button" variant="outline" size="sm" className="h-8" onClick={() => setActiveTab('alerts')}>
+                  Open alerts
+                </Button>
+              }
+            >
+              {sortedAlerts.length === 0 ? (
+                <div className="flex items-center gap-3 rounded-xl border border-[color-mix(in_oklch,var(--admin-mint)_35%,transparent)] bg-[color-mix(in_oklch,var(--admin-mint)_14%,white)] px-3 py-3">
+                  <span className={cn('flex h-9 w-9 items-center justify-center', analyticsIconWellMintClass)}>
+                    <CheckCircle2 className="h-4 w-4" />
+                  </span>
+                  <p className="text-sm text-[oklch(0.36_0.08_170)]">All clear — nothing urgent right now.</p>
+                </div>
+              ) : (
+                <ul className="space-y-2">
+                  {sortedAlerts.slice(0, 4).map((alert, idx) => (
+                    <li
+                      key={`${alert.severity}-${alert.title}-${idx}`}
+                      className={cn(
+                        'flex items-start gap-2.5 rounded-xl border px-3 py-2.5',
+                        alert.severity === 'critical'
+                          ? 'border-[color-mix(in_oklch,var(--admin-coral)_45%,transparent)] bg-[color-mix(in_oklch,var(--admin-coral)_14%,white)]'
+                          : alert.severity === 'warning'
+                            ? 'border-[color-mix(in_oklch,var(--admin-orange)_45%,transparent)] bg-[color-mix(in_oklch,var(--admin-orange)_14%,white)]'
+                            : 'border-[color-mix(in_oklch,var(--admin-turquoise)_35%,transparent)] bg-[color-mix(in_oklch,var(--admin-turquoise)_10%,white)]',
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          'mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center',
+                          alert.severity === 'critical' || alert.severity === 'warning'
+                            ? analyticsIconWellCoralClass
+                            : analyticsIconWellMutedClass,
+                        )}
+                      >
+                        <AlertTriangle className="h-3.5 w-3.5" />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium text-[var(--admin-navy)]">{alert.title}</p>
+                        <p className="line-clamp-2 text-xs text-muted-foreground">{alert.detail}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </SectionCard>
+
+            <div className="grid gap-3 sm:grid-cols-2 lg:col-span-3">
+              {(
+                [
+                  {
+                    group: 'commerce' as const,
+                    title: 'Commerce',
+                    hint: 'Sales, orders, inventory',
+                    icon: ShoppingCart,
+                    cardClass:
+                      'border-[color-mix(in_oklch,var(--admin-turquoise)_40%,transparent)] bg-[color-mix(in_oklch,var(--admin-turquoise)_10%,white)]',
+                    well: 'rounded-xl bg-[color-mix(in_oklch,var(--admin-turquoise)_32%,white)] text-[oklch(0.36_0.1_210)]',
+                  },
+                  {
+                    group: 'people' as const,
+                    title: 'People',
+                    hint: 'Customers, vendors, services',
+                    icon: Users,
+                    cardClass:
+                      'border-[color-mix(in_oklch,var(--admin-lavender)_40%,transparent)] bg-[color-mix(in_oklch,var(--admin-lavender)_10%,white)]',
+                    well: analyticsIconWellLavenderClass,
+                  },
+                  {
+                    group: 'money' as const,
+                    title: 'Money',
+                    hint: 'Finance & marketing',
+                    icon: Landmark,
+                    cardClass:
+                      'border-[color-mix(in_oklch,var(--admin-orange)_40%,transparent)] bg-[color-mix(in_oklch,var(--admin-orange)_10%,white)]',
+                    well: 'rounded-xl bg-[color-mix(in_oklch,var(--admin-orange)_32%,white)] text-[oklch(0.42_0.12_55)]',
+                  },
+                  {
+                    group: 'health' as const,
+                    title: 'Health',
+                    hint: 'Ops, alerts, insights',
+                    icon: Activity,
+                    cardClass:
+                      'border-[color-mix(in_oklch,var(--admin-coral)_40%,transparent)] bg-[color-mix(in_oklch,var(--admin-coral)_8%,white)]',
+                    well: analyticsIconWellCoralClass,
+                  },
+                ] as const
+              ).map((card) => {
+                const Icon = card.icon;
+                return (
+                  <button
+                    key={card.group}
+                    type="button"
+                    onClick={() => selectGroup(card.group)}
+                    className={cn(
+                      analyticsSoftCardHoverClass,
+                      'flex items-start gap-3 p-4 text-left',
+                      card.cardClass,
+                    )}
+                  >
+                    <span className={cn('flex h-10 w-10 shrink-0 items-center justify-center', card.well)}>
+                      <Icon className="h-4 w-4" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-sm font-semibold text-[var(--admin-navy)]">{card.title}</span>
+                      <span className="mt-0.5 block text-xs text-muted-foreground">{card.hint}</span>
+                    </span>
+                    <ArrowUpRight className="ml-auto h-4 w-4 shrink-0 text-muted-foreground" />
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </TabsContent>
 
         <TabsContent value="sales" className="space-y-8 focus-visible:outline-none">
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-stretch lg:justify-between">
-            <div className={analyticsIntroClass}>
-              <div
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
-                aria-hidden
-              >
-                <ShoppingCart className="h-5 w-5" />
-              </div>
-              <div className="min-w-0 space-y-3">
-                <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                    Sales performance
-                  </p>
-                  <p className="mt-1.5 text-sm leading-relaxed text-foreground/95">
-                    Revenue mix, geography, and checkout methods for the selected filters. Totals below follow the same
-                    window as the overview tab.
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <Badge variant="secondary" className="max-w-full gap-1 font-normal">
-                    <Store className="h-3 w-3 shrink-0 opacity-70" aria-hidden />
-                    <span className="truncate">Top vendor · {salesAggregates.topVendorName}</span>
-                  </Badge>
-                  <Badge variant="secondary" className="max-w-full gap-1 font-normal">
-                    <Tag className="h-3 w-3 shrink-0 opacity-70" aria-hidden />
-                    <span className="truncate">
-                      Top category · {salesAggregates.topCategoryName}
-                      {salesAggregates.topCategoryRevenue > 0
-                        ? ` (${formatUgx(salesAggregates.topCategoryRevenue)})`
-                        : ''}
-                    </span>
-                  </Badge>
-                </div>
-              </div>
-            </div>
-          </div>
-
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <div className={analyticsStatTileClass}>
-              <div className="flex items-center gap-2 text-violet-800 dark:text-violet-300">
+            <div
+              className={cn(
+                analyticsStatTileClass,
+                'border-[color-mix(in_oklch,var(--admin-lavender)_40%,transparent)] bg-[color-mix(in_oklch,var(--admin-lavender)_12%,white)]',
+              )}
+            >
+              <div className="flex items-center gap-2 text-[oklch(0.4_0.1_300)]">
                 <DollarSign className="h-4 w-4 shrink-0" aria-hidden />
                 <span className="text-[11px] font-semibold uppercase tracking-wider">Category revenue</span>
               </div>
-              <p className="mt-2 text-2xl font-bold tabular-nums tracking-tight text-foreground">
+              <p className="mt-2 text-2xl font-bold tabular-nums tracking-tight text-[var(--admin-navy)]">
                 {formatUgx(salesAggregates.categoryRevenueSum)}
               </p>
               <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                Sum of product category buckets · Platform total {formatUgx(data.overview.revenueTotal)}
+                Platform total {formatUgx(data.overview.revenueTotal)}
               </p>
             </div>
-            <div className={analyticsStatTileClass}>
-              <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400">
+            <div
+              className={cn(
+                analyticsStatTileClass,
+                'border-[color-mix(in_oklch,var(--admin-mint)_40%,transparent)] bg-[color-mix(in_oklch,var(--admin-mint)_12%,white)]',
+              )}
+            >
+              <div className="flex items-center gap-2 text-[oklch(0.38_0.1_170)]">
                 <Globe className="h-4 w-4 shrink-0" aria-hidden />
                 <span className="text-[11px] font-semibold uppercase tracking-wider">Ship-to orders</span>
               </div>
-              <p className="mt-2 text-2xl font-bold tabular-nums tracking-tight text-foreground">
+              <p className="mt-2 text-2xl font-bold tabular-nums tracking-tight text-[var(--admin-navy)]">
                 {salesAggregates.regionOrderSum.toLocaleString()}
               </p>
               <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                Orders attributed to regions below
                 {salesAggregates.regionOrderSum > 0
-                  ? ` · ~${formatUgx(salesAggregates.regionRevenueSum / salesAggregates.regionOrderSum)} / order`
-                  : ''}
+                  ? `~${formatUgx(salesAggregates.regionRevenueSum / salesAggregates.regionOrderSum)} per order`
+                  : 'Regional orders below'}
               </p>
             </div>
-            <div className={analyticsStatTileClass}>
-              <div className="flex items-center gap-2 text-amber-800 dark:text-amber-400">
+            <div
+              className={cn(
+                analyticsStatTileClass,
+                'border-[color-mix(in_oklch,var(--admin-orange)_40%,transparent)] bg-[color-mix(in_oklch,var(--admin-orange)_12%,white)]',
+              )}
+            >
+              <div className="flex items-center gap-2 text-[oklch(0.42_0.12_55)]">
                 <CreditCard className="h-4 w-4 shrink-0" aria-hidden />
                 <span className="text-[11px] font-semibold uppercase tracking-wider">Payment capture</span>
               </div>
-              <p className="mt-2 text-2xl font-bold tabular-nums tracking-tight text-foreground">
+              <p className="mt-2 text-2xl font-bold tabular-nums tracking-tight text-[var(--admin-navy)]">
                 {formatUgx(salesAggregates.paymentVolumeSum)}
               </p>
               <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                 {data.sales.paymentMethodPerformance.length === 0
-                  ? 'No payment rows in this window'
-                  : `${data.sales.paymentMethodPerformance.length} methods · Lead ${salesAggregates.primaryPaymentLabel ?? '—'}`}
+                  ? 'No payments in window'
+                  : `${data.sales.paymentMethodPerformance.length} methods · ${salesAggregates.primaryPaymentLabel ?? '—'}`}
               </p>
             </div>
-            <div className={analyticsStatTileClass}>
-              <div className="flex items-center gap-2 text-sky-800 dark:text-sky-300">
+            <div
+              className={cn(
+                analyticsStatTileClass,
+                'border-[color-mix(in_oklch,var(--admin-turquoise)_40%,transparent)] bg-[color-mix(in_oklch,var(--admin-turquoise)_12%,white)]',
+              )}
+            >
+              <div className="flex items-center gap-2 text-[oklch(0.38_0.1_210)]">
                 <Trophy className="h-4 w-4 shrink-0" aria-hidden />
                 <span className="text-[11px] font-semibold uppercase tracking-wider">Vendor share (top 8)</span>
               </div>
-              <p className="mt-2 text-2xl font-bold tabular-nums tracking-tight text-foreground">
+              <p className="mt-2 text-2xl font-bold tabular-nums tracking-tight text-[var(--admin-navy)]">
                 {salesAggregates.vendorRevenueSum > 0
                   ? `${Math.min(100, Math.round((data.sales.revenueByVendor.slice(0, 8).reduce((a, v) => a + v.revenue, 0) / salesAggregates.vendorRevenueSum) * 100))}%`
                   : '—'}
               </p>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                Share of vendor revenue from the eight bars in the chart
-              </p>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Top-8 vendor revenue share</p>
             </div>
           </div>
 
           <div className="grid gap-6 lg:grid-cols-2">
-            <SectionCard title="Top vendors by revenue" description="Leading sellers in the selected period (top 8).">
+            <SectionCard title="Top vendors by revenue" description="Top eight sellers">
               {data.sales.revenueByVendor.length === 0 ? (
                 <p className="py-10 text-center text-sm text-muted-foreground">No vendor revenue in this window.</p>
               ) : (
@@ -2873,7 +3109,7 @@ export function AdminAnalyticsClient() {
             </SectionCard>
             <SectionCard
               title="Payment method performance"
-              description="Share of captured payment volume by method."
+              description="Volume by payment method"
             >
               {data.sales.paymentMethodPerformance.length === 0 ? (
                 <p className="py-10 text-center text-sm text-muted-foreground">
@@ -2917,7 +3153,7 @@ export function AdminAnalyticsClient() {
 
           <SectionCard
             title="Revenue by location"
-            description="Orders and revenue by shipping region — bar shows share of the top region in this list."
+            description="Orders and revenue by region"
             contentClassName={data.sales.revenueByLocation.length === 0 ? undefined : 'p-0'}
           >
             {data.sales.revenueByLocation.length === 0 ? (
@@ -2971,7 +3207,7 @@ export function AdminAnalyticsClient() {
           <div className="grid gap-6 lg:grid-cols-2">
             <SectionCard
               title="Top products"
-              description="Best-selling SKUs by units and revenue — bars are relative to this list only."
+              description="Top SKUs by units and revenue"
               contentClassName="p-0"
             >
               {data.sales.topProducts.length === 0 ? (
@@ -2994,7 +3230,7 @@ export function AdminAnalyticsClient() {
             </SectionCard>
             <SectionCard
               title="Top services"
-              description="Bookings and estimated revenue by service — bars compare bookings in this list."
+              description="Top services by bookings"
               contentClassName="p-0"
             >
               {data.sales.topServices.length === 0 ? (
@@ -3022,44 +3258,8 @@ export function AdminAnalyticsClient() {
         </TabsContent>
 
         <TabsContent value="inventory" className="space-y-8 focus-visible:outline-none">
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-stretch lg:justify-between">
-            <div className={analyticsIntroClass}>
-              <div
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground text-primary"
-                aria-hidden
-              >
-                <Package className="h-5 w-5" />
-              </div>
-              <div className="min-w-0 space-y-3">
-                <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-                    Inventory intelligence
-                  </p>
-                  <p className="mt-1.5 text-sm leading-relaxed text-foreground/95">
-                    Unit velocity, idle published listings, and shelf pricing for the selected window — merchandising
-                    signals derived from order lines.
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {inventoryAggregates.topFastName ? (
-                    <Badge variant="secondary" className="max-w-full gap-1 font-normal">
-                      <TrendingUp className="h-3 w-3 shrink-0 opacity-70" aria-hidden />
-                      <span className="truncate">
-                        Lead SKU · {inventoryAggregates.topFastName} (
-                        {inventoryAggregates.topFastUnits.toLocaleString()} units)
-                      </span>
-                    </Badge>
-                  ) : null}
-                  <Badge variant="secondary" className="max-w-full gap-1 font-normal">
-                    <AlertTriangle className="h-3 w-3 shrink-0 opacity-70" aria-hidden />
-                    <span className="truncate">
-                      Idle · {inventoryAggregates.idleCount.toLocaleString()} published with no sales
-                    </span>
-                  </Badge>
-                </div>
-              </div>
-            </div>
-            <Button type="button" variant="outline" size="sm" className="no-print h-10 shrink-0" asChild>
+          <div className="no-print flex justify-end">
+            <Button type="button" variant="outline" size="sm" className="h-10 shrink-0" asChild>
               <Link href="/admin/products">
                 <Package className="h-3.5 w-3.5" />
                 Open catalog
@@ -3108,7 +3308,7 @@ export function AdminAnalyticsClient() {
           <div className="grid gap-6 lg:grid-cols-2">
             <SectionCard
               title="Fast movers"
-              description="Highest unit velocity in this window. Mix bars are relative to the top SKU in the list."
+              description="Fastest-moving SKUs"
               contentClassName="p-0"
             >
               <InventorySkuTable
@@ -3120,7 +3320,7 @@ export function AdminAnalyticsClient() {
             </SectionCard>
             <SectionCard
               title="Slow movers"
-              description="Lowest throughput among SKUs that still sold. Review placement, price, or bundling."
+              description="Slow sellers still moving"
               contentClassName="p-0"
             >
               <InventorySkuTable
@@ -3134,7 +3334,7 @@ export function AdminAnalyticsClient() {
 
           <SectionCard
             title="Idle published listings"
-            description="Live catalog SKUs with zero unit sales in the selected window. Filter by category, then copy IDs for merchandising follow-up."
+            description="Published SKUs with zero sales"
             contentClassName="p-5"
           >
             <NoSalesListingsExplorer
@@ -3145,7 +3345,7 @@ export function AdminAnalyticsClient() {
 
           <SectionCard
             title="Shelf pricing"
-            description="List price, compare-at, and effective discount where the catalog sample includes those fields."
+            description="Shelf and promo pricing"
             contentClassName={data.inventory.pricingInsights.length === 0 ? undefined : 'p-0'}
           >
             {data.inventory.pricingInsights.length === 0 ? (
@@ -3208,84 +3408,6 @@ export function AdminAnalyticsClient() {
         </TabsContent>
 
         <TabsContent value="services" className="space-y-8 focus-visible:outline-none">
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-stretch lg:justify-between">
-            <div className={analyticsIntroClass}>
-              <div
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
-                aria-hidden
-              >
-                <Wrench className="h-5 w-5" />
-              </div>
-              <div className="min-w-0 space-y-3">
-                <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                    Services snapshot
-                  </p>
-                  <p className="mt-1.5 text-sm leading-relaxed text-foreground/95">
-                    Bookings, completion quality, cancellations by reason, and provider signals for the selected window —
-                    complements product metrics on Overview and Sales.
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <Badge variant="secondary" className="max-w-full gap-1 font-normal">
-                    <ClipboardList className="h-3 w-3 shrink-0 opacity-70" aria-hidden />
-                    <span className="truncate">
-                      {servicesAggregates.bookingsTotal.toLocaleString()} bookings ·{' '}
-                      {formatUgx(data.overview.serviceRevenue)} revenue
-                    </span>
-                  </Badge>
-                  {servicesAggregates.topCategoryLabel ? (
-                    <Badge variant="secondary" className="max-w-full gap-1 font-normal">
-                      <Tag className="h-3 w-3 shrink-0 opacity-70" aria-hidden />
-                      <span className="truncate">
-                        Top category · {servicesAggregates.topCategoryLabel} (
-                        {servicesAggregates.topCategoryCount.toLocaleString()})
-                      </span>
-                    </Badge>
-                  ) : null}
-                  {servicesAggregates.topServiceLabel ? (
-                    <Badge variant="secondary" className="max-w-full gap-1 font-normal">
-                      <Star className="h-3 w-3 shrink-0 opacity-70" aria-hidden />
-                      <span className="truncate">
-                        Top service · {servicesAggregates.topServiceLabel} (
-                        {servicesAggregates.topServiceCount.toLocaleString()})
-                      </span>
-                    </Badge>
-                  ) : null}
-                  {servicesAggregates.weightedAvgStars != null ? (
-                    <Badge variant="secondary" className="max-w-full gap-1 font-normal">
-                      <Star className="h-3 w-3 shrink-0 text-amber-600 opacity-90 dark:text-amber-400" aria-hidden />
-                      <span className="truncate">
-                        Avg rating · {servicesAggregates.weightedAvgStars.toFixed(2)} ★ (
-                        {servicesAggregates.reviewCount.toLocaleString()} reviews)
-                      </span>
-                    </Badge>
-                  ) : null}
-                  <Badge variant="secondary" className="max-w-full gap-1 font-normal">
-                    <XCircle className="h-3 w-3 shrink-0 opacity-70" aria-hidden />
-                    <span className="truncate">
-                      Cancelled · {data.services.cancellations.total.toLocaleString()}
-                      {data.services.cancellations.topReason
-                        ? ` · top reason ${data.services.cancellations.topReason.label}`
-                        : ''}
-                    </span>
-                  </Badge>
-                  {(servicesAggregates.cancelTotal ?? 0) > 0 ? (
-                    <Badge variant="secondary" className="max-w-full gap-1 font-normal">
-                      <XCircle className="h-3 w-3 shrink-0 text-rose-600 opacity-90 dark:text-rose-400" aria-hidden />
-                      <span className="truncate">
-                        {(servicesAggregates.cancelTotal ?? 0).toLocaleString()} cancelled
-                        {servicesAggregates.cancelTopReason
-                          ? ` · top: ${servicesAggregates.cancelTopReason}`
-                          : ''}
-                      </span>
-                    </Badge>
-                  ) : null}
-                </div>
-              </div>
-            </div>
-          </div>
-
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <div className={analyticsStatTileClass}>
               <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400">
@@ -3295,9 +3417,7 @@ export function AdminAnalyticsClient() {
               <p className="mt-2 text-2xl font-bold tabular-nums tracking-tight text-foreground">
                 {(data.services.completionRate * 100).toFixed(1)}%
               </p>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                Share of service requests marked completed in period
-              </p>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Completed in period</p>
             </div>
             <div className={analyticsStatTileClass}>
               <div
@@ -3317,10 +3437,7 @@ export function AdminAnalyticsClient() {
               <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                 {data.services.cancellations.total.toLocaleString()} cancelled
                 {data.services.cancellations.searching + data.services.cancellations.enRoute > 0
-                  ? ` · ${data.services.cancellations.searching} while searching, ${data.services.cancellations.enRoute} after match`
-                  : ''}
-                {data.services.cancellationRate > 0.2
-                  ? ' — elevated; check wait times and provider capacity.'
+                  ? ` · ${data.services.cancellations.searching} search · ${data.services.cancellations.enRoute} match`
                   : ''}
               </p>
             </div>
@@ -3334,9 +3451,7 @@ export function AdminAnalyticsClient() {
                   ? `${data.services.avgCompletionMinutes.toFixed(0)} min`
                   : '—'}
               </p>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                Mean time to completion when timestamps allow
-              </p>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">When timestamps available</p>
             </div>
             <div className={analyticsStatTileClass}>
               <div className="flex items-center gap-2 text-sky-800 dark:text-sky-300">
@@ -3347,9 +3462,8 @@ export function AdminAnalyticsClient() {
                 {servicesAggregates.bookingsTotal.toLocaleString()}
               </p>
               <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                {data.overview.servicePaymentsCount.toLocaleString()} service payments ·{' '}
-                {data.services.bookingsByCategory.length} categor
-                {data.services.bookingsByCategory.length === 1 ? 'y' : 'ies'}
+                {data.overview.servicePaymentsCount.toLocaleString()} payments ·{' '}
+                {data.services.bookingsByCategory.length} categories
               </p>
             </div>
           </div>
@@ -3357,7 +3471,7 @@ export function AdminAnalyticsClient() {
           <div className="grid gap-6 lg:grid-cols-2">
             <SectionCard
               title="Bookings by category"
-              description="Volume of service bookings by category (top 10) — colored bars for quick comparison."
+              description="Bookings by category (top 10)"
             >
               {data.services.bookingsByCategory.length === 0 ? (
                 <p className="py-10 text-center text-sm text-muted-foreground">No service bookings in this window.</p>
@@ -3392,7 +3506,7 @@ export function AdminAnalyticsClient() {
             </SectionCard>
             <SectionCard
               title="Provider ratings"
-              description="Average stars and review volume — bar length is relative to 5★ within this list."
+              description="Provider stars and reviews"
               contentClassName={data.services.ratingsByProvider.length === 0 ? undefined : 'p-0'}
             >
               {data.services.ratingsByProvider.length === 0 ? (
@@ -3408,7 +3522,7 @@ export function AdminAnalyticsClient() {
                       >
                         <div className="flex min-w-0 flex-1 items-start gap-3">
                           <span
-                            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-muted/80 text-xs font-bold tabular-nums text-muted-foreground"
+                            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-muted/80 text-xs font-bold tabular-nums text-muted-foreground"
                             aria-hidden
                           >
                             {i + 1}
@@ -3445,7 +3559,7 @@ export function AdminAnalyticsClient() {
           <div className="grid gap-6 lg:grid-cols-2">
             <SectionCard
               title="Bookings by service"
-              description="Most-booked service lines in the period (top 8)."
+              description="Top eight booked services"
             >
               {data.services.bookingsByService.length === 0 ? (
                 <p className="py-10 text-center text-sm text-muted-foreground">No per-service booking rows.</p>
@@ -3481,7 +3595,7 @@ export function AdminAnalyticsClient() {
             </SectionCard>
             <SectionCard
               title="Revenue by provider"
-              description="Captured service payments attributed to provider IDs — bar shows share of the top row in this list."
+              description="Service revenue by provider"
               contentClassName={data.services.revenueByProvider.length === 0 ? undefined : 'p-0'}
             >
               {data.services.revenueByProvider.length === 0 ? (
@@ -3536,24 +3650,6 @@ export function AdminAnalyticsClient() {
           </div>
 
           <div className="space-y-4">
-            <div className={analyticsIntroClass}>
-              <div
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
-                aria-hidden
-              >
-                <XCircle className="h-5 w-5" />
-              </div>
-              <div className="min-w-0 space-y-2">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  Cancellation intelligence
-                </p>
-                <p className="text-sm leading-relaxed text-foreground/95">
-                  Buyer-selected reasons, stage (still searching vs. provider accepted but not yet on site), who
-                  initiated the cancel, and free-text notes from “Something else”.
-                </p>
-              </div>
-            </div>
-
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
               <div className={analyticsStatTileClass}>
                 <div className="flex items-center gap-2 text-rose-700 dark:text-rose-400">
@@ -3564,7 +3660,7 @@ export function AdminAnalyticsClient() {
                   {data.services.cancellations.total.toLocaleString()}
                 </p>
                 <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                  {data.services.cancellations.withReason.toLocaleString()} with a reason ·{' '}
+                  {data.services.cancellations.withReason.toLocaleString()} with reason ·{' '}
                   {data.services.cancellations.unspecified.toLocaleString()} unspecified
                 </p>
               </div>
@@ -3576,9 +3672,7 @@ export function AdminAnalyticsClient() {
                 <p className="mt-2 text-2xl font-bold tabular-nums tracking-tight text-foreground">
                   {data.services.cancellations.searching.toLocaleString()}
                 </p>
-                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                  Stopped before a provider accepted
-                </p>
+                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Before provider match</p>
               </div>
               <div className={analyticsStatTileClass}>
                 <div className="flex items-center gap-2 text-orange-800 dark:text-orange-300">
@@ -3588,9 +3682,7 @@ export function AdminAnalyticsClient() {
                 <p className="mt-2 text-2xl font-bold tabular-nums tracking-tight text-foreground">
                   {data.services.cancellations.enRoute.toLocaleString()}
                 </p>
-                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                  Cancelled after a provider accepted, before arrival
-                </p>
+                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">After match, pre-arrival</p>
               </div>
               <div className={analyticsStatTileClass}>
                 <div
@@ -3608,9 +3700,7 @@ export function AdminAnalyticsClient() {
                   {data.services.cancellations.safetyCount.toLocaleString()}
                 </p>
                 <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                  {data.services.cancellations.safetyCount > 0
-                    ? 'Buyer cited safety or comfort — review these trips'
-                    : 'No safety-related cancel reasons in this window'}
+                  {data.services.cancellations.safetyCount > 0 ? 'Review safety-related cancels' : 'None this window'}
                 </p>
               </div>
             </div>
@@ -3618,7 +3708,7 @@ export function AdminAnalyticsClient() {
             <div className="grid gap-6 lg:grid-cols-2">
               <SectionCard
                 title="Reasons buyers cancelled"
-                description="Share of cancelled requests by selected reason. Includes historic rows with no reason as “No reason given”."
+                description="Cancel reasons breakdown"
               >
                 {data.services.cancellations.byReason.filter((r) => r.count > 0).length === 0 ? (
                   <p className="py-10 text-center text-sm text-muted-foreground">
@@ -3659,7 +3749,7 @@ export function AdminAnalyticsClient() {
               </SectionCard>
               <SectionCard
                 title="Stage mix"
-                description="Whether the buyer stopped during search or after a provider was already on the way."
+                description="Searching vs after match"
               >
                 {data.services.cancellations.total === 0 ? (
                   <p className="py-10 text-center text-sm text-muted-foreground">No stage mix to chart.</p>
@@ -3701,7 +3791,7 @@ export function AdminAnalyticsClient() {
             <div className="grid gap-6 lg:grid-cols-2">
               <SectionCard
                 title="Reason detail"
-                description="Every selected reason with searching vs. after-match split."
+                description="Reasons by cancel stage"
                 contentClassName={data.services.cancellations.byReason.length === 0 ? undefined : 'p-0'}
               >
                 {data.services.cancellations.byReason.filter((r) => r.count > 0).length === 0 ? (
@@ -3746,7 +3836,7 @@ export function AdminAnalyticsClient() {
               </SectionCard>
               <SectionCard
                 title="Who cancelled"
-                description="Actor recorded on the request (buyer, provider, admin, or system)."
+                description="Who initiated cancel"
               >
                 {data.services.cancellations.byActor.length === 0 ? (
                   <p className="py-10 text-center text-sm text-muted-foreground">No actor data for this window.</p>
@@ -3782,7 +3872,7 @@ export function AdminAnalyticsClient() {
             <div className="grid gap-6 lg:grid-cols-2">
               <SectionCard
                 title="Cancellation rate by category"
-                description="Where cancelled demand concentrates — rate is cancelled ÷ bookings in that category."
+                description="Cancel rate by category"
                 contentClassName={data.services.cancellations.byCategory.length === 0 ? undefined : 'p-0'}
               >
                 {data.services.cancellations.byCategory.length === 0 ? (
@@ -3816,7 +3906,7 @@ export function AdminAnalyticsClient() {
               </SectionCard>
               <SectionCard
                 title="Highest-cancel services"
-                description="Service lines with the most cancellations in this window."
+                description="Most-cancelled services"
                 contentClassName={data.services.cancellations.byService.length === 0 ? undefined : 'p-0'}
               >
                 {data.services.cancellations.byService.length === 0 ? (
@@ -3854,7 +3944,7 @@ export function AdminAnalyticsClient() {
 
             <SectionCard
               title="“Something else” notes"
-              description="Free-text buyers left when no listed reason fit. Newest first."
+              description="Other cancel notes"
               contentClassName={data.services.cancellations.recentNotes.length === 0 ? undefined : 'p-0'}
             >
               {data.services.cancellations.recentNotes.length === 0 ? (
@@ -3883,57 +3973,6 @@ export function AdminAnalyticsClient() {
         </TabsContent>
 
         <TabsContent value="customers" className="space-y-8 focus-visible:outline-none">
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-stretch lg:justify-between">
-            <div className={analyticsIntroClass}>
-              <div
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
-                aria-hidden
-              >
-                <Users className="h-5 w-5" />
-              </div>
-              <div className="min-w-0 space-y-3">
-                <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                    Customer cohorts
-                  </p>
-                  <p className="mt-1.5 text-sm leading-relaxed text-foreground/95">
-                    New vs. returning activity, catalog-based lifetime value estimates, and a lightweight funnel for the
-                    selected filters.
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <Badge variant="secondary" className="max-w-full gap-1 font-normal">
-                    <Users className="h-3 w-3 shrink-0 opacity-70" aria-hidden />
-                    <span className="truncate">
-                      In period · {customersAggregates.newPlusReturning.toLocaleString()} new + returning
-                    </span>
-                  </Badge>
-                  {customersAggregates.newSharePct != null ? (
-                    <Badge variant="secondary" className="max-w-full gap-1 font-normal">
-                      <UserPlus className="h-3 w-3 shrink-0 opacity-70" aria-hidden />
-                      <span className="truncate">New share · {customersAggregates.newSharePct.toFixed(0)}% of that pair</span>
-                    </Badge>
-                  ) : null}
-                  {customersAggregates.topFunnelStage ? (
-                    <Badge variant="secondary" className="max-w-full gap-1 font-normal">
-                      <Filter className="h-3 w-3 shrink-0 opacity-70" aria-hidden />
-                      <span className="truncate">
-                        Busiest funnel stage · {customersAggregates.topFunnelStage} (
-                        {customersAggregates.topFunnelCount.toLocaleString()})
-                      </span>
-                    </Badge>
-                  ) : null}
-                  <Badge variant="secondary" className="max-w-full gap-1 font-normal">
-                    <ShoppingCart className="h-3 w-3 shrink-0 opacity-70" aria-hidden />
-                    <span className="truncate">
-                      Paying customers (overview) · {data.overview.payingCustomersCount.toLocaleString()}
-                    </span>
-                  </Badge>
-                </div>
-              </div>
-            </div>
-          </div>
-
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <div className={analyticsStatTileClass}>
               <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400">
@@ -3943,9 +3982,7 @@ export function AdminAnalyticsClient() {
               <p className="mt-2 text-2xl font-bold tabular-nums tracking-tight text-foreground">
                 {data.customers.newInPeriod.toLocaleString()}
               </p>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                First-time buyers surfaced in this window
-              </p>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">First-time buyers</p>
             </div>
             <div className={analyticsStatTileClass}>
               <div className="flex items-center gap-2 text-violet-800 dark:text-violet-300">
@@ -3955,9 +3992,7 @@ export function AdminAnalyticsClient() {
               <p className="mt-2 text-2xl font-bold tabular-nums tracking-tight text-foreground">
                 {data.customers.returningInPeriod.toLocaleString()}
               </p>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                Repeat purchasers with prior activity
-              </p>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Repeat purchasers</p>
             </div>
             <div className={analyticsStatTileClass}>
               <div className="flex items-center gap-2 text-sky-800 dark:text-sky-300">
@@ -3968,7 +4003,7 @@ export function AdminAnalyticsClient() {
                 {formatUgx(data.customers.avgClv)}
               </p>
               <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                Mean lifetime value from catalog orders · Median {formatUgx(data.customers.medianClv)}
+                Median {formatUgx(data.customers.medianClv)}
               </p>
             </div>
             <div className={analyticsStatTileClass}>
@@ -3980,15 +4015,15 @@ export function AdminAnalyticsClient() {
                 {formatUgx(data.customers.medianClv)}
               </p>
               <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                {customersAggregates.clvSkewHint ?? '50th percentile of modeled buyer CLV in this view.'}
+                {customersAggregates.clvSkewHint ?? '50th percentile CLV'}
               </p>
             </div>
           </div>
 
-          <div className="rounded-lg border border-border bg-muted/20 px-4 py-3">
+          <div className="rounded-2xl border border-border/70 bg-muted/30 px-4 py-3">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-3">
               <div
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
+                className={cn('flex h-9 w-9 shrink-0 items-center justify-center', analyticsIconWellMutedClass)}
                 aria-hidden
               >
                 <Megaphone className="h-4 w-4" />
@@ -3997,10 +4032,10 @@ export function AdminAnalyticsClient() {
             </div>
           </div>
 
-          <div className="flex flex-col gap-3 rounded-lg border border-border bg-muted/20 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 rounded-2xl border border-border/70 bg-muted/30 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-3">
               <div
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
+                className={cn('flex h-10 w-10 shrink-0 items-center justify-center', analyticsIconWellMutedClass)}
                 aria-hidden
               >
                 <RotateCcw className="h-5 w-5" />
@@ -4041,7 +4076,7 @@ export function AdminAnalyticsClient() {
           <div className="grid gap-6 lg:grid-cols-2">
             <SectionCard
               title="Simplified funnel"
-              description="Counts by lifecycle stage — colored bars for drop-off scanning; hover for exact counts."
+              description="Funnel counts by stage"
             >
               {data.customers.funnel.length === 0 ? (
                 <p className="py-10 text-center text-sm text-muted-foreground">No funnel stages in this window.</p>
@@ -4079,7 +4114,7 @@ export function AdminAnalyticsClient() {
 
             <SectionCard
               title="Funnel stages"
-              description="% of prior stage when provided — mix bar is relative to the largest count in this list."
+              description="Stage conversion detail"
               contentClassName={data.customers.funnel.length === 0 ? undefined : 'p-0'}
             >
               {data.customers.funnel.length === 0 ? (
@@ -4167,86 +4202,6 @@ export function AdminAnalyticsClient() {
         </TabsContent>
 
         <TabsContent value="finance" className="space-y-8 focus-visible:outline-none">
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-stretch lg:justify-between">
-            <div className={analyticsIntroClass}>
-              <div
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
-                aria-hidden
-              >
-                <Landmark className="h-5 w-5" />
-              </div>
-              <div className="min-w-0 space-y-3">
-                <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                    Finance & payouts
-                  </p>
-                  <p className="mt-1.5 text-sm leading-relaxed text-foreground/95">
-                    Disbursement fees, vendor balances, and modeled category margins — pair with Overview for headline
-                    revenue and commission estimates.
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <Badge variant="secondary" className="max-w-full gap-1 font-normal">
-                    <Layers2 className="h-3 w-3 shrink-0 opacity-70" aria-hidden />
-                    <span className="truncate">
-                      Commission (est.) · {formatUgx(data.overview.platformCommissionEstimate)}
-                    </span>
-                  </Badge>
-                  <Badge variant="secondary" className="max-w-full gap-1 font-normal">
-                    <TrendingUp className="h-3 w-3 shrink-0 opacity-70" aria-hidden />
-                    <span className="truncate">Net profit (est.) · {formatUgx(data.overview.netProfitEstimate)}</span>
-                  </Badge>
-                  {financeAggregates.topCategoryByRevenue ? (
-                    <Badge variant="secondary" className="max-w-full gap-1 font-normal">
-                      <Tag className="h-3 w-3 shrink-0 opacity-70" aria-hidden />
-                      <span className="truncate">
-                        Top category (revenue) · {financeAggregates.topCategoryByRevenue} (
-                        {formatUgx(financeAggregates.topCategoryRevenue)}
-                        {financeAggregates.topCategoryMarginPct != null
-                          ? ` · ${financeAggregates.topCategoryMarginPct.toFixed(1)}% margin`
-                          : ''}
-                        )
-                      </span>
-                    </Badge>
-                  ) : null}
-                  {financeAggregates.revenueWeightedMarginPct != null ? (
-                    <Badge variant="secondary" className="max-w-full gap-1 font-normal">
-                      <Percent className="h-3 w-3 shrink-0 opacity-70" aria-hidden />
-                      <span className="truncate">
-                        Revenue-weighted margin · {financeAggregates.revenueWeightedMarginPct.toFixed(1)}%
-                      </span>
-                    </Badge>
-                  ) : null}
-                  {financeAggregates.pendingPayoutSharePct != null ? (
-                    <Badge
-                      variant="secondary"
-                      className={cn(
-                        'max-w-full gap-1 font-normal',
-                        financeAggregates.pendingPayoutSharePct > 35
-                          ? 'border-amber-500/35 bg-amber-500/8 text-amber-950 dark:text-amber-100'
-                          : '',
-                      )}
-                    >
-                      <Clock className="h-3 w-3 shrink-0 opacity-70" aria-hidden />
-                      <span className="truncate">
-                        Pending share · {financeAggregates.pendingPayoutSharePct.toFixed(0)}% of paid+pending
-                      </span>
-                    </Badge>
-                  ) : null}
-                  {financeAggregates.highestMarginCategory != null && financeAggregates.highestMarginPct != null ? (
-                    <Badge variant="secondary" className="max-w-full gap-1 font-normal">
-                      <Trophy className="h-3 w-3 shrink-0 opacity-70" aria-hidden />
-                      <span className="truncate">
-                        Peak margin category · {financeAggregates.highestMarginCategory} (
-                        {financeAggregates.highestMarginPct.toFixed(1)}%)
-                      </span>
-                    </Badge>
-                  ) : null}
-                </div>
-              </div>
-            </div>
-          </div>
-
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <div className={analyticsStatTileClass}>
               <div className="flex items-center gap-2 text-indigo-800 dark:text-indigo-300">
@@ -4256,9 +4211,7 @@ export function AdminAnalyticsClient() {
               <p className="mt-2 text-2xl font-bold tabular-nums tracking-tight text-foreground">
                 {formatUgx(data.finance.platformFeesFromDisbursements)}
               </p>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                Platform fees attributed to disbursement rows in range
-              </p>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Disbursement fees in range</p>
             </div>
             <div className={analyticsStatTileClass}>
               <div className="flex items-center gap-2 text-amber-800 dark:text-amber-400">
@@ -4280,7 +4233,7 @@ export function AdminAnalyticsClient() {
               <p className="mt-2 text-2xl font-bold tabular-nums tracking-tight text-foreground">
                 {formatUgx(data.finance.payoutsPaid)}
               </p>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Cumulative paid out (lifetime sum)</p>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Lifetime paid out</p>
             </div>
             <div className={analyticsStatTileClass}>
               <div className="flex items-center gap-2 text-rose-800 dark:text-rose-300">
@@ -4290,16 +4243,14 @@ export function AdminAnalyticsClient() {
               <p className="mt-2 text-2xl font-bold tabular-nums tracking-tight text-foreground">
                 {formatUgx(data.finance.outstandingVendorBalanceEstimate)}
               </p>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                Vendor balance still owed — reconcile with payments and ledger
-              </p>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Estimated vendor balance owed</p>
             </div>
           </div>
 
-          <div className="rounded-lg border border-border bg-muted/20 px-4 py-3">
+          <div className="rounded-2xl border border-border/70 bg-muted/30 px-4 py-3">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-3">
               <div
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
+                className={cn('flex h-9 w-9 shrink-0 items-center justify-center', analyticsIconWellMutedClass)}
                 aria-hidden
               >
                 <Percent className="h-4 w-4" />
@@ -4311,7 +4262,7 @@ export function AdminAnalyticsClient() {
           <div className="grid gap-6 lg:grid-cols-2">
             <SectionCard
               title="Margin by category"
-              description="Revenue bars (UGX) with modeled margin % as a line — dual scale for mix vs. rate."
+              description="Revenue and margin by category"
             >
               {data.finance.marginByCategory.length === 0 ? (
                 <p className="py-10 text-center text-sm text-muted-foreground">No category margin rows for this window.</p>
@@ -4379,7 +4330,7 @@ export function AdminAnalyticsClient() {
 
             <SectionCard
               title="Category margin detail"
-              description="Same data as the chart — revenue share vs. the strongest category in this list and modeled margin %."
+              description="Category margin table"
               contentClassName={data.finance.marginByCategory.length === 0 ? undefined : 'p-0'}
             >
               {data.finance.marginByCategory.length === 0 ? (
@@ -4443,83 +4394,6 @@ export function AdminAnalyticsClient() {
         </TabsContent>
 
         <TabsContent value="operations" className="space-y-8 focus-visible:outline-none">
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-stretch lg:justify-between">
-            <div className={analyticsIntroClass}>
-              <div
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
-                aria-hidden
-              >
-                <Activity className="h-5 w-5" />
-              </div>
-              <div className="min-w-0 space-y-3">
-                <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                    Operations & support
-                  </p>
-                  <p className="mt-1.5 text-sm leading-relaxed text-foreground/95">
-                    Queue health, resolution speed, payment failures, and the themes buyers contact you about in this
-                    window.
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <Badge variant="secondary" className="max-w-full gap-1 font-normal">
-                    <Ticket className="h-3 w-3 shrink-0 opacity-70" aria-hidden />
-                    <span className="truncate">
-                      Ticket signal · {operationsAggregates.ticketThroughput.toLocaleString()} open + resolved (proxy)
-                    </span>
-                  </Badge>
-                  {operationsAggregates.openToResolvedRatio != null ? (
-                    <Badge variant="secondary" className="max-w-full gap-1 font-normal">
-                      <Bell className="h-3 w-3 shrink-0 opacity-70" aria-hidden />
-                      <span className="truncate">
-                        Open ÷ resolved · {operationsAggregates.openToResolvedRatio.toFixed(2)} (backlog pressure)
-                      </span>
-                    </Badge>
-                  ) : null}
-                  {data.operations.avgResolutionHours != null ? (
-                    <Badge variant="secondary" className="max-w-full gap-1 font-normal">
-                      <Clock className="h-3 w-3 shrink-0 opacity-70" aria-hidden />
-                      <span className="truncate">
-                        Avg resolution · {data.operations.avgResolutionHours.toFixed(1)} h
-                      </span>
-                    </Badge>
-                  ) : null}
-                  {operationsAggregates.txFailurePct != null && operationsAggregates.txTotal > 0 ? (
-                    <Badge
-                      variant="secondary"
-                      className={cn(
-                        'max-w-full gap-1 font-normal',
-                        operationsAggregates.txFailurePct > 15
-                          ? 'border-rose-500/35 bg-rose-500/8 text-rose-950 dark:text-rose-100'
-                          : '',
-                      )}
-                    >
-                      <CreditCard className="h-3 w-3 shrink-0 opacity-70" aria-hidden />
-                      <span className="truncate">
-                        Tx failure · {operationsAggregates.txFailurePct.toFixed(1)}% of tracked attempts
-                      </span>
-                    </Badge>
-                  ) : null}
-                  {operationsAggregates.topSubjectLabel ? (
-                    <Badge variant="secondary" className="max-w-full gap-1 font-normal">
-                      <Search className="h-3 w-3 shrink-0 opacity-70" aria-hidden />
-                      <span className="truncate">
-                        Top subject ·{' '}
-                        {operationsAggregates.topSubjectLabel.length > 42
-                          ? `${operationsAggregates.topSubjectLabel.slice(0, 42)}…`
-                          : operationsAggregates.topSubjectLabel}
-                      </span>
-                    </Badge>
-                  ) : null}
-                  <Badge variant="secondary" className="max-w-full gap-1 font-normal">
-                    <Globe className="h-3 w-3 shrink-0 opacity-70" aria-hidden />
-                    <span className="truncate">Payment rows in range · {data.paytotaRowCount.toLocaleString()}</span>
-                  </Badge>
-                </div>
-              </div>
-            </div>
-          </div>
-
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <div className={analyticsStatTileClass}>
               <div
@@ -4538,9 +4412,7 @@ export function AdminAnalyticsClient() {
               <p className="mt-2 text-2xl font-bold tabular-nums tracking-tight text-foreground">
                 {data.operations.supportTicketsOpen.toLocaleString()}
               </p>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                Open or in-progress in support queue
-              </p>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Open in support queue</p>
             </div>
             <div className={analyticsStatTileClass}>
               <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400">
@@ -4550,7 +4422,7 @@ export function AdminAnalyticsClient() {
               <p className="mt-2 text-2xl font-bold tabular-nums tracking-tight text-foreground">
                 {data.operations.supportTicketsResolved.toLocaleString()}
               </p>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Closed in the selected period</p>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Closed in period</p>
             </div>
             <div className={analyticsStatTileClass}>
               <div className="flex items-center gap-2 text-violet-800 dark:text-violet-300">
@@ -4562,7 +4434,7 @@ export function AdminAnalyticsClient() {
                   ? `${data.operations.avgResolutionHours.toFixed(1)} h`
                   : '—'}
               </p>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Mean hours for resolved tickets</p>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Resolved tickets</p>
             </div>
             <div className={analyticsStatTileClass}>
               <div className="flex items-center gap-2 text-slate-800 dark:text-slate-300">
@@ -4574,17 +4446,17 @@ export function AdminAnalyticsClient() {
               </p>
               <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                 {operationsAggregates.txTotal > 0 && operationsAggregates.txFailurePct != null
-                  ? `${operationsAggregates.txFailurePct.toFixed(1)}% of ${operationsAggregates.txTotal.toLocaleString()} tracked`
-                  : 'No tracked attempts in this slice'}
+                  ? `${operationsAggregates.txFailurePct.toFixed(1)}% of ${operationsAggregates.txTotal.toLocaleString()}`
+                  : 'No tracked attempts'}
               </p>
             </div>
           </div>
 
-          <div className="rounded-lg border border-border bg-muted/20 px-4 py-3">
+          <div className="rounded-2xl border border-border/70 bg-muted/30 px-4 py-3">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-start gap-3">
                 <div
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
+                  className={cn('flex h-10 w-10 shrink-0 items-center justify-center', analyticsIconWellMutedClass)}
                   aria-hidden
                 >
                   <CheckCircle2 className="h-5 w-5" />
@@ -4630,7 +4502,7 @@ export function AdminAnalyticsClient() {
           <div className="grid gap-6 lg:grid-cols-2">
             <SectionCard
               title="Common ticket subjects"
-              description="Most frequent support themes — truncated labels on the axis; tooltip shows the full subject."
+              description="Top ticket subjects"
             >
               {data.operations.commonTicketSubjects.length === 0 ? (
                 <p className="py-10 text-center text-sm text-muted-foreground">No ticket subjects in this window.</p>
@@ -4671,7 +4543,7 @@ export function AdminAnalyticsClient() {
 
             <SectionCard
               title="Subject breakdown"
-              description="Same subjects as the chart — mix bar is relative to the busiest theme in this list."
+              description="Subject count detail"
               contentClassName={data.operations.commonTicketSubjects.length === 0 ? undefined : 'p-0'}
             >
               {data.operations.commonTicketSubjects.length === 0 ? (
@@ -4727,57 +4599,10 @@ export function AdminAnalyticsClient() {
         </TabsContent>
 
         <TabsContent value="predictive" className="space-y-8 focus-visible:outline-none">
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-stretch lg:justify-between">
-            <div className={analyticsIntroClass}>
-              <div
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
-                aria-hidden
-              >
-                <Lightbulb className="h-5 w-5" />
-              </div>
-              <div className="min-w-0 space-y-3">
-                <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Insights</p>
-                  <p className="mt-1.5 text-sm leading-relaxed text-foreground/95">
-                    Lightweight forecasts and catalog heuristics — not a replacement for BI or ML models, but fast
-                    signals for ops and merchandising with your current filters.
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <Badge variant="secondary" className="max-w-full gap-1 font-normal">
-                    <Package className="h-3 w-3 shrink-0 opacity-70" aria-hidden />
-                    <span className="truncate">
-                      Restock ideas · {insightsAggregates.restockCount.toLocaleString()}
-                    </span>
-                  </Badge>
-                  <Badge variant="secondary" className="max-w-full gap-1 font-normal">
-                    <Tag className="h-3 w-3 shrink-0 opacity-70" aria-hidden />
-                    <span className="truncate">
-                      Price hints · {insightsAggregates.priceHintCount.toLocaleString()}
-                    </span>
-                  </Badge>
-                  {insightsAggregates.forecastToPeriodRatio != null ? (
-                    <Badge variant="secondary" className="max-w-full gap-1 font-normal">
-                      <LineChartIcon className="h-3 w-3 shrink-0 opacity-70" aria-hidden />
-                      <span className="truncate">
-                        Forecast ÷ period revenue · {insightsAggregates.forecastToPeriodRatio.toFixed(2)}× (30d vs
-                        selected window)
-                      </span>
-                    </Badge>
-                  ) : null}
-                  <Badge variant="secondary" className="max-w-full gap-1 font-normal">
-                    <DollarSign className="h-3 w-3 shrink-0 opacity-70" aria-hidden />
-                    <span className="truncate">Period revenue · {formatUgx(data.overview.revenueTotal)}</span>
-                  </Badge>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-3 rounded-lg border border-border bg-muted/20 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 rounded-2xl border border-border/70 bg-muted/30 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-3">
               <div
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
+                className={cn('flex h-10 w-10 shrink-0 items-center justify-center', analyticsIconWellMutedClass)}
                 aria-hidden
               >
                 <TrendingUp className="h-5 w-5" />
@@ -4798,9 +4623,7 @@ export function AdminAnalyticsClient() {
               <p className="mt-2 text-2xl font-bold tabular-nums tracking-tight text-foreground">
                 {formatUgx(data.predictive.revenueForecastNext30d)}
               </p>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                Naive extrapolation from recent monthly buckets — swap for ML when volume and features justify it.
-              </p>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Extrapolated from recent months</p>
             </div>
             <div className={analyticsStatTileClass}>
               <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400">
@@ -4810,7 +4633,7 @@ export function AdminAnalyticsClient() {
               <p className="mt-2 text-2xl font-bold tabular-nums tracking-tight text-foreground">
                 {insightsAggregates.restockCount.toLocaleString()}
               </p>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">SKUs flagged by velocity heuristic</p>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Velocity heuristic flags</p>
             </div>
             <div className={analyticsStatTileClass}>
               <div className="flex items-center gap-2 text-amber-800 dark:text-amber-400">
@@ -4820,7 +4643,7 @@ export function AdminAnalyticsClient() {
               <p className="mt-2 text-2xl font-bold tabular-nums tracking-tight text-foreground">
                 {insightsAggregates.priceHintCount.toLocaleString()}
               </p>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Catalog rows with guardrail copy</p>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Pricing guardrail rows</p>
             </div>
           </div>
 
@@ -4836,7 +4659,7 @@ export function AdminAnalyticsClient() {
           <div className="grid gap-6 lg:grid-cols-2">
             <SectionCard
               title="Restock suggestions"
-              description="Heuristic signals tied to fast movers — review stock and vendor lead times before acting."
+              description="Fast-mover restock hints"
               contentClassName={data.predictive.restockSuggestions.length === 0 ? undefined : 'p-0'}
             >
               {data.predictive.restockSuggestions.length === 0 ? (
@@ -4848,7 +4671,7 @@ export function AdminAnalyticsClient() {
                   {data.predictive.restockSuggestions.map((s) => (
                     <li key={s.productId} className="flex gap-3 px-5 py-4 first:pt-4 last:pb-4">
                       <div
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
+                        className={cn('flex h-9 w-9 shrink-0 items-center justify-center', analyticsIconWellMutedClass)}
                         aria-hidden
                       >
                         <Package className="h-4 w-4" />
@@ -4865,7 +4688,7 @@ export function AdminAnalyticsClient() {
             </SectionCard>
             <SectionCard
               title="Price optimization hints"
-              description="Compare-at and discount posture — use alongside margin views on Finance."
+              description="Discount and compare-at hints"
               contentClassName={data.predictive.priceOptimizationHints.length === 0 ? undefined : 'p-0'}
             >
               {data.predictive.priceOptimizationHints.length === 0 ? (
@@ -4877,7 +4700,7 @@ export function AdminAnalyticsClient() {
                   {data.predictive.priceOptimizationHints.map((s) => (
                     <li key={s.productId} className="flex gap-3 px-5 py-4 first:pt-4 last:pb-4">
                       <div
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
+                        className={cn('flex h-9 w-9 shrink-0 items-center justify-center', analyticsIconWellMutedClass)}
                         aria-hidden
                       >
                         <Tag className="h-4 w-4" />
@@ -4894,10 +4717,10 @@ export function AdminAnalyticsClient() {
             </SectionCard>
           </div>
 
-          <div className="rounded-lg border border-border bg-muted/20 px-4 py-3">
+          <div className="rounded-2xl border border-border/70 bg-muted/30 px-4 py-3">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-3">
               <div
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
+                className={cn('flex h-9 w-9 shrink-0 items-center justify-center', analyticsIconWellMutedClass)}
                 aria-hidden
               >
                 <Layers2 className="h-4 w-4" />
@@ -4911,42 +4734,12 @@ export function AdminAnalyticsClient() {
         </TabsContent>
 
         <TabsContent value="reports" className="space-y-6 focus-visible:outline-none">
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-stretch">
-            <div className={analyticsIntroClass}>
-              <div
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
-                aria-hidden
-              >
-                <FileSpreadsheet className="h-5 w-5" />
-              </div>
-              <div className="min-w-0 space-y-3">
-                <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                    Reports &amp; exports
-                  </p>
-                  <p className="mt-1.5 text-sm leading-relaxed text-foreground/95">
-                    Export a full briefing of the current analytics dataset — every domain on this page, not a
-                    cropped tab. CSV and print both inherit{' '}
-                    <span className="font-medium text-foreground">Scope</span> filters: dates, vendor, and
-                    categories.
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <Badge variant="secondary" className="max-w-full gap-1 font-normal">
-                    <Clock className="h-3 w-3 shrink-0 opacity-70" aria-hidden />
-                    <span className="truncate">Data {lastUpdatedLabel || '—'}</span>
-                  </Badge>
-                  <Badge variant="secondary" className="max-w-full gap-1 font-normal">
-                    <Filter className="h-3 w-3 shrink-0 opacity-70" aria-hidden />
-                    <span className="truncate">{reportsScopeSummary.presetLabel}</span>
-                  </Badge>
-                </div>
-              </div>
-            </div>
-          </div>
+          <p className="text-sm text-muted-foreground">
+            CSV and print exports use the active scope filters (dates, vendor, categories).
+          </p>
 
           <div className="grid gap-4 lg:grid-cols-2 lg:items-stretch">
-            <div className={analyticsIntroClass}>
+            <div className={analyticsBriefingCardClass}>
               <div
                 className="hidden"
                 aria-hidden
@@ -4954,7 +4747,7 @@ export function AdminAnalyticsClient() {
               <div className="relative flex flex-col gap-4">
                 <div className="flex items-start gap-3">
                   <div
-                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
+                    className={cn('flex h-11 w-11 shrink-0 items-center justify-center', analyticsIconWellPrimaryClass)}
                     aria-hidden
                   >
                     <Download className="h-5 w-5" />
@@ -4968,7 +4761,7 @@ export function AdminAnalyticsClient() {
                   </div>
                 </div>
 
-                <div className="rounded-lg border border-border bg-muted/20 px-3 py-3">
+                <div className="rounded-2xl border border-border/70 bg-muted/30 px-3 py-3">
                   <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                     Active scope
                   </p>
@@ -5013,7 +4806,7 @@ export function AdminAnalyticsClient() {
                     ].map((line) => (
                       <li
                         key={line}
-                        className="flex gap-2 rounded-lg border border-border/50 bg-muted/25 px-2.5 py-2 text-xs leading-relaxed text-foreground/90 dark:bg-muted/15"
+                        className="flex gap-2 rounded-2xl border border-border/70 bg-muted/30 px-2.5 py-2 text-xs leading-relaxed text-foreground/90 dark:bg-muted/15"
                       >
                         <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
                         <span>{line}</span>
@@ -5039,10 +4832,10 @@ export function AdminAnalyticsClient() {
               </div>
             </div>
 
-            <div className="flex flex-col rounded-lg border border-border bg-card p-5">
+            <div className="flex flex-col rounded-2xl border border-border/70 bg-card shadow-[var(--admin-shadow-sm)] p-5">
               <div className="flex items-start gap-3">
                 <div
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
+                  className={cn('flex h-11 w-11 shrink-0 items-center justify-center', analyticsIconWellPrimaryClass)}
                   aria-hidden
                 >
                   <CalendarClock className="h-5 w-5" />
@@ -5065,9 +4858,9 @@ export function AdminAnalyticsClient() {
               </div>
 
               <ul className="mt-4 flex-1 space-y-3">
-                <li className="flex gap-3 rounded-lg border border-border/60 bg-background/70 px-3 py-3 dark:bg-background/30">
+                <li className="flex gap-3 rounded-2xl border border-border/70 bg-card px-3 py-3 shadow-[var(--admin-shadow-sm)]">
                   <div
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
+                    className={cn('flex h-9 w-9 shrink-0 items-center justify-center', analyticsIconWellMutedClass)}
                     aria-hidden
                   >
                     <Mail className="h-4 w-4" />
@@ -5079,9 +4872,9 @@ export function AdminAnalyticsClient() {
                     </p>
                   </div>
                 </li>
-                <li className="flex gap-3 rounded-lg border border-border/60 bg-background/70 px-3 py-3 dark:bg-background/30">
+                <li className="flex gap-3 rounded-2xl border border-border/70 bg-card px-3 py-3 shadow-[var(--admin-shadow-sm)]">
                   <div
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
+                    className={cn('flex h-9 w-9 shrink-0 items-center justify-center', analyticsIconWellMutedClass)}
                     aria-hidden
                   >
                     <BarChart3 className="h-4 w-4" />
@@ -5095,7 +4888,7 @@ export function AdminAnalyticsClient() {
                 </li>
               </ul>
 
-              <div className="mt-4 rounded-lg border border-dashed border-border/70 bg-muted/20 px-3 py-2.5">
+              <div className="mt-4 rounded-2xl border border-dashed border-border/80 bg-muted/30 px-3 py-2.5">
                 <p className="text-xs leading-relaxed text-muted-foreground">
                   <span className="font-medium text-foreground/90">Integration note:</span> wire a mail provider or
                   queue worker to call{' '}
@@ -5115,51 +4908,11 @@ export function AdminAnalyticsClient() {
         </TabsContent>
 
         <TabsContent value="visuals" className="space-y-6 focus-visible:outline-none">
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-stretch">
-            <div className={analyticsIntroClass}>
-              <div
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
-                aria-hidden
-              >
-                <Palette className="h-5 w-5" />
-              </div>
-              <div className="min-w-0 space-y-3">
-                <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                    Visuals &amp; patterns
-                  </p>
-                  <p className="mt-1.5 text-sm leading-relaxed text-foreground/95">
-                    Explore category comparisons and a weekday activity grid for the filtered period. Toggle comparison
-                    mode in <span className="font-medium text-foreground">Filters &amp; scope</span> to overlay a modeled
-                    baseline on category revenue.
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <Badge
-                    variant="secondary"
-                    className={cn(
-                      'max-w-full gap-1 font-normal',
-                      compareMode &&
-                        'border-sky-500/30 bg-sky-500/10 text-sky-950 dark:text-sky-100',
-                    )}
-                  >
-                    <LineChartIcon className="h-3 w-3 shrink-0 opacity-70" aria-hidden />
-                    <span className="truncate">Comparison {compareMode ? 'on' : 'off'}</span>
-                  </Badge>
-                  <Badge variant="secondary" className="max-w-full gap-1 font-normal">
-                    <Activity className="h-3 w-3 shrink-0 opacity-70" aria-hidden />
-                    <span className="truncate">Weekday heatmap</span>
-                  </Badge>
-                </div>
-              </div>
-            </div>
-          </div>
-
           <div className="flex flex-col gap-4">
             {!compareMode ? (
-              <div className="rounded-lg border border-dashed border-border bg-muted/20 px-6 py-10 text-center">
+              <div className="rounded-2xl border border-dashed border-border/80 bg-muted/30 px-6 py-10 text-center">
                 <div
-                  className="mx-auto flex h-12 w-12 items-center justify-center rounded-md bg-muted text-muted-foreground"
+                  className={cn('mx-auto flex h-12 w-12 items-center justify-center', analyticsIconWellLavenderClass)}
                   aria-hidden
                 >
                   <LineChartIcon className="h-6 w-6" />
@@ -5175,7 +4928,7 @@ export function AdminAnalyticsClient() {
                 </Button>
               </div>
             ) : categoryCompareData.length === 0 ? (
-              <div className="rounded-lg border border-dashed border-border bg-muted/20 px-6 py-12 text-center">
+              <div className="rounded-2xl border border-dashed border-border/80 bg-muted/30 px-6 py-12 text-center">
                 <BarChart3 className="mx-auto h-9 w-9 text-muted-foreground/70" aria-hidden />
                 <p className="mt-3 text-sm font-medium text-foreground">No categories to compare</p>
                 <p className="mt-1 text-sm text-muted-foreground">
@@ -5183,11 +4936,11 @@ export function AdminAnalyticsClient() {
                 </p>
               </div>
             ) : (
-              <div className="overflow-hidden rounded-lg border border-border bg-card">
+              <div className="overflow-hidden rounded-2xl border border-border/70 bg-card shadow-[var(--admin-shadow-sm)]">
                 <div className="border-b border-border px-5 py-3.5">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                      <h3 className="text-sm font-semibold tracking-tight text-foreground">
+                      <h3 className="text-sm font-semibold tracking-tight text-[var(--admin-navy)]">
                         Category revenue — current vs. baseline
                       </h3>
                       <p className="mt-1 max-w-2xl text-xs leading-relaxed text-muted-foreground">
@@ -5246,16 +4999,15 @@ export function AdminAnalyticsClient() {
               </div>
             )}
 
-            <div className="overflow-hidden rounded-lg border border-border bg-card">
+            <div className="overflow-hidden rounded-2xl border border-border/70 bg-card shadow-[var(--admin-shadow-sm)]">
               <div className="border-b border-border px-5 py-3.5">
-                <h3 className="text-sm font-semibold tracking-tight text-foreground">Weekday activity</h3>
+                <h3 className="text-sm font-semibold tracking-tight text-[var(--admin-navy)]">Weekday activity</h3>
                 <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                  Product orders (P) and service bookings (S) summed by weekday in the selected window — height and color
-                  reflect relative volume.
+                  P orders · S bookings by weekday
                 </p>
               </div>
               <div className="space-y-4 p-4 sm:p-5">
-                <div className="flex flex-col gap-3 rounded-lg border border-border/50 bg-muted/20 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-col gap-3 rounded-2xl border border-border/70 bg-muted/30 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex items-center gap-2 text-xs text-muted-foreground">
                     <span
                       className="h-2 w-20 shrink-0 rounded-full bg-muted-foreground/40"
@@ -5278,15 +5030,19 @@ export function AdminAnalyticsClient() {
                         <div
                           title={`${h.weekday}: ${h.productOrders} product orders, ${h.serviceBookings} service bookings`}
                           className={cn(
-                            'flex h-16 w-full max-w-[6rem] flex-col justify-end rounded-lg border border-border p-2 text-[10px] font-medium text-white transition-transform sm:h-[5.25rem]',
-                            isPeak && 'ring-2 ring-emerald-400/90 ring-offset-2 ring-offset-background sm:scale-[1.02]',
+                            'flex h-16 w-full max-w-[6rem] flex-col justify-end rounded-xl border p-2 text-[10px] font-medium transition-transform sm:h-[5.25rem]',
+                            isPeak && 'ring-2 ring-primary/50 ring-offset-2 ring-offset-background sm:scale-[1.02]',
+                            intensity < 0.15
+                              ? 'border-border/70 bg-muted text-muted-foreground'
+                              : intensity < 0.4
+                                ? 'border-primary/25 bg-primary/20 text-[oklch(0.32_0.06_162)]'
+                                : intensity < 0.7
+                                  ? 'border-primary/35 bg-primary/45 text-primary-foreground'
+                                  : 'border-primary/50 bg-primary text-primary-foreground',
                           )}
-                          style={{
-                            background: `linear-gradient(to top, rgb(59 130 246 / ${0.28 + intensity * 0.72}), rgb(16 185 129 / ${0.22 + intensity * 0.58}))`,
-                          }}
                         >
-                          <span className="text-[11px] font-semibold tracking-tight drop-shadow-sm">{h.weekday}</span>
-                          <span className="mt-1 drop-shadow-sm">
+                          <span className="text-[11px] font-semibold tracking-tight">{h.weekday}</span>
+                          <span className="mt-1">
                             P{h.productOrders} · S{h.serviceBookings}
                           </span>
                         </div>
@@ -5296,7 +5052,7 @@ export function AdminAnalyticsClient() {
                 </div>
 
                 {heatmapPeakDay && heatmapPeakDay.productOrders + heatmapPeakDay.serviceBookings > 0 ? (
-                  <p className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-muted/20 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
+                  <p className="flex flex-wrap items-center gap-2 rounded-2xl border border-border/70 bg-muted/30 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
                     <TrendingUp className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden />
                     <span>
                       <span className="font-medium text-foreground">Busiest day:</span> {heatmapPeakDay.weekday} (
@@ -5304,7 +5060,7 @@ export function AdminAnalyticsClient() {
                     </span>
                   </p>
                 ) : (
-                  <p className="rounded-lg border border-border/50 bg-muted/15 px-3 py-2 text-xs text-muted-foreground">
+                  <p className="rounded-2xl border border-border/70 bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
                     No product or service activity in this window for the heatmap.
                   </p>
                 )}
@@ -5314,71 +5070,13 @@ export function AdminAnalyticsClient() {
         </TabsContent>
 
         <TabsContent value="alerts" className="space-y-6 focus-visible:outline-none">
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-stretch">
-            <div className={analyticsIntroClass}>
-              <div
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
-                aria-hidden
-              >
-                <Bell className="h-5 w-5" />
-              </div>
-              <div className="min-w-0 space-y-3">
-                <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                    Automated alerts
-                  </p>
-                  <p className="mt-1.5 text-sm leading-relaxed text-foreground/95">
-                    Rule-based flags for the current filters — revenue stress, payments, cancellations, and catalog
-                    nudges. Severity helps you triage before wiring notifications.
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <Badge variant="secondary" className="max-w-full gap-1 font-normal">
-                    <ClipboardList className="h-3 w-3 shrink-0 opacity-70" aria-hidden />
-                    <span className="truncate">
-                      {alertStats.total} active
-                      {alertStats.total === 1 ? ' alert' : ' alerts'}
-                    </span>
-                  </Badge>
-                  {alertStats.critical > 0 ? (
-                    <Badge
-                      variant="secondary"
-                      className="max-w-full gap-1 border border-rose-500/30 bg-rose-500/10 font-normal text-rose-950 dark:text-rose-100"
-                    >
-                      <AlertTriangle className="h-3 w-3 shrink-0" aria-hidden />
-                      {alertStats.critical} critical
-                    </Badge>
-                  ) : null}
-                  {alertStats.warning > 0 ? (
-                    <Badge
-                      variant="secondary"
-                      className="max-w-full gap-1 border border-amber-500/30 bg-amber-500/10 font-normal text-amber-950 dark:text-amber-100"
-                    >
-                      <AlertTriangle className="h-3 w-3 shrink-0" aria-hidden />
-                      {alertStats.warning} warning
-                    </Badge>
-                  ) : null}
-                  {alertStats.info > 0 ? (
-                    <Badge
-                      variant="secondary"
-                      className="max-w-full gap-1 border border-sky-500/25 bg-sky-500/8 font-normal text-sky-950 dark:text-sky-100"
-                    >
-                      <Info className="h-3 w-3 shrink-0" aria-hidden />
-                      {alertStats.info} info
-                    </Badge>
-                  ) : null}
-                </div>
-              </div>
-            </div>
-          </div>
-
           {sortedAlerts.length === 0 ? (
-            <div className="rounded-lg border border-dashed border-border bg-muted/20 px-6 py-14 text-center">
+            <div className="rounded-2xl border border-dashed border-border/80 bg-muted/30 px-6 py-14 text-center">
               <div
-                className="mx-auto flex h-12 w-12 items-center justify-center rounded-lg bg-muted text-muted-foreground"
-                aria-hidden
-              >
-                <CheckCircle2 className="h-7 w-7" />
+                  className={cn('mx-auto flex h-12 w-12 items-center justify-center', analyticsIconWellMintClass)}
+                  aria-hidden
+                >
+                  <CheckCircle2 className="h-7 w-7" />
               </div>
               <h2 className="mt-5 text-base font-semibold tracking-tight text-foreground">All clear</h2>
               <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
@@ -5395,7 +5093,8 @@ export function AdminAnalyticsClient() {
                   <li
                     key={`${a.title}-${i}`}
                     className={cn(
-                      'relative overflow-hidden rounded-lg border border-border bg-card text-sm transition-colors',
+                      analyticsSoftCardHoverClass,
+                      'relative overflow-hidden text-sm hover:bg-muted/15',
                       'before:absolute before:top-0 before:bottom-0 before:left-0 before:w-[3px]',
                       a.severity === 'critical' && 'before:bg-rose-500',
                       a.severity === 'warning' && 'before:bg-amber-500',
@@ -5404,7 +5103,10 @@ export function AdminAnalyticsClient() {
                   >
                     <div className="flex gap-4 p-4 pl-5">
                       <span
-                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
+                        className={cn(
+                          'flex h-11 w-11 shrink-0 items-center justify-center',
+                          a.severity === 'info' ? analyticsIconWellLavenderClass : analyticsIconWellCoralClass,
+                        )}
                         aria-hidden
                       >
                         <Icon className="h-5 w-5" />
@@ -5436,10 +5138,10 @@ export function AdminAnalyticsClient() {
             </ul>
           )}
 
-          <div className="rounded-lg border border-border bg-muted/20 px-4 py-3">
+          <div className="rounded-2xl border border-border/70 bg-muted/30 px-4 py-3">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-3">
               <div
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
+                className={cn('flex h-9 w-9 shrink-0 items-center justify-center', analyticsIconWellMutedClass)}
                 aria-hidden
               >
                 <Megaphone className="h-4 w-4" />

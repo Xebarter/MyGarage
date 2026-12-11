@@ -252,7 +252,7 @@ export default function AdminMessagesPage() {
     <AdminPage>
       <AdminPageHeader
         title="Messages"
-        description="Inquiries submitted from the Contact us form."
+        description="Inbox."
         actions={
           <Button
             type="button"
@@ -299,7 +299,7 @@ export default function AdminMessagesPage() {
         ) : items.length === 0 ? (
           <AdminEmpty
             title="No messages yet"
-            description="New submissions from /contact-us will show up here."
+            description="No messages yet."
             icon={MessageSquare}
           />
         ) : (
@@ -403,7 +403,7 @@ export default function AdminMessagesPage() {
                   <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                     Message
                   </p>
-                  <p className="whitespace-pre-wrap rounded-lg border border-border bg-muted/30 px-3 py-3 text-sm leading-6 text-foreground">
+                  <p className="whitespace-pre-wrap rounded-2xl border border-border/70 bg-muted/30 px-3 py-3 text-sm leading-6 text-foreground">
                     {active.message}
                   </p>
                 </div>

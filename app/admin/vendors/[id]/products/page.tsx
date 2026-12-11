@@ -72,7 +72,7 @@ export default function VendorProductsPage() {
     <div className="space-y-6">
       <AdminPageHeader
         title={`${vendor?.name ?? 'Vendor'} — Products`}
-        description="All products currently assigned to this vendor."
+        description="Assigned products."
       />
 
       {error ? (

@@ -7,12 +7,12 @@ export default function InventoryPage() {
     <AdminPage>
       <AdminPageHeader
         title="Inventory"
-        description="Stock monitoring is not part of this console."
+        description="Use Products for listings."
       />
       <AdminSection>
         <AdminEmpty
           title="Inventory monitoring removed"
-          description="Use Products to manage listings and pricing. No stock alerts or stock-based availability checks are active."
+          description="No stock alerts yet."
           action={
             <Button asChild size="sm">
               <Link href="/admin/products">Open products</Link>

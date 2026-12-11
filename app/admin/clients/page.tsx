@@ -353,7 +353,7 @@ export default function AdminClientsPage() {
     <AdminPage>
       <AdminPageHeader
         title="Clients"
-        description="Product buyers and service clients in one directory — search, segment by behavior, then open the drawer for full history and profile edits."
+        description="Buyers and clients."
         actions={
           <Button
             type="button"
@@ -373,31 +373,37 @@ export default function AdminClientsPage() {
       <AdminKpiGrid cols={5} className="xl:grid-cols-6">
         <AdminKpi
           className="sm:col-span-2 xl:col-span-2"
-          label="Product revenue (loaded)"
+          label="Revenue"
           value={formatUgx(metrics.spent)}
-          sub="Sum of totalSpent in current result set"
+          sub="Loaded results"
           icon={CreditCard}
+          tone="primary"
         />
         <AdminKpi
           label="Open jobs"
           value={String(metrics.openJobs)}
-          sub="Service requests in flight"
+          sub="In flight"
           icon={Clock3}
+          tone="orange"
         />
-        <AdminKpi label="Product only" value={String(metrics.product)} sub={`${metrics.total} in view`} icon={ShoppingBag} />
-        <AdminKpi label="Service only" value={String(metrics.service)} icon={Wrench} />
         <AdminKpi
-          label="Mixed / inactive"
+          label="Product"
+          value={String(metrics.product)}
+          sub={`${metrics.total} in view`}
+          icon={ShoppingBag}
+          tone="turquoise"
+        />
+        <AdminKpi label="Service" value={String(metrics.service)} icon={Wrench} tone="lavender" />
+        <AdminKpi
+          label="Mixed · idle"
           value={`${metrics.mixed} · ${metrics.inactive}`}
-          sub="Cross-channel · no activity"
+          sub="Mixed · inactive"
           icon={Filter}
+          tone="muted"
         />
       </AdminKpiGrid>
 
-      <AdminSection
-        title="Search & sort"
-        description="Debounced server query. Sort applies within the selected segment tab below."
-      >
+      <AdminSection title="Search">
           <div className="grid gap-4 lg:grid-cols-12">
             <div className="space-y-2 lg:col-span-6">
               <Label htmlFor="clients-search" className="text-xs font-medium text-muted-foreground">
@@ -469,34 +475,34 @@ export default function AdminClientsPage() {
 
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as typeof activeTab)}>
         <div className="no-print -mx-1 overflow-x-auto pb-2 [scrollbar-width:thin]">
-          <TabsList className="inline-flex h-auto min-h-11 w-max max-w-none flex-nowrap justify-start gap-1 rounded-lg border border-border bg-muted/40 p-1 md:flex-wrap md:justify-start">
+          <TabsList className="inline-flex h-auto min-h-11 w-max max-w-none flex-nowrap justify-start gap-1 rounded-2xl border border-border/70 bg-muted/40 p-1 md:flex-wrap md:justify-start">
             <TabsTrigger
               value="all"
-              className="shrink-0 rounded-md px-3 py-1.5 text-[13px] font-medium shadow-none transition-colors data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm data-[state=active]:ring-1 data-[state=active]:ring-border sm:text-sm"
+              className="shrink-0 rounded-xl px-3 py-1.5 text-[13px] font-medium shadow-none transition-colors data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-[var(--admin-shadow-sm)] sm:text-sm"
             >
               All
             </TabsTrigger>
             <TabsTrigger
               value="product"
-              className="shrink-0 rounded-md px-3 py-1.5 text-[13px] font-medium shadow-none transition-colors data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm data-[state=active]:ring-1 data-[state=active]:ring-border sm:text-sm"
+              className="shrink-0 rounded-xl px-3 py-1.5 text-[13px] font-medium shadow-none transition-colors data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-[var(--admin-shadow-sm)] sm:text-sm"
             >
               Product
             </TabsTrigger>
             <TabsTrigger
               value="service"
-              className="shrink-0 rounded-md px-3 py-1.5 text-[13px] font-medium shadow-none transition-colors data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm data-[state=active]:ring-1 data-[state=active]:ring-border sm:text-sm"
+              className="shrink-0 rounded-xl px-3 py-1.5 text-[13px] font-medium shadow-none transition-colors data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-[var(--admin-shadow-sm)] sm:text-sm"
             >
               Service
             </TabsTrigger>
             <TabsTrigger
               value="mixed"
-              className="shrink-0 rounded-md px-3 py-1.5 text-[13px] font-medium shadow-none transition-colors data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm data-[state=active]:ring-1 data-[state=active]:ring-border sm:text-sm"
+              className="shrink-0 rounded-xl px-3 py-1.5 text-[13px] font-medium shadow-none transition-colors data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-[var(--admin-shadow-sm)] sm:text-sm"
             >
               Mixed
             </TabsTrigger>
             <TabsTrigger
               value="inactive"
-              className="shrink-0 rounded-md px-3 py-1.5 text-[13px] font-medium shadow-none transition-colors data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm data-[state=active]:ring-1 data-[state=active]:ring-border sm:text-sm"
+              className="shrink-0 rounded-xl px-3 py-1.5 text-[13px] font-medium shadow-none transition-colors data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-[var(--admin-shadow-sm)] sm:text-sm"
             >
               Inactive
             </TabsTrigger>
@@ -515,7 +521,7 @@ export default function AdminClientsPage() {
                 <AdminEmpty
                   icon={Users}
                   title="No clients found"
-                  description="Try another search or clear filters."
+                  description="Try another search."
                   action={
                     <Button
                       type="button"
@@ -567,7 +573,7 @@ export default function AdminClientsPage() {
                         <AdminEmpty
                           icon={Users}
                           title="No clients found"
-                          description="Try a different search term or clear filters."
+                          description="Try another search."
                           action={
                             <Button
                               type="button"
@@ -724,7 +730,7 @@ export default function AdminClientsPage() {
                   Loading orders, services, and activity…
                 </div>
               ) : null}
-              <div className="rounded-lg border border-border bg-card p-4">
+              <div className="rounded-2xl border border-border/70 bg-card shadow-[var(--admin-shadow-sm)] p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="truncate text-lg font-semibold text-foreground">{detail.customer.name}</p>
@@ -768,21 +774,21 @@ export default function AdminClientsPage() {
                   ) : null}
                 </div>
                 <div className="mt-3 grid grid-cols-2 gap-2">
-                  <div className="rounded-md border border-border/70 bg-background px-3 py-2">
+                  <div className="rounded-xl border border-border/70 bg-background px-3 py-2">
                     <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Product orders</p>
                     <div className="mt-1 flex items-center gap-1">
                       <ShoppingBag className="h-3 w-3 text-muted-foreground" />
                       <p className="text-sm font-medium text-foreground">{detail.customer.totalOrders}</p>
                     </div>
                   </div>
-                  <div className="rounded-md border border-border/70 bg-background px-3 py-2">
+                  <div className="rounded-xl border border-border/70 bg-background px-3 py-2">
                     <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Total spent (products)</p>
                     <div className="mt-1 flex items-center gap-1">
                       <CreditCard className="h-3 w-3 text-muted-foreground" />
                       <p className="text-sm font-medium text-foreground">{formatUgx(detail.customer.totalSpent)}</p>
                     </div>
                   </div>
-                  <div className="rounded-md border border-border/70 bg-background px-3 py-2">
+                  <div className="rounded-xl border border-border/70 bg-background px-3 py-2">
                     <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Service requests</p>
                     <div className="mt-1 flex items-center gap-1">
                       <Wrench className="h-3 w-3 text-muted-foreground" />
@@ -793,14 +799,14 @@ export default function AdminClientsPage() {
                       </p>
                     </div>
                   </div>
-                  <div className="rounded-md border border-border/70 bg-background px-3 py-2">
+                  <div className="rounded-xl border border-border/70 bg-background px-3 py-2">
                     <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Joined</p>
                     <p className="mt-1 text-sm font-medium text-foreground">{formatDate(detail.customer.createdAt)}</p>
                   </div>
                 </div>
               </div>
 
-              <div className="rounded-lg border border-border bg-card p-4">
+              <div className="rounded-2xl border border-border/70 bg-card shadow-[var(--admin-shadow-sm)] p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Client profile</p>
@@ -881,10 +887,10 @@ export default function AdminClientsPage() {
                 </TabsList>
 
                 <TabsContent value="overview" className="mt-3">
-                  <div className="rounded-lg border border-border bg-card p-4">
+                  <div className="rounded-2xl border border-border/70 bg-card shadow-[var(--admin-shadow-sm)] p-4">
                     <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Quick summary</p>
                     <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                      <div className="rounded-lg border border-border/70 bg-background px-3 py-2">
+                      <div className="rounded-xl border border-border/70 bg-background px-3 py-2">
                         <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Service requests</p>
                         <p className="mt-1 text-sm font-medium text-foreground">
                           {detailLoading && listRowSummary
@@ -892,7 +898,7 @@ export default function AdminClientsPage() {
                             : detail.serviceRequests.length}
                         </p>
                       </div>
-                      <div className="rounded-lg border border-border/70 bg-background px-3 py-2">
+                      <div className="rounded-xl border border-border/70 bg-background px-3 py-2">
                         <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Open jobs</p>
                         <p className="mt-1 text-sm font-medium text-foreground">
                           {detailLoading && listRowSummary
@@ -900,13 +906,13 @@ export default function AdminClientsPage() {
                             : detail.serviceRequests.filter((r) => ['pending', 'matched', 'in_progress'].includes(r.status)).length}
                         </p>
                       </div>
-                      <div className="rounded-lg border border-border/70 bg-background px-3 py-2">
+                      <div className="rounded-xl border border-border/70 bg-background px-3 py-2">
                         <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Orders</p>
                         <p className="mt-1 text-sm font-medium text-foreground">
                           {detailLoading ? detail.customer.totalOrders : detail.orders.length}
                         </p>
                       </div>
-                      <div className="rounded-lg border border-border/70 bg-background px-3 py-2">
+                      <div className="rounded-xl border border-border/70 bg-background px-3 py-2">
                         <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Payments</p>
                         <p className="mt-1 text-sm font-medium text-foreground">
                           {detailLoading ? '—' : detail.payments.length}
@@ -918,7 +924,7 @@ export default function AdminClientsPage() {
 
                 <TabsContent value="activity" className="mt-3">
                   <div className="grid gap-3 sm:grid-cols-2">
-                    <div className="rounded-lg border border-border bg-card p-4">
+                    <div className="rounded-2xl border border-border/70 bg-card shadow-[var(--admin-shadow-sm)] p-4">
                       <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Service activity</p>
                       <div className="mt-3 space-y-2">
                         {detailLoading ? (
@@ -929,7 +935,7 @@ export default function AdminClientsPage() {
                         ) : (
                           <>
                             {detail.serviceRequests.slice(0, 8).map((r) => (
-                              <div key={r.id} className="rounded-lg border border-border/70 bg-background px-3 py-2">
+                              <div key={r.id} className="rounded-xl border border-border/70 bg-background px-3 py-2">
                                 <div className="flex items-center justify-between gap-2">
                                   <p className="truncate text-sm font-medium text-foreground" title={r.service}>{r.service}</p>
                                   <Badge variant="secondary" className="text-xs">{r.status}</Badge>
@@ -945,7 +951,7 @@ export default function AdminClientsPage() {
                       </div>
                     </div>
 
-                    <div className="rounded-lg border border-border bg-card p-4">
+                    <div className="rounded-2xl border border-border/70 bg-card shadow-[var(--admin-shadow-sm)] p-4">
                       <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Recent orders</p>
                       <div className="mt-3 space-y-2">
                         {detailLoading ? (
@@ -956,7 +962,7 @@ export default function AdminClientsPage() {
                         ) : (
                           <>
                             {detail.orders.slice(0, 8).map((o) => (
-                              <div key={o.id} className="rounded-lg border border-border/70 bg-background px-3 py-2">
+                              <div key={o.id} className="rounded-xl border border-border/70 bg-background px-3 py-2">
                                 <div className="flex items-center justify-between gap-2">
                                   <p className="text-sm font-medium text-foreground">#{o.id.slice(0, 8)}</p>
                                   <p className="text-sm font-semibold text-foreground tabular-nums">{formatUgx(o.total)}</p>
@@ -977,34 +983,34 @@ export default function AdminClientsPage() {
                 </TabsContent>
 
                 <TabsContent value="ops" className="mt-3">
-                  <div className="rounded-lg border border-border bg-card p-4">
+                  <div className="rounded-2xl border border-border/70 bg-card shadow-[var(--admin-shadow-sm)] p-4">
                     <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Operational data</p>
                     <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                      <div className="rounded-lg border border-border/70 bg-background px-3 py-2">
+                      <div className="rounded-xl border border-border/70 bg-background px-3 py-2">
                         <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Addresses</p>
                         <p className="mt-1 text-sm font-medium text-foreground">
                           {detailLoading ? '…' : detail.addresses.length}
                         </p>
                       </div>
-                      <div className="rounded-lg border border-border/70 bg-background px-3 py-2">
+                      <div className="rounded-xl border border-border/70 bg-background px-3 py-2">
                         <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Wishlist items</p>
                         <p className="mt-1 text-sm font-medium text-foreground">
                           {detailLoading ? '…' : detail.wishlist.length}
                         </p>
                       </div>
-                      <div className="rounded-lg border border-border/70 bg-background px-3 py-2">
+                      <div className="rounded-xl border border-border/70 bg-background px-3 py-2">
                         <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Support tickets</p>
                         <p className="mt-1 text-sm font-medium text-foreground">
                           {detailLoading ? '…' : detail.supportTickets.length}
                         </p>
                       </div>
-                      <div className="rounded-lg border border-border/70 bg-background px-3 py-2">
+                      <div className="rounded-xl border border-border/70 bg-background px-3 py-2">
                         <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Provider ratings</p>
                         <p className="mt-1 text-sm font-medium text-foreground">
                           {detailLoading ? '…' : detail.ratings.length}
                         </p>
                       </div>
-                      <div className="rounded-lg border border-border/70 bg-background px-3 py-2 sm:col-span-2">
+                      <div className="rounded-xl border border-border/70 bg-background px-3 py-2 sm:col-span-2">
                         <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Payments (in app)</p>
                         <p className="mt-1 text-sm font-medium text-foreground">
                           {detailLoading ? '…' : detail.payments.length}

@@ -22,15 +22,22 @@ export function AdminSection({
   const hasHeader = Boolean(title || description || action);
 
   return (
-    <section className={cn('overflow-hidden rounded-lg border border-border bg-card', className)}>
+    <section
+      className={cn(
+        'overflow-hidden rounded-2xl border border-border/70 bg-card shadow-[var(--admin-shadow-sm)]',
+        className,
+      )}
+    >
       {hasHeader ? (
-        <div className="flex items-start justify-between gap-4 border-b border-border px-4 py-3.5 sm:px-5">
+        <div className="flex items-start justify-between gap-4 border-b border-border/60 px-4 py-3.5 sm:px-5">
           <div className="min-w-0">
             {title ? (
-              <h2 className="text-[14px] font-semibold tracking-tight text-foreground">{title}</h2>
+              <h2 className="text-[14px] font-semibold tracking-tight text-[var(--admin-navy)]">{title}</h2>
             ) : null}
             {description ? (
-              <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{description}</p>
+              <p className="mt-0.5 hidden text-xs text-muted-foreground sm:line-clamp-1 sm:block">
+                {description}
+              </p>
             ) : null}
           </div>
           {action ? <div className="shrink-0">{action}</div> : null}
