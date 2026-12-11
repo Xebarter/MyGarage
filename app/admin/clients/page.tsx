@@ -469,34 +469,34 @@ export default function AdminClientsPage() {
 
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as typeof activeTab)}>
         <div className="no-print -mx-1 overflow-x-auto pb-2 [scrollbar-width:thin]">
-          <TabsList className="inline-flex h-auto min-h-11 w-max max-w-none flex-nowrap justify-start gap-1 rounded-xl border border-border/60 bg-muted/45 p-1.5 shadow-inner md:flex-wrap md:justify-start">
+          <TabsList className="inline-flex h-auto min-h-11 w-max max-w-none flex-nowrap justify-start gap-1 rounded-lg border border-border bg-muted/40 p-1 md:flex-wrap md:justify-start">
             <TabsTrigger
               value="all"
-              className="shrink-0 rounded-lg px-3.5 py-2 text-xs font-medium shadow-none transition-all data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm sm:text-sm"
+              className="shrink-0 rounded-md px-3 py-1.5 text-[13px] font-medium shadow-none transition-colors data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm data-[state=active]:ring-1 data-[state=active]:ring-border sm:text-sm"
             >
               All
             </TabsTrigger>
             <TabsTrigger
               value="product"
-              className="shrink-0 rounded-lg px-3.5 py-2 text-xs font-medium shadow-none transition-all data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm sm:text-sm"
+              className="shrink-0 rounded-md px-3 py-1.5 text-[13px] font-medium shadow-none transition-colors data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm data-[state=active]:ring-1 data-[state=active]:ring-border sm:text-sm"
             >
               Product
             </TabsTrigger>
             <TabsTrigger
               value="service"
-              className="shrink-0 rounded-lg px-3.5 py-2 text-xs font-medium shadow-none transition-all data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm sm:text-sm"
+              className="shrink-0 rounded-md px-3 py-1.5 text-[13px] font-medium shadow-none transition-colors data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm data-[state=active]:ring-1 data-[state=active]:ring-border sm:text-sm"
             >
               Service
             </TabsTrigger>
             <TabsTrigger
               value="mixed"
-              className="shrink-0 rounded-lg px-3.5 py-2 text-xs font-medium shadow-none transition-all data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm sm:text-sm"
+              className="shrink-0 rounded-md px-3 py-1.5 text-[13px] font-medium shadow-none transition-colors data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm data-[state=active]:ring-1 data-[state=active]:ring-border sm:text-sm"
             >
               Mixed
             </TabsTrigger>
             <TabsTrigger
               value="inactive"
-              className="shrink-0 rounded-lg px-3.5 py-2 text-xs font-medium shadow-none transition-all data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm sm:text-sm"
+              className="shrink-0 rounded-md px-3 py-1.5 text-[13px] font-medium shadow-none transition-colors data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-sm data-[state=active]:ring-1 data-[state=active]:ring-border sm:text-sm"
             >
               Inactive
             </TabsTrigger>
@@ -702,9 +702,9 @@ export default function AdminClientsPage() {
             </div>
           ) : detailLoading && !detail ? (
             <div className="space-y-4 py-2">
-              <Skeleton className="h-24 w-full rounded-xl" />
-              <Skeleton className="h-40 w-full rounded-xl" />
-              <Skeleton className="h-32 w-full rounded-xl" />
+              <Skeleton className="h-24 w-full rounded-lg" />
+              <Skeleton className="h-40 w-full rounded-lg" />
+              <Skeleton className="h-32 w-full rounded-lg" />
               <p className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
                 <Loader2 className="h-4 w-4 animate-spin" /> Loading client…
               </p>
@@ -724,7 +724,7 @@ export default function AdminClientsPage() {
                   Loading orders, services, and activity…
                 </div>
               ) : null}
-              <div className="rounded-xl border border-border bg-card p-4">
+              <div className="rounded-lg border border-border bg-card p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="truncate text-lg font-semibold text-foreground">{detail.customer.name}</p>
@@ -800,7 +800,7 @@ export default function AdminClientsPage() {
                 </div>
               </div>
 
-              <div className="rounded-xl border border-border bg-card p-4">
+              <div className="rounded-lg border border-border bg-card p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Client profile</p>
@@ -881,7 +881,7 @@ export default function AdminClientsPage() {
                 </TabsList>
 
                 <TabsContent value="overview" className="mt-3">
-                  <div className="rounded-xl border border-border bg-card p-4">
+                  <div className="rounded-lg border border-border bg-card p-4">
                     <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Quick summary</p>
                     <div className="mt-3 grid gap-2 sm:grid-cols-2">
                       <div className="rounded-lg border border-border/70 bg-background px-3 py-2">
@@ -918,7 +918,7 @@ export default function AdminClientsPage() {
 
                 <TabsContent value="activity" className="mt-3">
                   <div className="grid gap-3 sm:grid-cols-2">
-                    <div className="rounded-xl border border-border bg-card p-4">
+                    <div className="rounded-lg border border-border bg-card p-4">
                       <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Service activity</p>
                       <div className="mt-3 space-y-2">
                         {detailLoading ? (
@@ -945,7 +945,7 @@ export default function AdminClientsPage() {
                       </div>
                     </div>
 
-                    <div className="rounded-xl border border-border bg-card p-4">
+                    <div className="rounded-lg border border-border bg-card p-4">
                       <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Recent orders</p>
                       <div className="mt-3 space-y-2">
                         {detailLoading ? (
@@ -977,7 +977,7 @@ export default function AdminClientsPage() {
                 </TabsContent>
 
                 <TabsContent value="ops" className="mt-3">
-                  <div className="rounded-xl border border-border bg-card p-4">
+                  <div className="rounded-lg border border-border bg-card p-4">
                     <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Operational data</p>
                     <div className="mt-3 grid gap-2 sm:grid-cols-2">
                       <div className="rounded-lg border border-border/70 bg-background px-3 py-2">

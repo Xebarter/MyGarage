@@ -634,7 +634,7 @@ export default function AdminPricingPage() {
 
       {dirtyKeys.size > 0 ? (
         <div className="pointer-events-none fixed inset-x-0 bottom-4 z-20 px-4 md:left-[16.5rem] md:px-8">
-          <div className="pointer-events-auto mx-auto flex max-w-[1400px] flex-col gap-3 rounded-lg border border-border bg-background/95 px-4 py-3 shadow-sm backdrop-blur sm:flex-row sm:items-center sm:justify-between">
+          <div className="pointer-events-auto mx-auto flex max-w-[1400px] flex-col gap-3 rounded-lg border border-border bg-background/95 px-4 py-3 backdrop-blur sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="text-sm font-semibold text-foreground">
                 {dirtyKeys.size} unsaved {dirtyKeys.size === 1 ? 'change' : 'changes'}

@@ -368,7 +368,7 @@ function NoSalesListingsExplorer({
   if (items.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
-        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+        <div className="flex h-12 w-12 items-center justify-center rounded-md bg-muted text-muted-foreground">
           <Package className="h-6 w-6" aria-hidden />
         </div>
         <p className="mt-4 text-sm font-semibold text-foreground">All tracked listings moved</p>
@@ -382,15 +382,15 @@ function NoSalesListingsExplorer({
   return (
     <div className="space-y-5">
       <div className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-xl border border-border/60 bg-muted/20 px-4 py-3">
+        <div className="rounded-lg border border-border bg-muted/20 px-4 py-3">
           <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Idle SKUs</p>
           <p className="mt-1 text-xl font-semibold tabular-nums tracking-tight">{items.length}</p>
         </div>
-        <div className="rounded-xl border border-border/60 bg-muted/20 px-4 py-3">
+        <div className="rounded-lg border border-border bg-muted/20 px-4 py-3">
           <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Categories</p>
           <p className="mt-1 text-xl font-semibold tabular-nums tracking-tight">{categoryCounts.length}</p>
         </div>
-        <div className="rounded-xl border border-border/60 bg-muted/20 px-4 py-3">
+        <div className="rounded-lg border border-border bg-muted/20 px-4 py-3">
           <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Priced in view</p>
           <p className="mt-1 text-xl font-semibold tabular-nums tracking-tight">
             {pricedInView}
@@ -434,7 +434,7 @@ function NoSalesListingsExplorer({
           <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
             Filter by category
           </p>
-          <ul className="max-h-[min(16rem,42vh)] min-h-[180px] divide-y divide-border/50 overflow-y-auto overscroll-contain rounded-xl border border-border/60 [scrollbar-width:thin]">
+          <ul className="max-h-[min(16rem,42vh)] min-h-[180px] divide-y divide-border/50 overflow-y-auto overscroll-contain rounded-lg border border-border [scrollbar-width:thin]">
             {categoryCounts.map(([cat, n]) => {
               const active = categoryFilter === cat;
               const share = items.length > 0 ? Math.round((n / items.length) * 100) : 0;
@@ -467,7 +467,7 @@ function NoSalesListingsExplorer({
             aria-hidden
           />
           <Input
-            className="h-10 rounded-xl pl-9"
+            className="h-10 pl-9"
             placeholder="Search product, ID, or category"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -478,7 +478,7 @@ function NoSalesListingsExplorer({
           value={sortBy}
           onValueChange={(v) => setSortBy(v === 'name' || v === 'price' ? v : 'category')}
         >
-          <SelectTrigger className="h-10 w-full rounded-xl sm:w-[210px]">
+          <SelectTrigger className="h-10 w-full sm:w-[210px]">
             <SelectValue placeholder="Sort" />
           </SelectTrigger>
           <SelectContent>
@@ -495,7 +495,7 @@ function NoSalesListingsExplorer({
       </div>
 
       {filteredSorted.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-border/70 px-6 py-12 text-center">
+        <div className="rounded-lg border border-dashed border-border bg-muted/20 px-6 py-12 text-center">
           <p className="text-sm font-medium text-foreground">No listings match these filters</p>
           <p className="mt-1 text-xs text-muted-foreground">Clear search or pick another category.</p>
           <Button type="button" variant="secondary" size="sm" className="mt-4" onClick={clearFilters}>
@@ -640,7 +640,7 @@ function VendorAnalyticsSection({
         <div className={cn(analyticsIntroClass, 'flex-col sm:flex-row sm:items-center sm:justify-between sm:p-5')}>
           <div className="flex gap-4">
             <div
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-violet-500/15 text-violet-600 dark:text-violet-400"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
               aria-hidden
             >
               <Store className="h-5 w-5" />
@@ -655,7 +655,7 @@ function VendorAnalyticsSection({
               </p>
             </div>
           </div>
-          <Button type="button" variant="outline" size="sm" className="no-print shrink-0 gap-2 shadow-sm" asChild>
+          <Button type="button" variant="outline" size="sm" className="no-print shrink-0 gap-2" asChild>
             <Link href="/admin/vendors">
               <Store className="h-3.5 w-3.5" />
               Vendor directory
@@ -676,7 +676,7 @@ function VendorAnalyticsSection({
       <div className={cn(analyticsIntroClass, 'flex-col sm:flex-row sm:items-start sm:justify-between sm:p-5')}>
         <div className="flex min-w-0 gap-4">
           <div
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-violet-500/15 text-violet-600 dark:text-violet-400"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
             aria-hidden
           >
             <Store className="h-5 w-5" />
@@ -691,7 +691,7 @@ function VendorAnalyticsSection({
             </p>
           </div>
         </div>
-        <Button type="button" variant="outline" size="sm" className="no-print shrink-0 gap-2 shadow-sm" asChild>
+        <Button type="button" variant="outline" size="sm" className="no-print shrink-0 gap-2" asChild>
           <Link href="/admin/vendors">
             <ExternalLink className="h-3.5 w-3.5" />
             Vendor directory
@@ -741,7 +741,7 @@ function VendorAnalyticsSection({
       </div>
 
       <div className="grid gap-6 lg:grid-cols-5">
-        <div className="overflow-hidden rounded-xl border border-border/80 bg-card shadow-sm ring-1 ring-black/4 dark:ring-white/7 lg:col-span-3">
+        <div className="overflow-hidden rounded-lg border border-border bg-card lg:col-span-3">
           <div className="border-b border-border/60 bg-muted/30 px-4 py-3 sm:px-5">
             <h4 className="text-sm font-semibold tracking-tight text-foreground">Revenue by vendor</h4>
             <p className="mt-0.5 text-xs text-muted-foreground">Top {Math.min(12, leaderboard.length)} by product revenue in this period.</p>
@@ -772,7 +772,7 @@ function VendorAnalyticsSection({
         </div>
 
         <div className="flex flex-col gap-3 lg:col-span-2">
-          <div className="overflow-hidden rounded-xl border border-border/80 bg-card shadow-sm ring-1 ring-black/4 dark:ring-white/7">
+          <div className="overflow-hidden rounded-lg border border-border bg-card">
             <div className="border-b border-border/60 bg-muted/30 px-4 py-3">
               <h4 className="flex items-center gap-2 text-sm font-semibold tracking-tight text-foreground">
                 <Trophy className="h-4 w-4 text-amber-500" aria-hidden />
@@ -809,7 +809,7 @@ function VendorAnalyticsSection({
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-border/80 bg-card shadow-sm ring-1 ring-black/4 dark:ring-white/7">
+      <div className="overflow-hidden rounded-lg border border-border bg-card">
         <div className="border-b border-border/60 bg-muted/30 px-4 py-3 sm:px-5">
           <h4 className="text-sm font-semibold tracking-tight text-foreground">Full leaderboard</h4>
           <p className="mt-0.5 text-xs text-muted-foreground">
@@ -865,7 +865,7 @@ function VendorAnalyticsSection({
                 return (
                   <li
                     key={v.vendorId}
-                    className="rounded-xl border border-border/70 bg-card/50 p-4 shadow-sm ring-1 ring-black/4 transition-colors hover:border-violet-500/25 hover:bg-card dark:ring-white/7"
+                    className="rounded-lg border border-border bg-card p-4 transition-colors hover:bg-muted/20"
                   >
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-4">
                       <div className="flex min-w-0 flex-1 items-start gap-3">
@@ -996,7 +996,7 @@ function OrdersAnalyticsSection({
       <div className={cn(analyticsIntroClass, 'flex-col sm:flex-row sm:items-start sm:justify-between sm:p-5')}>
         <div className="flex min-w-0 gap-4">
           <div
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-cyan-500/15 text-cyan-600 dark:text-cyan-400"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
             aria-hidden
           >
             <ShoppingCart className="h-5 w-5" />
@@ -1012,7 +1012,7 @@ function OrdersAnalyticsSection({
             </p>
           </div>
         </div>
-        <Button type="button" variant="outline" size="sm" className="no-print shrink-0 gap-2 shadow-sm" asChild>
+        <Button type="button" variant="outline" size="sm" className="no-print shrink-0 gap-2" asChild>
           <Link href="/admin/orders">
             <ExternalLink className="h-3.5 w-3.5" />
             Orders desk
@@ -1062,13 +1062,13 @@ function OrdersAnalyticsSection({
       </div>
 
       <div className="grid gap-6 lg:grid-cols-5">
-        <div className="overflow-hidden rounded-xl border border-border/80 bg-card shadow-sm ring-1 ring-black/4 dark:ring-white/7 lg:col-span-3">
+        <div className="overflow-hidden rounded-lg border border-border bg-card lg:col-span-3">
           <div className="border-b border-border/60 bg-muted/30 px-4 py-3 sm:px-5">
             <h4 className="text-sm font-semibold tracking-tight text-foreground">Payment outcome mix</h4>
             <p className="mt-0.5 text-xs text-muted-foreground">Approximate split of tracked collection attempts in range.</p>
           </div>
           <div className="space-y-4 p-4 sm:p-5">
-            <div className="flex h-4 overflow-hidden rounded-full bg-muted shadow-inner">
+            <div className="flex h-4 overflow-hidden rounded-full bg-muted">
               {successPct > 0 ? (
                 <div
                   className="bg-emerald-500 transition-all dark:bg-emerald-400"
@@ -1113,7 +1113,7 @@ function OrdersAnalyticsSection({
           </div>
         </div>
 
-        <div className="overflow-hidden rounded-xl border border-border/80 bg-card shadow-sm ring-1 ring-black/4 dark:ring-white/7 lg:col-span-2">
+        <div className="overflow-hidden rounded-lg border border-border bg-card lg:col-span-2">
           <div className="border-b border-border/60 bg-muted/30 px-4 py-3">
             <h4 className="flex items-center gap-2 text-sm font-semibold tracking-tight text-foreground">
               <Timer className="h-4 w-4 text-cyan-600 dark:text-cyan-400" aria-hidden />
@@ -1137,7 +1137,7 @@ function OrdersAnalyticsSection({
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-border/80 bg-card shadow-sm ring-1 ring-black/4 dark:ring-white/7">
+      <div className="overflow-hidden rounded-lg border border-border bg-card">
         <div className="border-b border-border/60 bg-muted/30 px-4 py-3 sm:px-5">
           <h4 className="text-sm font-semibold tracking-tight text-foreground">Product order status mix</h4>
           <p className="mt-0.5 text-xs text-muted-foreground">
@@ -1328,7 +1328,7 @@ function MarketingAnalyticsSection({ marketing }: { marketing: AdminComprehensiv
       <div className={cn(analyticsIntroClass, 'flex-col sm:flex-row sm:items-start sm:justify-between sm:p-5')}>
         <div className="flex min-w-0 gap-4">
           <div
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-fuchsia-500/15 text-fuchsia-600 dark:text-fuchsia-400"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
             aria-hidden
           >
             <Megaphone className="h-5 w-5" />
@@ -1344,13 +1344,13 @@ function MarketingAnalyticsSection({ marketing }: { marketing: AdminComprehensiv
           </div>
         </div>
         <div className="flex shrink-0 flex-wrap gap-2">
-          <Button type="button" variant="outline" size="sm" className="no-print gap-2 shadow-sm" asChild>
+          <Button type="button" variant="outline" size="sm" className="no-print gap-2" asChild>
             <Link href="/admin/promotions">
               <Tag className="h-3.5 w-3.5" />
               Promotions
             </Link>
           </Button>
-          <Button type="button" variant="outline" size="sm" className="no-print gap-2 shadow-sm" asChild>
+          <Button type="button" variant="outline" size="sm" className="no-print gap-2" asChild>
             <Link href="/admin/products">
               <Package className="h-3.5 w-3.5" />
               Catalog
@@ -1360,8 +1360,8 @@ function MarketingAnalyticsSection({ marketing }: { marketing: AdminComprehensiv
       </div>
 
       <div className="grid gap-4 md:grid-cols-3">
-        <div className="flex gap-3 rounded-xl border border-border/70 bg-card p-4 shadow-sm ring-1 ring-black/4 dark:ring-white/7">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-sky-500/12 text-sky-600 dark:text-sky-400">
+        <div className="flex gap-3 rounded-lg border border-border bg-card p-4">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
             <Globe className="h-5 w-5" aria-hidden />
           </div>
           <div className="min-w-0">
@@ -1369,8 +1369,8 @@ function MarketingAnalyticsSection({ marketing }: { marketing: AdminComprehensiv
             <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{trafficNote}</p>
           </div>
         </div>
-        <div className="flex gap-3 rounded-xl border border-border/70 bg-card p-4 shadow-sm ring-1 ring-black/4 dark:ring-white/7">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-500/12 text-emerald-600 dark:text-emerald-400">
+        <div className="flex gap-3 rounded-lg border border-border bg-card p-4">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
             <DollarSign className="h-5 w-5" aria-hidden />
           </div>
           <div className="min-w-0">
@@ -1378,8 +1378,8 @@ function MarketingAnalyticsSection({ marketing }: { marketing: AdminComprehensiv
             <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{cpaNote}</p>
           </div>
         </div>
-        <div className="flex gap-3 rounded-xl border border-border/70 bg-card p-4 shadow-sm ring-1 ring-black/4 dark:ring-white/7">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-violet-500/12 text-violet-600 dark:text-violet-400">
+        <div className="flex gap-3 rounded-lg border border-border bg-card p-4">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
             <Search className="h-5 w-5" aria-hidden />
           </div>
           <div className="min-w-0">
@@ -1425,7 +1425,7 @@ function MarketingAnalyticsSection({ marketing }: { marketing: AdminComprehensiv
       </div>
 
       <div className="grid gap-6 lg:grid-cols-5">
-        <div className="overflow-hidden rounded-xl border border-border/80 bg-card shadow-sm ring-1 ring-black/4 dark:ring-white/7 lg:col-span-3">
+        <div className="overflow-hidden rounded-lg border border-border bg-card lg:col-span-3">
           <div className="border-b border-border/60 bg-muted/30 px-4 py-3 sm:px-5">
             <h4 className="text-sm font-semibold tracking-tight text-foreground">Redemptions by code</h4>
             <p className="mt-0.5 text-xs text-muted-foreground">Top campaigns by current-use counter in this export.</p>
@@ -1467,7 +1467,7 @@ function MarketingAnalyticsSection({ marketing }: { marketing: AdminComprehensiv
           </div>
         </div>
 
-        <div className="overflow-hidden rounded-xl border border-border/80 bg-card shadow-sm ring-1 ring-black/4 dark:ring-white/7 lg:col-span-2">
+        <div className="overflow-hidden rounded-lg border border-border bg-card lg:col-span-2">
           <div className="border-b border-border/60 bg-muted/30 px-4 py-3">
             <h4 className="flex items-center gap-2 text-sm font-semibold tracking-tight text-foreground">
               <Tag className="h-4 w-4 text-fuchsia-500" aria-hidden />
@@ -1531,7 +1531,7 @@ function MarketingAnalyticsSection({ marketing }: { marketing: AdminComprehensiv
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-border/80 bg-card shadow-sm ring-1 ring-black/4 dark:ring-white/7">
+      <div className="overflow-hidden rounded-lg border border-border bg-card">
         <div className="border-b border-border/60 bg-muted/30 px-4 py-3 sm:px-5">
           <h4 className="text-sm font-semibold tracking-tight text-foreground">All campaigns in sample</h4>
           <p className="mt-0.5 text-xs text-muted-foreground">Search, sort, and inspect discount type & caps.</p>
@@ -1583,7 +1583,7 @@ function MarketingAnalyticsSection({ marketing }: { marketing: AdminComprehensiv
                 return (
                   <li
                     key={c.code}
-                    className="rounded-xl border border-border/70 bg-muted/5 p-4 shadow-sm ring-1 ring-black/4 transition-colors hover:border-fuchsia-500/20 dark:ring-white/7"
+                    className="rounded-lg border border-border bg-muted/20 p-4 transition-colors hover:bg-muted/30"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
@@ -1636,7 +1636,7 @@ function MarketingAnalyticsSection({ marketing }: { marketing: AdminComprehensiv
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-border/80 bg-card shadow-sm ring-1 ring-black/4 dark:ring-white/7">
+      <div className="overflow-hidden rounded-lg border border-border bg-card">
         <div className="border-b border-border/60 bg-muted/30 px-4 py-3 sm:px-5">
           <h4 className="text-sm font-semibold tracking-tight text-foreground">Merchandising proxy</h4>
           <p className="mt-0.5 text-xs text-muted-foreground">
@@ -2359,7 +2359,7 @@ export function AdminAnalyticsClient() {
                   setPreset('custom');
                   setFromStr(e.target.value);
                 }}
-                className="h-9 rounded-xl"
+                className="h-9"
               />
             </div>
             <div className="space-y-2">
@@ -2375,7 +2375,7 @@ export function AdminAnalyticsClient() {
                   setPreset('custom');
                   setToStr(e.target.value);
                 }}
-                className="h-9 rounded-xl"
+                className="h-9"
               />
             </div>
             <div className="space-y-2">
@@ -2384,7 +2384,7 @@ export function AdminAnalyticsClient() {
                 value={vendorId || '__all_vendors__'}
                 onValueChange={(v) => setVendorId(v === '__all_vendors__' ? '' : v)}
               >
-                <SelectTrigger className="h-9 w-full rounded-xl">
+                <SelectTrigger className="h-9 w-full">
                   <SelectValue placeholder="All vendors" />
                 </SelectTrigger>
                 <SelectContent>
@@ -2405,7 +2405,7 @@ export function AdminAnalyticsClient() {
                 value={productCategory || '__all_pc__'}
                 onValueChange={(v) => setProductCategory(v === '__all_pc__' ? '' : v)}
               >
-                <SelectTrigger className="h-9 w-full rounded-xl">
+                <SelectTrigger className="h-9 w-full">
                   <SelectValue placeholder="All categories" />
                 </SelectTrigger>
                 <SelectContent>
@@ -2426,7 +2426,7 @@ export function AdminAnalyticsClient() {
                 value={serviceCategory || '__all_sc__'}
                 onValueChange={(v) => setServiceCategory(v === '__all_sc__' ? '' : v)}
               >
-                <SelectTrigger className="h-9 w-full rounded-xl">
+                <SelectTrigger className="h-9 w-full">
                   <SelectValue placeholder="All service categories" />
                 </SelectTrigger>
                 <SelectContent>
@@ -2510,7 +2510,7 @@ export function AdminAnalyticsClient() {
           <div className="flex flex-col gap-5 lg:flex-row lg:items-stretch lg:justify-between">
             <div className={analyticsIntroClass}>
               <div
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary shadow-inner"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
                 aria-hidden
               >
                 <LayoutDashboard className="h-5 w-5" />
@@ -2634,22 +2634,10 @@ export function AdminAnalyticsClient() {
           </div>
 
           {data.overview.revenueYoyPct != null ? (
-            <div
-              className={cn(
-                'flex flex-col gap-3 rounded-xl border px-4 py-3 shadow-sm sm:flex-row sm:items-center sm:justify-between',
-                data.overview.revenueYoyPct >= 0
-                  ? 'border-emerald-500/35 bg-emerald-500/8 dark:bg-emerald-500/10'
-                  : 'border-rose-500/35 bg-rose-500/8 dark:bg-rose-500/10',
-              )}
-            >
+            <div className="flex flex-col gap-3 rounded-lg border border-border bg-muted/20 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-start gap-3">
                 <div
-                  className={cn(
-                    'flex h-10 w-10 shrink-0 items-center justify-center rounded-lg',
-                    data.overview.revenueYoyPct >= 0
-                      ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
-                      : 'bg-rose-500/20 text-rose-700 dark:text-rose-300',
-                  )}
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
                   aria-hidden
                 >
                   <LineChartIcon className="h-5 w-5" />
@@ -2763,7 +2751,7 @@ export function AdminAnalyticsClient() {
           <div className="flex flex-col gap-5 lg:flex-row lg:items-stretch lg:justify-between">
             <div className={analyticsIntroClass}>
               <div
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-violet-500/15 text-violet-700 shadow-inner dark:text-violet-300"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
                 aria-hidden
               >
                 <ShoppingCart className="h-5 w-5" />
@@ -3037,7 +3025,7 @@ export function AdminAnalyticsClient() {
           <div className="flex flex-col gap-5 lg:flex-row lg:items-stretch lg:justify-between">
             <div className={analyticsIntroClass}>
               <div
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/12 text-primary"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground text-primary"
                 aria-hidden
               >
                 <Package className="h-5 w-5" />
@@ -3223,7 +3211,7 @@ export function AdminAnalyticsClient() {
           <div className="flex flex-col gap-5 lg:flex-row lg:items-stretch lg:justify-between">
             <div className={analyticsIntroClass}>
               <div
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-500/18 text-amber-800 shadow-inner dark:text-amber-200"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
                 aria-hidden
               >
                 <Wrench className="h-5 w-5" />
@@ -3311,14 +3299,7 @@ export function AdminAnalyticsClient() {
                 Share of service requests marked completed in period
               </p>
             </div>
-            <div
-              className={cn(
-                'rounded-xl border p-4 shadow-sm',
-                data.services.cancellationRate > 0.2
-                  ? 'border-rose-500/35 bg-rose-500/8 dark:bg-rose-500/10'
-                  : 'border-amber-500/25 bg-amber-500/6 dark:bg-amber-500/10',
-              )}
-            >
+            <div className={analyticsStatTileClass}>
               <div
                 className={cn(
                   'flex items-center gap-2',
@@ -3557,7 +3538,7 @@ export function AdminAnalyticsClient() {
           <div className="space-y-4">
             <div className={analyticsIntroClass}>
               <div
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-rose-500/18 text-rose-800 shadow-inner dark:text-rose-200"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
                 aria-hidden
               >
                 <XCircle className="h-5 w-5" />
@@ -3611,14 +3592,7 @@ export function AdminAnalyticsClient() {
                   Cancelled after a provider accepted, before arrival
                 </p>
               </div>
-              <div
-                className={cn(
-                  'rounded-xl border p-4 shadow-sm',
-                  data.services.cancellations.safetyCount > 0
-                    ? 'border-rose-500/40 bg-rose-500/10 dark:bg-rose-500/12'
-                    : 'border-sky-500/25 bg-sky-500/6 dark:bg-sky-500/10',
-                )}
-              >
+              <div className={analyticsStatTileClass}>
                 <div
                   className={cn(
                     'flex items-center gap-2',
@@ -3912,7 +3886,7 @@ export function AdminAnalyticsClient() {
           <div className="flex flex-col gap-5 lg:flex-row lg:items-stretch lg:justify-between">
             <div className={analyticsIntroClass}>
               <div
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-cyan-500/18 text-cyan-900 shadow-inner dark:text-cyan-200"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
                 aria-hidden
               >
                 <Users className="h-5 w-5" />
@@ -4011,10 +3985,10 @@ export function AdminAnalyticsClient() {
             </div>
           </div>
 
-          <div className="rounded-xl border border-border/70 bg-muted/20 px-4 py-3 shadow-sm ring-1 ring-black/4 dark:bg-muted/10 dark:ring-white/6">
+          <div className="rounded-lg border border-border bg-muted/20 px-4 py-3">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-3">
               <div
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-background/80 text-muted-foreground shadow-inner"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
                 aria-hidden
               >
                 <Megaphone className="h-4 w-4" />
@@ -4023,17 +3997,10 @@ export function AdminAnalyticsClient() {
             </div>
           </div>
 
-          <div
-            className={cn(
-              'flex flex-col gap-3 rounded-xl border px-4 py-3 shadow-sm sm:flex-row sm:items-center sm:justify-between',
-              data.customers.retentionRateApprox != null && data.customers.retentionRateApprox >= 40
-                ? 'border-emerald-500/35 bg-emerald-500/8 dark:bg-emerald-500/10'
-                : 'border-border/70 bg-muted/15 dark:bg-muted/10',
-            )}
-          >
+          <div className="flex flex-col gap-3 rounded-lg border border-border bg-muted/20 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-3">
               <div
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-background/80 text-foreground shadow-inner"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
                 aria-hidden
               >
                 <RotateCcw className="h-5 w-5" />
@@ -4203,7 +4170,7 @@ export function AdminAnalyticsClient() {
           <div className="flex flex-col gap-5 lg:flex-row lg:items-stretch lg:justify-between">
             <div className={analyticsIntroClass}>
               <div
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-500/18 text-indigo-800 shadow-inner dark:text-indigo-200"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
                 aria-hidden
               >
                 <Landmark className="h-5 w-5" />
@@ -4293,14 +4260,7 @@ export function AdminAnalyticsClient() {
                 Platform fees attributed to disbursement rows in range
               </p>
             </div>
-            <div
-              className={cn(
-                'rounded-xl border p-4 shadow-sm',
-                financeAggregates.pendingPayoutSharePct != null && financeAggregates.pendingPayoutSharePct > 35
-                  ? 'border-amber-500/35 bg-amber-500/8 dark:bg-amber-500/10'
-                  : 'border-amber-500/25 bg-amber-500/6 dark:bg-amber-500/10',
-              )}
-            >
+            <div className={analyticsStatTileClass}>
               <div className="flex items-center gap-2 text-amber-800 dark:text-amber-400">
                 <Timer className="h-4 w-4 shrink-0" aria-hidden />
                 <span className="text-[11px] font-semibold uppercase tracking-wider">Payouts pending</span>
@@ -4336,10 +4296,10 @@ export function AdminAnalyticsClient() {
             </div>
           </div>
 
-          <div className="rounded-xl border border-border/70 bg-muted/20 px-4 py-3 shadow-sm ring-1 ring-black/4 dark:bg-muted/10 dark:ring-white/6">
+          <div className="rounded-lg border border-border bg-muted/20 px-4 py-3">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-3">
               <div
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-background/80 text-muted-foreground shadow-inner"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
                 aria-hidden
               >
                 <Percent className="h-4 w-4" />
@@ -4486,7 +4446,7 @@ export function AdminAnalyticsClient() {
           <div className="flex flex-col gap-5 lg:flex-row lg:items-stretch lg:justify-between">
             <div className={analyticsIntroClass}>
               <div
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-500/18 text-slate-800 shadow-inner dark:text-slate-200"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
                 aria-hidden
               >
                 <Activity className="h-5 w-5" />
@@ -4561,16 +4521,7 @@ export function AdminAnalyticsClient() {
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <div
-              className={cn(
-                'rounded-xl border p-4 shadow-sm',
-                data.operations.supportTicketsOpen > 0 &&
-                  data.operations.supportTicketsResolved > 0 &&
-                  data.operations.supportTicketsOpen > data.operations.supportTicketsResolved
-                  ? 'border-amber-500/35 bg-amber-500/8 dark:bg-amber-500/10'
-                  : 'border-slate-500/25 bg-slate-500/6 dark:bg-slate-500/10',
-              )}
-            >
+            <div className={analyticsStatTileClass}>
               <div
                 className={cn(
                   'flex items-center gap-2',
@@ -4613,14 +4564,7 @@ export function AdminAnalyticsClient() {
               </p>
               <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Mean hours for resolved tickets</p>
             </div>
-            <div
-              className={cn(
-                'rounded-xl border p-4 shadow-sm',
-                operationsAggregates.txFailurePct != null && operationsAggregates.txFailurePct > 15
-                  ? 'border-rose-500/35 bg-rose-500/8 dark:bg-rose-500/10'
-                  : 'border-slate-500/25 bg-slate-500/6 dark:bg-slate-500/10',
-              )}
-            >
+            <div className={analyticsStatTileClass}>
               <div className="flex items-center gap-2 text-slate-800 dark:text-slate-300">
                 <XCircle className="h-4 w-4 shrink-0" aria-hidden />
                 <span className="text-[11px] font-semibold uppercase tracking-wider">Failed transactions</span>
@@ -4636,11 +4580,11 @@ export function AdminAnalyticsClient() {
             </div>
           </div>
 
-          <div className="rounded-xl border border-border/70 bg-muted/20 px-4 py-3 shadow-sm ring-1 ring-black/4 dark:bg-muted/10 dark:ring-white/6">
+          <div className="rounded-lg border border-border bg-muted/20 px-4 py-3">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-start gap-3">
                 <div
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-background/80 text-emerald-700 shadow-inner dark:text-emerald-400"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
                   aria-hidden
                 >
                   <CheckCircle2 className="h-5 w-5" />
@@ -4786,7 +4730,7 @@ export function AdminAnalyticsClient() {
           <div className="flex flex-col gap-5 lg:flex-row lg:items-stretch lg:justify-between">
             <div className={analyticsIntroClass}>
               <div
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/18 text-primary shadow-inner"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
                 aria-hidden
               >
                 <Lightbulb className="h-5 w-5" />
@@ -4830,15 +4774,10 @@ export function AdminAnalyticsClient() {
             </div>
           </div>
 
-          <div
-            className={cn(
-              'flex flex-col gap-3 rounded-xl border px-4 py-3 shadow-sm sm:flex-row sm:items-center sm:justify-between',
-              'border-primary/30 bg-primary/8 dark:bg-primary/12',
-            )}
-          >
+          <div className="flex flex-col gap-3 rounded-lg border border-border bg-muted/20 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-3">
               <div
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-background/70 text-primary shadow-inner"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
                 aria-hidden
               >
                 <TrendingUp className="h-5 w-5" />
@@ -4886,7 +4825,7 @@ export function AdminAnalyticsClient() {
           </div>
 
           <div className="no-print flex flex-wrap items-center justify-end gap-2">
-            <Button type="button" variant="outline" size="sm" className="gap-2 shadow-sm" asChild>
+            <Button type="button" variant="outline" size="sm" className="gap-2" asChild>
               <Link href="/admin/products">
                 <Package className="h-3.5 w-3.5" />
                 Manage catalog
@@ -4909,7 +4848,7 @@ export function AdminAnalyticsClient() {
                   {data.predictive.restockSuggestions.map((s) => (
                     <li key={s.productId} className="flex gap-3 px-5 py-4 first:pt-4 last:pb-4">
                       <div
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-500/12 text-emerald-700 dark:text-emerald-400"
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
                         aria-hidden
                       >
                         <Package className="h-4 w-4" />
@@ -4938,7 +4877,7 @@ export function AdminAnalyticsClient() {
                   {data.predictive.priceOptimizationHints.map((s) => (
                     <li key={s.productId} className="flex gap-3 px-5 py-4 first:pt-4 last:pb-4">
                       <div
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/12 text-amber-800 dark:text-amber-400"
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
                         aria-hidden
                       >
                         <Tag className="h-4 w-4" />
@@ -4955,10 +4894,10 @@ export function AdminAnalyticsClient() {
             </SectionCard>
           </div>
 
-          <div className="rounded-xl border border-border/70 bg-muted/20 px-4 py-3 shadow-sm ring-1 ring-black/4 dark:bg-muted/10 dark:ring-white/6">
+          <div className="rounded-lg border border-border bg-muted/20 px-4 py-3">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-3">
               <div
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-background/80 text-muted-foreground shadow-inner"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
                 aria-hidden
               >
                 <Layers2 className="h-4 w-4" />
@@ -4975,7 +4914,7 @@ export function AdminAnalyticsClient() {
           <div className="flex flex-col gap-5 lg:flex-row lg:items-stretch">
             <div className={analyticsIntroClass}>
               <div
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-teal-500/15 text-teal-800 shadow-inner dark:text-teal-300"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
                 aria-hidden
               >
                 <FileSpreadsheet className="h-5 w-5" />
@@ -5015,7 +4954,7 @@ export function AdminAnalyticsClient() {
               <div className="relative flex flex-col gap-4">
                 <div className="flex items-start gap-3">
                   <div
-                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-800 shadow-inner dark:text-emerald-300"
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
                     aria-hidden
                   >
                     <Download className="h-5 w-5" />
@@ -5029,7 +4968,7 @@ export function AdminAnalyticsClient() {
                   </div>
                 </div>
 
-                <div className="rounded-lg border border-border/60 bg-background/60 px-3 py-3 shadow-inner dark:bg-background/40">
+                <div className="rounded-lg border border-border bg-muted/20 px-3 py-3">
                   <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                     Active scope
                   </p>
@@ -5086,7 +5025,7 @@ export function AdminAnalyticsClient() {
                 <div className="flex flex-wrap gap-2 border-t border-border/50 pt-4">
                   <Button
                     type="button"
-                    className="gap-2 shadow-sm"
+                    className="gap-2"
                     onClick={() => downloadAnalyticsCsv(data)}
                   >
                     <Download className="h-4 w-4" />
@@ -5100,10 +5039,10 @@ export function AdminAnalyticsClient() {
               </div>
             </div>
 
-            <div className="flex flex-col rounded-xl border border-violet-500/25 bg-linear-to-b from-violet-500/[0.06] via-muted/15 to-card p-5 shadow-sm ring-1 ring-violet-500/10 dark:from-violet-500/10 dark:ring-violet-500/15">
+            <div className="flex flex-col rounded-lg border border-border bg-card p-5">
               <div className="flex items-start gap-3">
                 <div
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-violet-500/18 text-violet-800 shadow-inner dark:text-violet-300"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
                   aria-hidden
                 >
                   <CalendarClock className="h-5 w-5" />
@@ -5128,7 +5067,7 @@ export function AdminAnalyticsClient() {
               <ul className="mt-4 flex-1 space-y-3">
                 <li className="flex gap-3 rounded-lg border border-border/60 bg-background/70 px-3 py-3 dark:bg-background/30">
                   <div
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground"
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
                     aria-hidden
                   >
                     <Mail className="h-4 w-4" />
@@ -5142,7 +5081,7 @@ export function AdminAnalyticsClient() {
                 </li>
                 <li className="flex gap-3 rounded-lg border border-border/60 bg-background/70 px-3 py-3 dark:bg-background/30">
                   <div
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground"
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
                     aria-hidden
                   >
                     <BarChart3 className="h-4 w-4" />
@@ -5179,7 +5118,7 @@ export function AdminAnalyticsClient() {
           <div className="flex flex-col gap-5 lg:flex-row lg:items-stretch">
             <div className={analyticsIntroClass}>
               <div
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sky-500/15 text-sky-800 shadow-inner dark:text-sky-300"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
                 aria-hidden
               >
                 <Palette className="h-5 w-5" />
@@ -5218,9 +5157,9 @@ export function AdminAnalyticsClient() {
 
           <div className="flex flex-col gap-4">
             {!compareMode ? (
-              <div className="rounded-xl border border-dashed border-sky-500/35 bg-linear-to-b from-sky-500/[0.06] to-muted/10 px-6 py-10 text-center shadow-sm dark:from-sky-500/10">
+              <div className="rounded-lg border border-dashed border-border bg-muted/20 px-6 py-10 text-center">
                 <div
-                  className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-sky-500/15 text-sky-800 dark:text-sky-300"
+                  className="mx-auto flex h-12 w-12 items-center justify-center rounded-md bg-muted text-muted-foreground"
                   aria-hidden
                 >
                   <LineChartIcon className="h-6 w-6" />
@@ -5230,13 +5169,13 @@ export function AdminAnalyticsClient() {
                   Enable <span className="font-medium text-foreground">Comparison charts in Visuals</span> in the
                   filters card above to show current category revenue next to a baseline derived from MoM %.
                 </p>
-                <Button type="button" className="mt-5 gap-2 shadow-sm" onClick={() => setCompareMode(true)}>
+                <Button type="button" className="mt-5 gap-2" onClick={() => setCompareMode(true)}>
                   <LineChartIcon className="h-4 w-4" />
                   Turn on comparison
                 </Button>
               </div>
             ) : categoryCompareData.length === 0 ? (
-              <div className="rounded-xl border border-border/70 bg-muted/15 px-6 py-12 text-center shadow-sm">
+              <div className="rounded-lg border border-dashed border-border bg-muted/20 px-6 py-12 text-center">
                 <BarChart3 className="mx-auto h-9 w-9 text-muted-foreground/70" aria-hidden />
                 <p className="mt-3 text-sm font-medium text-foreground">No categories to compare</p>
                 <p className="mt-1 text-sm text-muted-foreground">
@@ -5244,8 +5183,8 @@ export function AdminAnalyticsClient() {
                 </p>
               </div>
             ) : (
-              <div className="overflow-hidden rounded-xl border border-indigo-500/25 bg-card shadow-md ring-1 ring-indigo-500/10 dark:ring-indigo-500/15">
-                <div className="border-b border-border/60 bg-linear-to-r from-indigo-500/[0.08] via-muted/25 to-transparent px-5 py-3.5 dark:from-indigo-500/12">
+              <div className="overflow-hidden rounded-lg border border-border bg-card">
+                <div className="border-b border-border px-5 py-3.5">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <h3 className="text-sm font-semibold tracking-tight text-foreground">
@@ -5307,8 +5246,8 @@ export function AdminAnalyticsClient() {
               </div>
             )}
 
-            <div className="overflow-hidden rounded-xl border border-emerald-500/25 bg-card shadow-md ring-1 ring-emerald-500/10 dark:ring-emerald-500/15">
-              <div className="border-b border-border/60 bg-linear-to-r from-emerald-500/[0.08] via-muted/25 to-transparent px-5 py-3.5 dark:from-emerald-500/12">
+            <div className="overflow-hidden rounded-lg border border-border bg-card">
+              <div className="border-b border-border px-5 py-3.5">
                 <h3 className="text-sm font-semibold tracking-tight text-foreground">Weekday activity</h3>
                 <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                   Product orders (P) and service bookings (S) summed by weekday in the selected window — height and color
@@ -5319,7 +5258,7 @@ export function AdminAnalyticsClient() {
                 <div className="flex flex-col gap-3 rounded-lg border border-border/50 bg-muted/20 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex items-center gap-2 text-xs text-muted-foreground">
                     <span
-                      className="h-2 w-20 shrink-0 rounded-full bg-linear-to-r from-sky-500/35 via-sky-500/70 to-emerald-500"
+                      className="h-2 w-20 shrink-0 rounded-full bg-muted-foreground/40"
                       aria-hidden
                     />
                     <span>Lower → higher combined activity</span>
@@ -5339,7 +5278,7 @@ export function AdminAnalyticsClient() {
                         <div
                           title={`${h.weekday}: ${h.productOrders} product orders, ${h.serviceBookings} service bookings`}
                           className={cn(
-                            'flex h-16 w-full max-w-[6rem] flex-col justify-end rounded-xl border p-2 text-[10px] font-medium text-white shadow-inner ring-1 ring-black/10 transition-transform sm:h-[5.25rem]',
+                            'flex h-16 w-full max-w-[6rem] flex-col justify-end rounded-lg border border-border p-2 text-[10px] font-medium text-white transition-transform sm:h-[5.25rem]',
                             isPeak && 'ring-2 ring-emerald-400/90 ring-offset-2 ring-offset-background sm:scale-[1.02]',
                           )}
                           style={{
@@ -5357,7 +5296,7 @@ export function AdminAnalyticsClient() {
                 </div>
 
                 {heatmapPeakDay && heatmapPeakDay.productOrders + heatmapPeakDay.serviceBookings > 0 ? (
-                  <p className="flex flex-wrap items-center gap-2 rounded-lg border border-emerald-500/20 bg-emerald-500/[0.06] px-3 py-2 text-xs leading-relaxed text-muted-foreground dark:bg-emerald-500/10">
+                  <p className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-muted/20 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
                     <TrendingUp className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden />
                     <span>
                       <span className="font-medium text-foreground">Busiest day:</span> {heatmapPeakDay.weekday} (
@@ -5378,7 +5317,7 @@ export function AdminAnalyticsClient() {
           <div className="flex flex-col gap-5 lg:flex-row lg:items-stretch">
             <div className={analyticsIntroClass}>
               <div
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-rose-500/15 text-rose-800 shadow-inner dark:text-rose-300"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
                 aria-hidden
               >
                 <Bell className="h-5 w-5" />
@@ -5434,7 +5373,7 @@ export function AdminAnalyticsClient() {
           </div>
 
           {sortedAlerts.length === 0 ? (
-            <div className="overflow-hidden rounded-xl border border-emerald-500/25 bg-linear-to-b from-emerald-500/[0.07] to-card px-6 py-14 text-center shadow-md ring-1 ring-emerald-500/10 dark:from-emerald-500/12">
+            <div className="rounded-lg border border-dashed border-border bg-muted/20 px-6 py-14 text-center">
               <div
                 className="mx-auto flex h-12 w-12 items-center justify-center rounded-lg bg-muted text-muted-foreground"
                 aria-hidden
@@ -5456,24 +5395,16 @@ export function AdminAnalyticsClient() {
                   <li
                     key={`${a.title}-${i}`}
                     className={cn(
-                      'relative overflow-hidden rounded-xl border text-sm shadow-sm ring-1 transition-colors',
+                      'relative overflow-hidden rounded-lg border border-border bg-card text-sm transition-colors',
                       'before:absolute before:top-0 before:bottom-0 before:left-0 before:w-[3px]',
-                      a.severity === 'critical' &&
-                        'border-rose-500/35 bg-rose-500/6 ring-rose-500/10 before:bg-rose-500 dark:bg-rose-500/10',
-                      a.severity === 'warning' &&
-                        'border-amber-500/35 bg-amber-500/6 ring-amber-500/10 before:bg-amber-500 dark:bg-amber-500/10',
-                      a.severity === 'info' &&
-                        'border-sky-500/25 bg-sky-500/[0.06] ring-sky-500/10 before:bg-sky-500 dark:bg-sky-500/10',
+                      a.severity === 'critical' && 'before:bg-rose-500',
+                      a.severity === 'warning' && 'before:bg-amber-500',
+                      a.severity === 'info' && 'before:bg-sky-500',
                     )}
                   >
                     <div className="flex gap-4 p-4 pl-5">
                       <span
-                        className={cn(
-                          'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl shadow-inner',
-                          a.severity === 'critical' && 'bg-rose-500/20 text-rose-700 dark:text-rose-400',
-                          a.severity === 'warning' && 'bg-amber-500/20 text-amber-800 dark:text-amber-400',
-                          a.severity === 'info' && 'bg-sky-500/15 text-sky-800 dark:text-sky-300',
-                        )}
+                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
                         aria-hidden
                       >
                         <Icon className="h-5 w-5" />
@@ -5505,10 +5436,10 @@ export function AdminAnalyticsClient() {
             </ul>
           )}
 
-          <div className="rounded-xl border border-border/60 bg-muted/15 px-4 py-3 shadow-sm dark:bg-muted/10">
+          <div className="rounded-lg border border-border bg-muted/20 px-4 py-3">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-3">
               <div
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-background/80 text-muted-foreground shadow-inner"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
                 aria-hidden
               >
                 <Megaphone className="h-4 w-4" />

@@ -34,7 +34,6 @@ import {
 } from '@/components/admin/ui';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   Dialog,
   DialogContent,
@@ -242,12 +241,12 @@ function PanelSection({
   return (
     <div
       className={cn(
-        'rounded-xl border border-border/50 bg-linear-to-b from-background to-muted/20 p-3.5 shadow-sm sm:p-4',
+        'rounded-lg border border-border bg-muted/30 p-3.5 sm:p-4',
         className,
       )}
     >
-      <div className="mb-3 flex items-center gap-2 border-b border-border/40 pb-2.5">
-        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
+      <div className="mb-3 flex items-center gap-2 border-b border-border pb-2.5">
+        <span className="flex h-7 w-7 items-center justify-center rounded-md bg-muted text-muted-foreground">
           {icon}
         </span>
         <h3 className="text-xs font-semibold uppercase tracking-wide text-foreground">{title}</h3>
@@ -257,36 +256,10 @@ function PanelSection({
   );
 }
 
-function statusAccentClass(status: PaymentRecord['status']) {
-  switch (status) {
-    case 'succeeded':
-      return 'from-emerald-500/80';
-    case 'pending':
-    case 'processing':
-      return 'from-amber-500/80';
-    case 'failed':
-      return 'from-destructive/80';
-    default:
-      return 'from-muted-foreground/50';
-  }
-}
-
 function PaymentCollectionCard({ p }: { p: PaymentRecord }) {
   return (
-    <article
-      className={cn(
-        'group relative overflow-hidden rounded-xl border border-border/60 bg-card shadow-sm transition-all duration-200',
-        'hover:border-border hover:shadow-md',
-      )}
-    >
-      <div
-        className={cn(
-          'absolute left-0 top-0 h-full w-1 bg-linear-to-b to-transparent opacity-90',
-          statusAccentClass(p.status),
-        )}
-        aria-hidden
-      />
-      <div className="flex flex-col gap-4 p-4 pl-5 sm:gap-5 sm:p-5 sm:pl-6">
+    <article className="overflow-hidden rounded-lg border border-border bg-card transition-colors hover:bg-muted/20">
+      <div className="flex flex-col gap-4 p-4 sm:gap-5 sm:p-5">
         <header className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 space-y-2">
             <p className="font-mono text-[11px] font-medium text-muted-foreground">
@@ -345,7 +318,7 @@ function PaymentCollectionCard({ p }: { p: PaymentRecord }) {
         </PanelSection>
 
         {p.flow === 'product_checkout' && !p.checkout && p.lineItems.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-border/70 bg-muted/15 px-4 py-3.5 text-sm text-muted-foreground">
+          <div className="rounded-lg border border-dashed border-border bg-muted/20 px-4 py-3.5 text-sm text-muted-foreground">
             No product checkout is linked to this payment transaction.
           </div>
         ) : null}
@@ -377,7 +350,7 @@ function PaymentCollectionCard({ p }: { p: PaymentRecord }) {
                   {p.lineItems.map((li) => (
                     <li
                       key={li.id}
-                      className="rounded-xl border border-border/50 bg-background/90 p-3 shadow-sm sm:p-3.5"
+                      className="rounded-lg border border-border bg-card p-3 sm:p-3.5"
                     >
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div className="min-w-0">
@@ -409,9 +382,9 @@ function PaymentCollectionCard({ p }: { p: PaymentRecord }) {
                           {formatUgx(li.lineTotalUgx)}
                         </p>
                       </div>
-                      <div className="mt-3 flex items-start gap-3 rounded-lg bg-muted/50 px-3 py-2.5">
-                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-background shadow-sm">
-                          <Store className="h-4 w-4 text-primary" />
+                      <div className="mt-3 flex items-start gap-3 rounded-md bg-muted/50 px-3 py-2.5">
+                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
+                          <Store className="h-4 w-4" />
                         </div>
                         <div className="min-w-0 text-xs leading-relaxed">
                           <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
@@ -442,7 +415,7 @@ function PaymentCollectionCard({ p }: { p: PaymentRecord }) {
         ) : null}
 
         {p.flow === 'service_payment' && !p.service ? (
-          <div className="rounded-xl border border-dashed border-border/70 bg-muted/15 px-4 py-3.5 text-sm text-muted-foreground">
+          <div className="rounded-lg border border-dashed border-border bg-muted/20 px-4 py-3.5 text-sm text-muted-foreground">
             Service payment details could not be loaded (record missing or not yet synced).
           </div>
         ) : null}
@@ -461,9 +434,9 @@ function PaymentCollectionCard({ p }: { p: PaymentRecord }) {
               <MetaRow label="Location">{p.service.location || '—'}</MetaRow>
               <MetaRow label="Payment status">{p.service.paymentStatus}</MetaRow>
             </dl>
-            <div className="flex items-start gap-3 rounded-xl border border-border/40 bg-background/90 p-3 shadow-sm">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-                <Store className="h-4 w-4 text-primary" />
+            <div className="flex items-start gap-3 rounded-lg border border-border bg-card p-3">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
+                <Store className="h-4 w-4" />
               </div>
               <div className="min-w-0 text-xs leading-relaxed">
                 <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
@@ -486,7 +459,7 @@ function PaymentCollectionCard({ p }: { p: PaymentRecord }) {
           </PanelSection>
         ) : null}
 
-        <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border/50 pt-4">
+        <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
           <span className="inline-flex max-w-full items-center gap-2 font-mono text-[11px] text-muted-foreground">
             <CircleDollarSign className="h-4 w-4 shrink-0 opacity-80" />
             <span className="truncate">
@@ -545,21 +518,11 @@ function DisbursementCard({
     !d.payoutAccountConfigured && ['pending_approval', 'approved'].includes(d.status);
 
   return (
-    <article className="relative overflow-hidden rounded-xl border border-border/60 bg-card shadow-sm transition-all hover:border-border hover:shadow-md">
-      <div
-        className={cn(
-          'absolute left-0 top-0 h-full w-1 bg-linear-to-b to-transparent',
-          d.status === 'paid' && 'from-emerald-500/80',
-          ['pending_approval', 'approved', 'processing'].includes(d.status) && 'from-sky-500/75',
-          ['failed', 'rejected'].includes(d.status) && 'from-destructive/75',
-          d.status === 'reversed' && 'from-muted-foreground/40',
-        )}
-        aria-hidden
-      />
-      <div className="space-y-4 p-4 pl-5 sm:p-5 sm:pl-6">
+    <article className="overflow-hidden rounded-lg border border-border bg-card transition-colors hover:bg-muted/20">
+      <div className="space-y-4 p-4 sm:p-5">
         <header className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex min-w-0 gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-sm font-bold text-primary shadow-sm">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-muted text-sm font-bold text-muted-foreground">
               {vendorInitials(d.vendorName)}
             </div>
             <div className="min-w-0 space-y-1">
@@ -586,7 +549,7 @@ function DisbursementCard({
           <Badge
             variant="outline"
             className={cn(
-              'shrink-0 px-2.5 py-0.5 text-xs capitalize shadow-sm',
+              'shrink-0 px-2.5 py-0.5 text-xs capitalize',
               disbursementStatusClass(d.status),
             )}
           >
@@ -622,7 +585,7 @@ function DisbursementCard({
           )}
         </PanelSection>
 
-        <div className="grid gap-3 rounded-xl border border-border/50 bg-muted/25 p-3 sm:grid-cols-3 sm:p-4">
+        <div className="grid gap-3 rounded-lg border border-border bg-muted/30 p-3 sm:grid-cols-3 sm:p-4">
           <div className="space-y-0.5">
             <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Gross</p>
             <p className="text-sm font-semibold tabular-nums">{formatUgx(d.grossAmount)}</p>
@@ -672,11 +635,11 @@ function DisbursementCard({
           </div>
         ) : null}
 
-        <div className="flex flex-wrap gap-2 border-t border-border/40 pt-3">
+        <div className="flex flex-wrap gap-2 border-t border-border pt-3">
           <Button
             size="sm"
             variant="outline"
-            className="h-9 rounded-lg px-3 text-xs font-medium shadow-sm"
+            className="h-9 rounded-md px-3 text-xs font-medium"
             disabled={!canApprove || busy}
             onClick={onApprove}
           >
@@ -685,7 +648,7 @@ function DisbursementCard({
           <Button
             size="sm"
             variant="outline"
-            className="h-9 gap-2 rounded-lg px-3 text-xs font-medium shadow-sm"
+            className="h-9 gap-2 rounded-md px-3 text-xs font-medium"
             disabled={!canProcess || busy || needsPayoutAccount}
             onClick={onExecute}
           >
@@ -694,7 +657,7 @@ function DisbursementCard({
           </Button>
           <Button
             size="sm"
-            className="h-9 rounded-lg px-3 text-xs font-medium shadow-sm"
+            className="h-9 rounded-md px-3 text-xs font-medium"
             disabled={!canMarkPaid || busy}
             onClick={onMarkPaid}
           >
@@ -703,7 +666,7 @@ function DisbursementCard({
           <Button
             size="sm"
             variant="destructive"
-            className="h-9 rounded-lg px-3 text-xs font-medium shadow-sm"
+            className="h-9 rounded-md px-3 text-xs font-medium"
             disabled={!canMarkFailed || busy}
             onClick={onMarkFailed}
           >
@@ -712,7 +675,7 @@ function DisbursementCard({
           <Button
             size="sm"
             variant="outline"
-            className="h-9 gap-1.5 rounded-lg border-destructive/40 px-3 text-xs font-medium text-destructive shadow-sm hover:bg-destructive/10"
+            className="h-9 gap-1.5 rounded-md border-destructive/40 px-3 text-xs font-medium text-destructive hover:bg-destructive/10"
             disabled={!canReject || busy}
             onClick={onReject}
           >
@@ -1015,7 +978,7 @@ export default function AdminPaymentsPage() {
   }
 
   const listPanelClass =
-    'max-h-[min(70vh,640px)] overflow-y-auto border-t border-border/50 bg-linear-to-b from-muted/20 via-muted/10 to-transparent md:max-h-[min(78vh,760px)]';
+    'max-h-[min(70vh,640px)] overflow-y-auto border-t border-border md:max-h-[min(78vh,760px)]';
 
   const collectionsList = (
     <div className={listPanelClass}>
@@ -1024,13 +987,13 @@ export default function AdminPaymentsPage() {
           <PaymentCollectionCard key={p.id} p={p} />
         ))}
         {filteredPayments.length === 0 ? (
-          <div className="flex flex-col items-center justify-center gap-3 py-20 text-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-border/60 bg-card shadow-sm ring-4 ring-muted/40">
-              <ArrowDownLeft className="h-7 w-7 text-muted-foreground" />
-            </div>
+          <div className="flex flex-col items-center justify-center gap-3 py-16 text-center">
+            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+              <ArrowDownLeft className="h-5 w-5" />
+            </span>
             <div>
-              <p className="text-sm font-semibold text-foreground">No collections match</p>
-              <p className="mt-1 max-w-sm text-xs leading-relaxed text-muted-foreground">
+              <p className="text-sm font-medium text-foreground">No collections match</p>
+              <p className="mt-1 max-w-sm text-sm text-muted-foreground">
                 Try another search, or refresh if you expect new payment activity.
               </p>
             </div>
@@ -1041,7 +1004,7 @@ export default function AdminPaymentsPage() {
   );
 
   const disbursementsToolbar = (
-    <div className="flex flex-col gap-2 border-b border-border/50 bg-muted/10 px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-4">
+    <div className="flex flex-col gap-2 border-b border-border bg-muted/30 px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-4">
       <Label htmlFor="disb-filter" className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
         Queue filter
       </Label>
@@ -1092,13 +1055,13 @@ export default function AdminPaymentsPage() {
           />
         ))}
         {filteredDisbursements.length === 0 ? (
-          <div className="flex flex-col items-center justify-center gap-3 py-20 text-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-border/60 bg-card shadow-sm ring-4 ring-muted/40">
-              <ArrowUpRight className="h-7 w-7 text-muted-foreground" />
-            </div>
+          <div className="flex flex-col items-center justify-center gap-3 py-16 text-center">
+            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+              <ArrowUpRight className="h-5 w-5" />
+            </span>
             <div>
-              <p className="text-sm font-semibold text-foreground">No disbursements match</p>
-              <p className="mt-1 max-w-sm text-xs leading-relaxed text-muted-foreground">
+              <p className="text-sm font-medium text-foreground">No disbursements match</p>
+              <p className="mt-1 max-w-sm text-sm text-muted-foreground">
                 Adjust your search or refresh after vendors receive new settlements.
               </p>
             </div>
@@ -1186,43 +1149,38 @@ export default function AdminPaymentsPage() {
       </AdminSection>
 
         <div className="hidden xl:grid xl:grid-cols-2 xl:gap-6">
-          <Card className="overflow-hidden border-border">
-            <CardHeader className="space-y-1 border-b border-border pb-4 pt-5">
-              <CardTitle className="flex items-center gap-2.5 text-lg font-semibold tracking-tight">
-                <span className="flex h-8 w-8 items-center justify-center rounded-md bg-muted text-muted-foreground">
-                  <ArrowDownLeft className="h-4 w-4" />
-                </span>
-                Collections
-              </CardTitle>
-              <CardDescription className="max-w-lg text-sm leading-relaxed">
-                Each entry shows the buyer, what was purchased, and the vendor or provider who earns the
-                settlement.
-              </CardDescription>
-            </CardHeader>
+          <AdminSection
+            title="Collections"
+            description="Each entry shows the buyer, what was purchased, and the vendor or provider who earns the settlement."
+            flush
+            action={
+              <span className="flex h-8 w-8 items-center justify-center rounded-md bg-muted text-muted-foreground">
+                <ArrowDownLeft className="h-4 w-4" />
+              </span>
+            }
+          >
             {collectionsList}
-          </Card>
-          <Card className="overflow-hidden border-border">
-            <CardHeader className="space-y-1 border-b border-border pb-4 pt-5">
-              <CardTitle className="flex items-center gap-2.5 text-lg font-semibold tracking-tight">
-                <span className="flex h-8 w-8 items-center justify-center rounded-md bg-muted text-muted-foreground">
-                  <ArrowUpRight className="h-4 w-4" />
-                </span>
-                Disbursement queue
-              </CardTitle>
-              <CardDescription className="max-w-lg text-sm leading-relaxed">
-                Approve payouts, execute them, and mark items paid or failed.
-              </CardDescription>
-            </CardHeader>
+          </AdminSection>
+          <AdminSection
+            title="Disbursement queue"
+            description="Approve payouts, execute them, and mark items paid or failed."
+            flush
+            action={
+              <span className="flex h-8 w-8 items-center justify-center rounded-md bg-muted text-muted-foreground">
+                <ArrowUpRight className="h-4 w-4" />
+              </span>
+            }
+          >
             {disbursementsList}
-          </Card>
+          </AdminSection>
         </div>
 
         <div className="xl:hidden">
           <Tabs defaultValue="collections" className="w-full">
-            <TabsList className="grid h-12 w-full grid-cols-2 gap-1 rounded-xl border border-border/60 bg-muted/40 p-1 shadow-sm">
+            <TabsList className="grid h-auto w-full grid-cols-2 gap-1 rounded-lg border border-border bg-muted/40 p-1">
               <TabsTrigger
                 value="collections"
-                className="rounded-lg text-sm font-medium data-[state=active]:bg-card data-[state=active]:shadow-sm"
+                className="rounded-md text-sm font-medium data-[state=active]:bg-card data-[state=active]:shadow-sm data-[state=active]:ring-1 data-[state=active]:ring-border"
               >
                 Collections
                 <Badge variant="secondary" className="ml-2 hidden px-1.5 sm:inline-flex">
@@ -1231,7 +1189,7 @@ export default function AdminPaymentsPage() {
               </TabsTrigger>
               <TabsTrigger
                 value="disbursements"
-                className="rounded-lg text-sm font-medium data-[state=active]:bg-card data-[state=active]:shadow-sm"
+                className="rounded-md text-sm font-medium data-[state=active]:bg-card data-[state=active]:shadow-sm data-[state=active]:ring-1 data-[state=active]:ring-border"
               >
                 Disbursements
                 <Badge variant="secondary" className="ml-2 hidden px-1.5 sm:inline-flex">
@@ -1239,23 +1197,23 @@ export default function AdminPaymentsPage() {
                 </Badge>
               </TabsTrigger>
             </TabsList>
-            <TabsContent value="collections" className="mt-5 outline-none">
-              <Card className="overflow-hidden border-border">
-                <CardHeader className="border-b border-border pb-4">
-                  <CardTitle className="text-base font-semibold">Collections</CardTitle>
-                  <CardDescription className="text-sm">Inbound payments and full buyer/seller context.</CardDescription>
-                </CardHeader>
+            <TabsContent value="collections" className="mt-4 outline-none">
+              <AdminSection
+                title="Collections"
+                description="Inbound payments and full buyer/seller context."
+                flush
+              >
                 {collectionsList}
-              </Card>
+              </AdminSection>
             </TabsContent>
-            <TabsContent value="disbursements" className="mt-5 outline-none">
-              <Card className="overflow-hidden border-border">
-                <CardHeader className="border-b border-border pb-4">
-                  <CardTitle className="text-base font-semibold">Disbursement queue</CardTitle>
-                  <CardDescription className="text-sm">Payout workflow for vendors.</CardDescription>
-                </CardHeader>
+            <TabsContent value="disbursements" className="mt-4 outline-none">
+              <AdminSection
+                title="Disbursement queue"
+                description="Payout workflow for vendors."
+                flush
+              >
                 {disbursementsList}
-              </Card>
+              </AdminSection>
             </TabsContent>
           </Tabs>
         </div>

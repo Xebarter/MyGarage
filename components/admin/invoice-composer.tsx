@@ -511,7 +511,7 @@ export function InvoiceComposer({ initial, mode }: Props) {
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">
         <div className="space-y-5">
-          <section className="rounded-2xl border border-border/60 bg-card/95 p-5 shadow-[0_8px_30px_rgba(24,40,28,0.04)] md:p-6">
+          <section className="rounded-lg border border-border bg-card p-5 md:p-6">
             <div className="mb-4 flex items-end justify-between gap-3">
               <div>
                 <h2 className="text-base font-semibold tracking-tight">Customer</h2>
@@ -523,13 +523,13 @@ export function InvoiceComposer({ initial, mode }: Props) {
               <div className="relative mb-4">
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
-                  className="rounded-xl border-border/70 bg-background pl-9"
+                  className="rounded-lg border-border bg-background pl-9"
                   value={clientQ}
                   onChange={(e) => setClientQ(e.target.value)}
                   placeholder="Find by name, email, or phone"
                 />
                 {clientHits.length > 0 ? (
-                  <div className="absolute z-20 mt-1.5 max-h-56 w-full overflow-auto rounded-xl border border-border/70 bg-popover shadow-xl">
+                  <div className="absolute z-20 mt-1.5 max-h-56 w-full overflow-auto rounded-lg border border-border bg-popover shadow-lg">
                     {clientHits.map((hit) => (
                       <button
                         key={hit.id}
@@ -563,7 +563,7 @@ export function InvoiceComposer({ initial, mode }: Props) {
               <div className="space-y-1.5 sm:col-span-2">
                 <Label className="text-xs text-muted-foreground">Name</Label>
                 <Input
-                  className="rounded-xl"
+                  className="rounded-lg"
                   value={doc.customerName}
                   disabled={!editable}
                   onChange={(e) => patch('customerName', e.target.value)}
@@ -573,7 +573,7 @@ export function InvoiceComposer({ initial, mode }: Props) {
               <div className="space-y-1.5">
                 <Label className="text-xs text-muted-foreground">Email</Label>
                 <Input
-                  className="rounded-xl"
+                  className="rounded-lg"
                   type="email"
                   value={doc.customerEmail}
                   disabled={!editable}
@@ -584,7 +584,7 @@ export function InvoiceComposer({ initial, mode }: Props) {
               <div className="space-y-1.5">
                 <Label className="text-xs text-muted-foreground">Phone</Label>
                 <Input
-                  className="rounded-xl"
+                  className="rounded-lg"
                   value={doc.customerPhone}
                   disabled={!editable}
                   onChange={(e) => patch('customerPhone', e.target.value)}
@@ -593,7 +593,7 @@ export function InvoiceComposer({ initial, mode }: Props) {
               <div className="space-y-1.5 sm:col-span-2">
                 <Label className="text-xs text-muted-foreground">Address</Label>
                 <Textarea
-                  className="min-h-[72px] rounded-xl"
+                  className="min-h-[72px] rounded-lg"
                   value={doc.customerAddress}
                   disabled={!editable}
                   onChange={(e) => patch('customerAddress', e.target.value)}
@@ -602,7 +602,7 @@ export function InvoiceComposer({ initial, mode }: Props) {
               <div className="space-y-1.5">
                 <Label className="text-xs text-muted-foreground">Issue date</Label>
                 <Input
-                  className="rounded-xl"
+                  className="rounded-lg"
                   type="date"
                   value={doc.issueDate}
                   disabled={!editable}
@@ -612,7 +612,7 @@ export function InvoiceComposer({ initial, mode }: Props) {
               <div className="space-y-1.5">
                 <Label className="text-xs text-muted-foreground">Due date</Label>
                 <Input
-                  className="rounded-xl"
+                  className="rounded-lg"
                   type="date"
                   value={doc.dueDate}
                   disabled={status === 'void'}
@@ -622,7 +622,7 @@ export function InvoiceComposer({ initial, mode }: Props) {
             </div>
           </section>
 
-          <section className="rounded-2xl border border-border/60 bg-card/95 p-5 shadow-[0_8px_30px_rgba(24,40,28,0.04)] md:p-6">
+          <section className="rounded-lg border border-border bg-card p-5 md:p-6">
             <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
               <div>
                 <h2 className="text-base font-semibold tracking-tight">Line items</h2>
@@ -646,13 +646,13 @@ export function InvoiceComposer({ initial, mode }: Props) {
               <div className="relative mb-4">
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
-                  className="rounded-xl border-border/70 bg-background pl-9"
+                  className="rounded-lg border-border bg-background pl-9"
                   value={productQ}
                   onChange={(e) => setProductQ(e.target.value)}
                   placeholder="Add from catalog — search name or SKU"
                 />
                 {productHits.length > 0 && productQ.trim() ? (
-                  <div className="absolute z-20 mt-1.5 max-h-64 w-full overflow-auto rounded-xl border border-border/70 bg-popover shadow-xl">
+                  <div className="absolute z-20 mt-1.5 max-h-64 w-full overflow-auto rounded-lg border border-border bg-popover shadow-lg">
                     {productHits.map((hit) => (
                       <button
                         key={hit.id}
@@ -707,7 +707,7 @@ export function InvoiceComposer({ initial, mode }: Props) {
                 return (
                   <div
                     key={line.key}
-                    className="rounded-xl border border-border/50 bg-background/70 p-3 transition hover:border-border md:grid md:grid-cols-[minmax(0,1.4fr)_88px_110px_110px_36px] md:items-start md:gap-2 md:border-0 md:bg-transparent md:p-0 md:hover:border-0"
+                    className="rounded-lg border border-border bg-muted/30 p-3 transition hover:border-border md:grid md:grid-cols-[minmax(0,1.4fr)_88px_110px_110px_36px] md:items-start md:gap-2 md:border-0 md:bg-transparent md:p-0 md:hover:border-0"
                   >
                     <div className="space-y-2">
                       <Input
@@ -790,13 +790,13 @@ export function InvoiceComposer({ initial, mode }: Props) {
             </div>
           </section>
 
-          <section className="rounded-2xl border border-border/60 bg-card/95 p-5 shadow-[0_8px_30px_rgba(24,40,28,0.04)] md:p-6">
+          <section className="rounded-lg border border-border bg-card p-5 md:p-6">
             <h2 className="text-base font-semibold tracking-tight">Payment & notes</h2>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label className="text-xs text-muted-foreground">Document discount</Label>
                 <Input
-                  className="rounded-xl tabular-nums"
+                  className="rounded-lg tabular-nums"
                   type="number"
                   min="0"
                   step="any"
@@ -808,7 +808,7 @@ export function InvoiceComposer({ initial, mode }: Props) {
               <div className="space-y-1.5">
                 <Label className="text-xs text-muted-foreground">Tax</Label>
                 <Input
-                  className="rounded-xl tabular-nums"
+                  className="rounded-lg tabular-nums"
                   type="number"
                   min="0"
                   step="any"
@@ -826,7 +826,7 @@ export function InvoiceComposer({ initial, mode }: Props) {
                     patch('paymentMethod', value === 'none' ? '' : (value as AdminInvoicePaymentMethod))
                   }
                 >
-                  <SelectTrigger className="rounded-xl">
+                  <SelectTrigger className="rounded-lg">
                     <SelectValue placeholder="Select method" />
                   </SelectTrigger>
                   <SelectContent>
@@ -842,7 +842,7 @@ export function InvoiceComposer({ initial, mode }: Props) {
               <div className="space-y-1.5">
                 <Label className="text-xs text-muted-foreground">Payment reference</Label>
                 <Input
-                  className="rounded-xl"
+                  className="rounded-lg"
                   value={doc.paymentReference}
                   disabled={status === 'void'}
                   onChange={(e) => patch('paymentReference', e.target.value)}
@@ -852,7 +852,7 @@ export function InvoiceComposer({ initial, mode }: Props) {
               <div className="space-y-1.5 sm:col-span-2">
                 <Label className="text-xs text-muted-foreground">Customer-facing notes</Label>
                 <Textarea
-                  className="min-h-[80px] rounded-xl"
+                  className="min-h-[80px] rounded-lg"
                   value={doc.notes}
                   disabled={status === 'void'}
                   onChange={(e) => patch('notes', e.target.value)}
@@ -861,7 +861,7 @@ export function InvoiceComposer({ initial, mode }: Props) {
               <div className="space-y-1.5 sm:col-span-2">
                 <Label className="text-xs text-muted-foreground">Internal notes</Label>
                 <Textarea
-                  className="min-h-[64px] rounded-xl"
+                  className="min-h-[64px] rounded-lg"
                   value={doc.internalNotes}
                   disabled={status === 'void'}
                   onChange={(e) => patch('internalNotes', e.target.value)}
@@ -873,7 +873,7 @@ export function InvoiceComposer({ initial, mode }: Props) {
 
         <aside className="hidden xl:block">
           <div className="sticky top-4 space-y-4">
-            <div className="rounded-2xl border border-border/60 bg-card p-5 shadow-[0_8px_30px_rgba(24,40,28,0.04)]">
+            <div className="rounded-lg border border-border bg-card p-5">
               <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
                 Summary
               </p>
@@ -1010,7 +1010,7 @@ export function InvoiceComposer({ initial, mode }: Props) {
               <Button
                 type="button"
                 size="sm"
-                className="rounded-full px-4 shadow-sm"
+                className="rounded-md px-4"
                 disabled={!!busy}
                 onClick={primaryAction.run}
               >

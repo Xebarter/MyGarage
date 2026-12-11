@@ -500,7 +500,7 @@ function ProductFormContent({ product, onDismiss, onSaved, vendorId }: ProductFo
   return (
     <form onSubmit={handleSubmit} className="flex max-h-[min(92vh,880px)] min-h-0 flex-col">
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain">
-        <div className="shrink-0 border-b border-border/50 bg-background px-6 pb-4 pt-5 sm:px-8 sm:pb-5 sm:pt-6 pr-14">
+        <div className="shrink-0 border-b border-border bg-background px-6 pb-4 pt-5 sm:px-8 sm:pb-5 sm:pt-6 pr-14">
           <DialogHeader className="space-y-2 text-left">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <DialogTitle className="text-lg font-semibold tracking-tight text-foreground sm:text-xl">
@@ -533,7 +533,7 @@ function ProductFormContent({ product, onDismiss, onSaved, vendorId }: ProductFo
             </p>
           </DialogHeader>
           <nav
-            className="mt-4 flex flex-wrap gap-1 border-t border-border/40 pt-4"
+            className="mt-4 flex flex-wrap gap-1 border-t border-border pt-4"
             aria-label="Form sections"
           >
             {visibleNav.map((item) => (
@@ -551,10 +551,10 @@ function ProductFormContent({ product, onDismiss, onSaved, vendorId }: ProductFo
         <div className="space-y-5 px-6 py-5 sm:px-8">
         {!isVendorFlow && (
           <section id="pf-vendor" className="scroll-mt-4">
-            <Card className="overflow-hidden border-border/40 py-0 shadow-none">
-              <CardHeader className="border-b border-border/40 bg-transparent px-5 py-4 sm:px-6">
+            <Card className="overflow-hidden rounded-lg border-border py-0 shadow-none">
+              <CardHeader className="border-b border-border bg-transparent px-5 py-4 sm:px-6">
                 <div className="flex items-center gap-2">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-border/50 bg-muted/40 text-muted-foreground">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-muted/40 text-muted-foreground">
                     <Store className="h-4 w-4" aria-hidden />
                   </span>
                   <div>
@@ -589,10 +589,10 @@ function ProductFormContent({ product, onDismiss, onSaved, vendorId }: ProductFo
         )}
 
         <section id="pf-details" className="scroll-mt-4">
-          <Card className="overflow-hidden border-border/40 py-0 shadow-none">
-            <CardHeader className="border-b border-border/40 bg-transparent px-5 py-4 sm:px-6">
+          <Card className="overflow-hidden rounded-lg border-border py-0 shadow-none">
+            <CardHeader className="border-b border-border bg-transparent px-5 py-4 sm:px-6">
               <div className="flex items-center gap-2">
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-border/50 bg-muted/40 text-muted-foreground">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-muted/40 text-muted-foreground">
                   <Package className="h-4 w-4" aria-hidden />
                 </span>
                 <div>
@@ -617,7 +617,7 @@ function ProductFormContent({ product, onDismiss, onSaved, vendorId }: ProductFo
                 />
               </div>
 
-              <div className="space-y-4 rounded-lg border border-border/40 bg-muted/20 p-4 sm:p-5">
+              <div className="space-y-4 rounded-lg border border-border bg-muted/20 p-4 sm:p-5">
                 <div className="space-y-2">
                   <Label className="text-sm font-medium">Primary image</Label>
                   <p className="text-xs text-muted-foreground">
@@ -637,7 +637,7 @@ function ProductFormContent({ product, onDismiss, onSaved, vendorId }: ProductFo
                   />
                 </div>
 
-                <div className="space-y-2 border-t border-border/40 pt-4">
+                <div className="space-y-2 border-t border-border pt-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <Label className="text-sm font-medium">More photos (optional)</Label>
                     <span className="text-xs text-muted-foreground">
@@ -864,7 +864,7 @@ function ProductFormContent({ product, onDismiss, onSaved, vendorId }: ProductFo
                 </div>
               </div>
 
-              <div className="space-y-3 rounded-lg border border-border/40 bg-muted/20 p-4 sm:p-5">
+              <div className="space-y-3 rounded-lg border border-border bg-muted/20 p-4 sm:p-5">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <Label className="flex items-center gap-1.5 text-base font-medium">
                     <Tag className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
@@ -969,10 +969,10 @@ function ProductFormContent({ product, onDismiss, onSaved, vendorId }: ProductFo
         </section>
 
         <section id="pf-pricing" className="scroll-mt-4">
-          <Card className="overflow-hidden border-border/40 py-0 shadow-none">
-            <CardHeader className="border-b border-border/40 bg-transparent px-5 py-4 sm:px-6">
+          <Card className="overflow-hidden rounded-lg border-border py-0 shadow-none">
+            <CardHeader className="border-b border-border bg-transparent px-5 py-4 sm:px-6">
               <div className="flex items-center gap-2">
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-border/50 bg-muted/40 text-muted-foreground">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-muted/40 text-muted-foreground">
                   <Coins className="h-4 w-4" aria-hidden />
                 </span>
                 <div>
@@ -1007,11 +1007,11 @@ function ProductFormContent({ product, onDismiss, onSaved, vendorId }: ProductFo
         </section>
 
         <section id="pf-variants" className="scroll-mt-4">
-          <Card className="overflow-hidden border-border/40 py-0 shadow-none">
-            <CardHeader className="border-b border-border/40 bg-transparent px-5 py-4 sm:px-6">
+          <Card className="overflow-hidden rounded-lg border-border py-0 shadow-none">
+            <CardHeader className="border-b border-border bg-transparent px-5 py-4 sm:px-6">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="flex items-start gap-2">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border/50 bg-muted/40 text-muted-foreground">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-muted/40 text-muted-foreground">
                     <Layers2 className="h-4 w-4" aria-hidden />
                   </span>
                   <div>
@@ -1032,7 +1032,7 @@ function ProductFormContent({ product, onDismiss, onSaved, vendorId }: ProductFo
               </div>
             </CardHeader>
             <CardContent className="space-y-8 px-5 py-5 sm:px-6">
-              <div className="rounded-lg border border-dashed border-border/50 bg-muted/20 p-4 sm:p-5">
+              <div className="rounded-lg border border-dashed border-border bg-muted/20 p-4 sm:p-5">
                 <p className="text-sm font-medium text-foreground">Variant type</p>
                 <p className="mt-1 text-xs text-muted-foreground">
                   One type per product (e.g. &quot;Size&quot;). Each row is one choice buyers see—use the same price on
@@ -1040,7 +1040,7 @@ function ProductFormContent({ product, onDismiss, onSaved, vendorId }: ProductFo
                 </p>
                 <div className="mt-4 space-y-3">
                   {variantOptions.length === 0 ? (
-                    <p className="rounded-lg border border-border/50 bg-background/80 px-3 py-2.5 text-xs text-muted-foreground">
+                    <p className="rounded-lg border border-border bg-background/80 px-3 py-2.5 text-xs text-muted-foreground">
                       No variant type yet—add one to sell this product in multiple configurations. Leave empty to use only
                       the base price above.
                     </p>
@@ -1051,7 +1051,7 @@ function ProductFormContent({ product, onDismiss, onSaved, vendorId }: ProductFo
                     return (
                       <div
                         key={opt.id}
-                        className="rounded-lg border border-border/50 bg-background p-4"
+                        className="rounded-lg border border-border bg-background p-4"
                       >
                         <div className="flex flex-wrap items-end justify-between gap-3">
                           <div className="min-w-[160px] flex-1 space-y-2">
@@ -1114,10 +1114,10 @@ function ProductFormContent({ product, onDismiss, onSaved, vendorId }: ProductFo
                               </Button>
                             ) : null}
                           </div>
-                          <div className="mt-1 rounded-lg border border-border/40 bg-muted/20">
+                          <div className="mt-1 rounded-lg border border-border bg-muted/20">
                             <div
                               className={cn(
-                                "hidden gap-2 border-b border-border/40 bg-muted/30 px-3 py-2 text-xs font-medium text-muted-foreground sm:grid",
+                                "hidden gap-2 border-b border-border bg-muted/30 px-3 py-2 text-xs font-medium text-muted-foreground sm:grid",
                                 "sm:grid-cols-[minmax(0,1fr)_6.5rem_2.25rem]",
                               )}
                             >
@@ -1277,10 +1277,10 @@ function ProductFormContent({ product, onDismiss, onSaved, vendorId }: ProductFo
         </section>
 
         <section id="pf-visibility" className="scroll-mt-4 pb-1">
-          <Card className="overflow-hidden border-border/40 py-0 shadow-none">
-            <CardHeader className="border-b border-border/40 bg-transparent px-5 py-4 sm:px-6">
+          <Card className="overflow-hidden rounded-lg border-border py-0 shadow-none">
+            <CardHeader className="border-b border-border bg-transparent px-5 py-4 sm:px-6">
               <div className="flex items-center gap-2">
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-border/50 bg-muted/40 text-muted-foreground">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-muted/40 text-muted-foreground">
                   <Eye className="h-4 w-4" aria-hidden />
                 </span>
                 <div>
@@ -1290,7 +1290,7 @@ function ProductFormContent({ product, onDismiss, onSaved, vendorId }: ProductFo
               </div>
             </CardHeader>
             <CardContent className="space-y-3 px-5 py-5 sm:px-6">
-              <div className="flex items-start justify-between gap-4 rounded-lg border border-border/40 bg-background px-4 py-3">
+              <div className="flex items-start justify-between gap-4 rounded-lg border border-border bg-background px-4 py-3">
                 <div className="grid gap-1 pr-2 leading-none">
                   <Label htmlFor="product-published" className="cursor-pointer text-sm font-medium leading-snug">
                     Listed on storefront
@@ -1308,7 +1308,7 @@ function ProductFormContent({ product, onDismiss, onSaved, vendorId }: ProductFo
                   disabled={loading}
                 />
               </div>
-              <div className="flex items-start gap-3 rounded-lg border border-border/40 bg-background px-4 py-3">
+              <div className="flex items-start gap-3 rounded-lg border border-border bg-background px-4 py-3">
                 <Checkbox
                   id="product-featured"
                   checked={formData.featured}
@@ -1344,12 +1344,12 @@ function ProductFormContent({ product, onDismiss, onSaved, vendorId }: ProductFo
         </div>
       ) : null}
       {missingFields.length > 0 ? (
-        <div className="shrink-0 border-t border-border/50 bg-muted/30 px-6 py-2.5 text-xs text-muted-foreground sm:px-8">
+        <div className="shrink-0 border-t border-border bg-muted/30 px-6 py-2.5 text-xs text-muted-foreground sm:px-8">
           Complete required fields: {missingFields.join(", ")}.
         </div>
       ) : null}
 
-      <DialogFooter className="shrink-0 gap-2 border-t border-border/50 bg-muted/10 px-6 py-4 sm:px-8 sm:py-4">
+      <DialogFooter className="shrink-0 gap-2 border-t border-border bg-muted/10 px-6 py-4 sm:px-8 sm:py-4">
         <Button
           type="button"
           variant="outline"
@@ -1391,7 +1391,7 @@ export function ProductFormDialog({ open, onOpenChange, product, onSuccess, vend
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         className={cn(
-          "flex max-h-[min(92vh,880px)] w-[calc(100%-1.25rem)] max-w-4xl flex-col gap-0 overflow-hidden rounded-lg border border-border/60 p-0 shadow-md",
+          "flex max-h-[min(92vh,880px)] w-[calc(100%-1.25rem)] max-w-4xl flex-col gap-0 overflow-hidden rounded-lg border border-border p-0 shadow-none",
           "sm:max-w-4xl sm:w-full",
         )}
         showCloseButton

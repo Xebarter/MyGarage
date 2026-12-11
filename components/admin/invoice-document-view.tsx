@@ -52,8 +52,8 @@ export function InvoiceDocumentView({ doc, className }: Props) {
   return (
     <article
       className={cn(
-        'relative overflow-hidden rounded-2xl border border-[#E6E0D4] bg-[#FFFEFB] text-[#14241C]',
-        'shadow-[0_24px_60px_rgba(20,36,28,0.08)] print:shadow-none',
+        'relative overflow-hidden rounded-lg border border-[#E6E0D4] bg-[#FFFEFB] text-[#14241C]',
+        'print:shadow-none',
         className,
       )}
     >
@@ -73,7 +73,7 @@ export function InvoiceDocumentView({ doc, className }: Props) {
       <div className="bg-[#F6F3EC]/90 px-6 pb-6 pt-7 md:px-10 md:pb-7 md:pt-8">
         <header className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
           <div className="flex items-start gap-3.5">
-            <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg bg-[#14241C] shadow-sm ring-1 ring-black/10">
+            <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-md bg-[#14241C] ring-1 ring-black/10">
               <Image
                 src="/web-app-manifest-192x192.png"
                 alt={`${INVOICE_ISSUER.name} logo`}
@@ -156,14 +156,14 @@ export function InvoiceDocumentView({ doc, className }: Props) {
           </div>
         </section>
 
-        <div className="overflow-x-auto rounded-xl ring-1 ring-[#E6E0D4]">
+        <div className="overflow-x-auto rounded-lg ring-1 ring-[#E6E0D4]">
           <table className="w-full min-w-[560px] border-collapse text-sm">
             <thead>
               <tr className="bg-[#14241C] text-left text-[11px] uppercase tracking-[0.14em] text-white">
-                <th className="px-4 py-3 font-medium first:rounded-tl-xl">Description</th>
+                <th className="px-4 py-3 font-medium first:rounded-tl-lg">Description</th>
                 <th className="px-3 py-3 text-right font-medium">Qty</th>
                 <th className="px-3 py-3 text-right font-medium">Unit</th>
-                <th className="px-4 py-3 text-right font-medium last:rounded-tr-xl">Total</th>
+                <th className="px-4 py-3 text-right font-medium last:rounded-tr-lg">Total</th>
               </tr>
             </thead>
             <tbody>

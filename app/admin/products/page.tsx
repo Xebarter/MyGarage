@@ -606,7 +606,7 @@ export default function ProductsPage() {
                           className="flex min-w-0 items-center gap-3 text-left"
                           onClick={() => openEdit(product)}
                         >
-                          <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl border border-border/60 bg-muted">
+                          <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-border bg-muted">
                             <Image
                               src={productImageSrc(product)}
                               alt=""

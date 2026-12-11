@@ -11,6 +11,7 @@ import {
   composerDocFromApi,
   type ComposerDoc,
 } from '@/components/admin/invoice-composer';
+import { AdminPage } from '@/components/admin/ui';
 import { Button } from '@/components/ui/button';
 
 export default function AdminInvoiceDetailPage() {
@@ -47,27 +48,27 @@ export default function AdminInvoiceDetailPage() {
 
   if (loading) {
     return (
-      <div className="mx-auto flex min-h-[40vh] max-w-[1400px] items-center justify-center px-4 py-16">
+      <AdminPage className="flex min-h-[40vh] items-center justify-center">
         <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
-      </div>
+      </AdminPage>
     );
   }
 
   if (error || !doc) {
     return (
-      <div className="mx-auto max-w-lg space-y-4 px-4 py-16 text-center">
+      <AdminPage narrow className="space-y-4 py-16 text-center">
         <p className="text-lg font-semibold tracking-tight">Couldn’t open document</p>
         <p className="text-sm text-muted-foreground">{error ?? 'Not found'}</p>
         <Button asChild variant="outline" size="sm">
           <Link href="/admin/invoices">Back to list</Link>
         </Button>
-      </div>
+      </AdminPage>
     );
   }
 
   return (
-    <div className="mx-auto max-w-[1400px] px-4 py-6 md:px-8 md:py-8">
+    <AdminPage>
       <InvoiceComposer mode="edit" initial={doc} />
-    </div>
+    </AdminPage>
   );
 }
