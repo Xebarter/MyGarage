@@ -24,6 +24,8 @@ const nextConfig = {
     ignoreBuildErrors: true,
   },
   images: {
+    // Serve listing photos from their original URLs so Vercel Image Optimization is not billed.
+    unoptimized: true,
     remotePatterns,
     formats: ["image/avif", "image/webp"],
     deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],

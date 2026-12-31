@@ -1,4 +1,9 @@
+"use client";
+
 import Image from "next/image";
+import { useEffect, useState } from "react";
+
+const DEFAULT_PRODUCT_IMAGE = "/products/default.jpg";
 
 function needsUnoptimized(src: string): boolean {
   const s = src.trim().toLowerCase();
@@ -27,33 +32,36 @@ export function ProductImage({
   sizes,
   priority,
 }: ProductImageProps) {
-  const safe = src?.trim() || "/products/default.jpg";
-  const unoptimized = needsUnoptimized(safe);
+  const safe = src?.trim() || DEFAULT_PRODUCT_IMAGE;
+  const [current, setCurrent] = useState(safe);
+
+  useEffect(() => {
+    setCurrent(safe);
+  }, [safe]);
+
+  const unoptimized = needsUnoptimized(current);
+
+  const imageProps = {
+    src: current,
+    alt,
+    className,
+    priority,
+    unoptimized,
+    onError: () => {
+      if (current !== DEFAULT_PRODUCT_IMAGE) setCurrent(DEFAULT_PRODUCT_IMAGE);
+    },
+  };
 
   if (fill) {
-    return (
-      <Image
-        src={safe}
-        alt={alt}
-        fill
-        className={className}
-        sizes={sizes ?? "100vw"}
-        priority={priority}
-        unoptimized={unoptimized}
-      />
-    );
+    return <Image {...imageProps} fill sizes={sizes ?? "100vw"} />;
   }
 
   return (
     <Image
-      src={safe}
-      alt={alt}
+      {...imageProps}
       width={width ?? 640}
       height={height ?? 640}
-      className={className}
       sizes={sizes}
-      priority={priority}
-      unoptimized={unoptimized}
     />
   );
 }
