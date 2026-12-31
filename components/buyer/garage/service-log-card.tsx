@@ -24,7 +24,7 @@ export function ServiceLogCard({ entry }: { entry: GarageServiceHistoryEntry }) 
         <Badge variant="outline">{SERVICE_HISTORY_STATUS_LABELS[entry.status]}</Badge>
       </div>
       <p className="mt-2 text-sm">
-        <span className="text-muted-foreground">Provider:</span> {entry.providerName || '—'}
+        <span className="text-muted-foreground">Provider:</span> {entry.providerName || '-'}
       </p>
       {entry.notes ? (
         <p className="mt-2 whitespace-pre-wrap text-sm text-foreground">{entry.notes}</p>

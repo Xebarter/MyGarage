@@ -97,7 +97,7 @@ function productInstant(value: Date | string | undefined): number {
 
 function formatUpdated(value: Date | string | undefined): string {
   const t = productInstant(value);
-  if (!t) return '—';
+  if (!t) return '-';
   return format(new Date(t), 'd MMM yyyy');
 }
 
@@ -641,7 +641,7 @@ export default function ProductsPage() {
                         </div>
                       </TableCell>
                       <TableCell className="max-w-[10rem] truncate text-sm text-muted-foreground">
-                        {product.category || '—'}
+                        {product.category || '-'}
                       </TableCell>
                       <TableCell className="whitespace-nowrap text-sm font-medium tabular-nums">
                         {formatProductPriceLabel(product)}

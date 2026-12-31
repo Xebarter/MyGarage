@@ -34,9 +34,9 @@ export function vehicleSubtitle(v: Pick<BuyerGarageVehicle, 'licensePlate' | 'ye
 }
 
 export function formatGarageDate(iso: string | null | undefined) {
-  if (!iso) return '—';
+  if (!iso) return '-';
   const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '—';
+  if (Number.isNaN(d.getTime())) return '-';
   return d.toLocaleDateString('en-UG', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 

@@ -52,7 +52,7 @@ export const SEO_BRANDS: BrandRecord[] = [
     name: 'Mazda',
     origin: 'Japan',
     ugandaNote:
-      'Mazda Demio, Axela, CX-5, and BT-50 show up in Uganda with skyactiv oil specs that workshops sometimes ignore — do not.',
+      'Mazda Demio, Axela, CX-5, and BT-50 show up in Uganda with skyactiv oil specs that workshops sometimes ignore, do not.',
     jobs: ['correct-spec oil service', 'brake discs', 'suspension', 'body parts after parking-lot damage'],
     parts: ['oil filters', 'brake pads', 'wiper blades', 'headlight units'],
   },
@@ -160,7 +160,7 @@ export const SEO_BRANDS: BrandRecord[] = [
     name: 'Lexus',
     origin: 'Japan',
     ugandaNote:
-      'Lexus RX, GX, and LX sit on Toyota bones with Lexus-priced trim. Kampala owners often service them like Toyotas — sometimes correctly, sometimes not.',
+      'Lexus RX, GX, and LX sit on Toyota bones with Lexus-priced trim. Kampala owners often service them like Toyotas, sometimes correctly, sometimes not.',
     jobs: ['scheduled service', 'air suspension where fitted', 'brake electronics', 'body and lighting'],
     parts: ['filters', 'brake pads', 'sensors', 'headlight units'],
   },
@@ -187,7 +187,7 @@ export const SEO_BRANDS: BrandRecord[] = [
     name: 'Peugeot',
     origin: 'France',
     ugandaNote:
-      'Peugeot 206/207, 307, 508, and Partner vans appear in Kampala fleets. Parts availability is spikier than Toyota — numbers help.',
+      'Peugeot 206/207, 307, 508, and Partner vans appear in Kampala fleets. Parts availability is spikier than Toyota, numbers help.',
     jobs: ['electrics', 'timing-sensitive engines', 'suspension', 'climate control'],
     parts: ['sensors', 'filters', 'pads', 'window motors'],
   },
@@ -211,7 +211,7 @@ export function composeBrandPage(brand: BrandRecord, modelLinks: { label: string
     slug: brand.slug,
     path,
     h1: `${brand.name} spare parts, service and repair in Uganda`,
-    title: `${brand.name} Spare Parts Uganda — Mechanics & Service Kampala`,
+    title: `${brand.name} Spare Parts Uganda: Mechanics & Service Kampala`,
     description: `${brand.name} spare parts in Uganda and Kampala. Book a ${brand.name} mechanic, shop OEM and aftermarket parts, and service ${brand.name} cars on MyGarage.`,
     keywords: [
       `${brand.name} spare parts Uganda`,
@@ -225,7 +225,7 @@ export function composeBrandPage(brand: BrandRecord, modelLinks: { label: string
     sections: [
       {
         heading: `${brand.name} parts online`,
-        body: `Search the marketplace for ${partList} and other ${brand.name} components. Use OEM numbers when you have them. Fitment still depends on year, engine, and facelift — especially on popular Kampala models.`,
+        body: `Search the marketplace for ${partList} and other ${brand.name} components. Use OEM numbers when you have them. Fitment still depends on year, engine, and facelift, especially on popular Kampala models.`,
       },
       {
         heading: `${brand.name} mechanics and service`,

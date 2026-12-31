@@ -165,7 +165,7 @@ export function FeaturedPicksSection({ products }: { products: Product[] }) {
       <HomeSectionHeader
         eyebrow="Selection"
         title="Featured this week"
-        description="Hand-picked parts from verified vendors — ready to specify against your vehicle."
+        description="Hand-picked parts from verified vendors, ready to specify against your vehicle."
         actionHref="#more-featured"
       />
 

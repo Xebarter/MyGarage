@@ -297,7 +297,7 @@ function InventorySkuTable({
                 <TableCell className="max-w-[18rem]">
                   <p className="line-clamp-2 font-medium leading-snug text-foreground">{row.name}</p>
                   <p className="mt-0.5 text-[11px] tabular-nums text-muted-foreground">
-                    {aov > 0 ? `${formatUgx(aov)} / unit` : '—'}
+                    {aov > 0 ? `${formatUgx(aov)} / unit` : '-'}
                   </p>
                 </TableCell>
                 <TableCell className="hidden w-[min(28%,12rem)] md:table-cell">
@@ -641,7 +641,7 @@ function NoSalesListingsExplorer({
                       <span className="line-clamp-2 text-xs text-muted-foreground">{p.category}</span>
                     </TableCell>
                     <TableCell className="text-right tabular-nums text-sm font-semibold">
-                      {pricing ? formatUgx(pricing.price) : '—'}
+                      {pricing ? formatUgx(pricing.price) : '-'}
                     </TableCell>
                     <TableCell className="hidden text-right md:table-cell">
                       {pricing?.discountPct != null && pricing.discountPct > 0 ? (
@@ -649,7 +649,7 @@ function NoSalesListingsExplorer({
                           {pricing.discountPct}% off
                         </span>
                       ) : (
-                        <span className="text-xs text-muted-foreground">{pricing ? 'List' : '—'}</span>
+                        <span className="text-xs text-muted-foreground">{pricing ? 'List' : '-'}</span>
                       )}
                     </TableCell>
                     <TableCell className="pr-1 text-right">
@@ -765,7 +765,7 @@ function VendorAnalyticsSection({
           </Button>
         </div>
         <div className="grid gap-4 sm:grid-cols-3">
-          <KpiCard label="Avg. vendor rating" value={avgRating > 0 ? avgRating.toFixed(2) : '—'} sub="Platform-wide signal" />
+          <KpiCard label="Avg. vendor rating" value={avgRating > 0 ? avgRating.toFixed(2) : '-'} sub="Platform-wide signal" />
           <KpiCard label="Vendors with no revenue" value={String(churnRiskCount)} sub="In selected filters" />
           <KpiCard label="Leaderboard rows" value="0" sub="Try widening filters" />
         </div>
@@ -791,7 +791,7 @@ function VendorAnalyticsSection({
             <span className="text-[11px] font-semibold uppercase tracking-wider">Avg. rating</span>
           </div>
           <p className="mt-2 text-2xl font-bold tabular-nums tracking-tight text-foreground">
-            {avgRating > 0 ? avgRating.toFixed(2) : '—'}
+            {avgRating > 0 ? avgRating.toFixed(2) : '-'}
           </p>
           <p className="mt-1 text-xs text-muted-foreground">Aggregated vendor stars in range</p>
         </div>
@@ -863,7 +863,7 @@ function VendorAnalyticsSection({
                 <Trophy className="h-4 w-4 text-amber-500" aria-hidden />
                 Top 3 spotlight
               </h4>
-              <p className="mt-0.5 text-xs text-muted-foreground">By revenue — quick jump to workspace.</p>
+              <p className="mt-0.5 text-xs text-muted-foreground">By revenue, quick jump to workspace.</p>
             </div>
             <ul className="divide-y divide-border/50">
               {topThree.map((v, i) => (
@@ -1190,7 +1190,7 @@ function OrdersAnalyticsSection({
           </div>
           <div className="flex flex-col justify-center gap-2 p-5">
             <p className="text-3xl font-bold tabular-nums tracking-tight text-foreground">
-              {orders.avgProcessingHours != null ? `${orders.avgProcessingHours.toFixed(1)}` : '—'}
+              {orders.avgProcessingHours != null ? `${orders.avgProcessingHours.toFixed(1)}` : '-'}
               {orders.avgProcessingHours != null ? (
                 <span className="ml-1 text-lg font-semibold text-muted-foreground">h</span>
               ) : null}
@@ -1688,7 +1688,7 @@ function MarketingAnalyticsSection({ marketing }: { marketing: AdminComprehensiv
         <div className="border-b border-border/60 bg-muted/30 px-4 py-3 sm:px-5">
           <h4 className="text-sm font-semibold tracking-tight text-[var(--admin-navy)]">Merchandising proxy</h4>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            Featured listings weighted by a simple sales signal — not true page views until events are logged.
+            Featured listings weighted by a simple sales signal, not true page views until events are logged.
           </p>
         </div>
         <div className="space-y-6 p-4 sm:p-5">
@@ -1868,7 +1868,7 @@ export function AdminAnalyticsClient() {
       }
       if (payload && typeof payload === 'object' && 'error' in payload && (payload as { error?: string }).error) {
         const errObj = payload as { error?: string; hint?: string };
-        const msg = [errObj.error, errObj.hint].filter(Boolean).join(' — ') || 'Request failed';
+        const msg = [errObj.error, errObj.hint].filter(Boolean).join(', ') || 'Request failed';
         throw new Error(msg);
       }
       const next = payload as AdminComprehensiveAnalytics;
@@ -2014,8 +2014,8 @@ export function AdminAnalyticsClient() {
         regionRevenueSum: 0,
         maxRegionRevenue: 0,
         vendorRevenueSum: 0,
-        topVendorName: '—',
-        topCategoryName: '—',
+        topVendorName: '-',
+        topCategoryName: '-',
         topCategoryRevenue: 0,
         paymentVolumeSum: 0,
         primaryPaymentLabel: null as string | null,
@@ -2050,8 +2050,8 @@ export function AdminAnalyticsClient() {
       regionRevenueSum,
       maxRegionRevenue,
       vendorRevenueSum,
-      topVendorName: topVendor?.name ?? '—',
-      topCategoryName: topCat?.name ?? '—',
+      topVendorName: topVendor?.name ?? '-',
+      topCategoryName: topCat?.name ?? '-',
       topCategoryRevenue: topCat?.revenue ?? 0,
       paymentVolumeSum,
       primaryPaymentLabel: primaryPay?.method ?? null,
@@ -2226,9 +2226,9 @@ export function AdminAnalyticsClient() {
     if (c.medianClv > 0 && c.avgClv > 0) {
       const ratio = c.avgClv / c.medianClv;
       if (ratio >= 1.2) {
-        clvSkewHint = 'Mean CLV is well above median — a concentrated set of high spenders may be driving the average.';
+        clvSkewHint = 'Mean CLV is well above median, a concentrated set of high spenders may be driving the average.';
       } else if (ratio <= 0.83) {
-        clvSkewHint = 'Median outpaces mean — more buyers sit below the average CLV; check discounting or mix.';
+        clvSkewHint = 'Median outpaces mean, more buyers sit below the average CLV; check discounting or mix.';
       }
     }
     return {
@@ -2662,7 +2662,7 @@ export function AdminAnalyticsClient() {
               className="max-w-full gap-1 border-primary/25 bg-primary/10 font-normal text-primary"
             >
               <Clock className="h-3 w-3 shrink-0 opacity-70" aria-hidden />
-              <span className="truncate">Updated {lastUpdatedLabel || '—'}</span>
+              <span className="truncate">Updated {lastUpdatedLabel || '-'}</span>
             </Badge>
             <Badge
               variant="secondary"
@@ -2851,7 +2851,7 @@ export function AdminAnalyticsClient() {
             >
               <p className="text-[12px] font-medium text-[oklch(0.45_0.1_55)]">Conversion</p>
               <p className="text-lg font-semibold tabular-nums text-[var(--admin-navy)]">
-                {data.overview.conversionRate != null ? `${data.overview.conversionRate.toFixed(1)}%` : '—'}
+                {data.overview.conversionRate != null ? `${data.overview.conversionRate.toFixed(1)}%` : '-'}
               </p>
               <p className="line-clamp-2 text-xs text-muted-foreground">{data.overview.conversionNote}</p>
             </div>
@@ -2873,7 +2873,7 @@ export function AdminAnalyticsClient() {
                 )}
               >
                 {data.overview.revenueYoyPct == null
-                  ? '—'
+                  ? '-'
                   : `${data.overview.revenueYoyPct >= 0 ? '+' : ''}${data.overview.revenueYoyPct.toFixed(1)}%`}
               </p>
             </div>
@@ -2899,7 +2899,7 @@ export function AdminAnalyticsClient() {
                   <span className={cn('flex h-9 w-9 items-center justify-center', analyticsIconWellMintClass)}>
                     <CheckCircle2 className="h-4 w-4" />
                   </span>
-                  <p className="text-sm text-[oklch(0.36_0.08_170)]">All clear — nothing urgent right now.</p>
+                  <p className="text-sm text-[oklch(0.36_0.08_170)]">All clear. Nothing urgent right now.</p>
                 </div>
               ) : (
                 <ul className="space-y-2">
@@ -3057,7 +3057,7 @@ export function AdminAnalyticsClient() {
               <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                 {data.sales.paymentMethodPerformance.length === 0
                   ? 'No payments in window'
-                  : `${data.sales.paymentMethodPerformance.length} methods · ${salesAggregates.primaryPaymentLabel ?? '—'}`}
+                  : `${data.sales.paymentMethodPerformance.length} methods · ${salesAggregates.primaryPaymentLabel ?? '-'}`}
               </p>
             </div>
             <div
@@ -3073,7 +3073,7 @@ export function AdminAnalyticsClient() {
               <p className="mt-2 text-2xl font-bold tabular-nums tracking-tight text-[var(--admin-navy)]">
                 {salesAggregates.vendorRevenueSum > 0
                   ? `${Math.min(100, Math.round((data.sales.revenueByVendor.slice(0, 8).reduce((a, v) => a + v.revenue, 0) / salesAggregates.vendorRevenueSum) * 100))}%`
-                  : '—'}
+                  : '-'}
               </p>
               <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Top-8 vendor revenue share</p>
             </div>
@@ -3293,7 +3293,7 @@ export function AdminAnalyticsClient() {
               value={
                 inventoryAggregates.avgDiscountPct != null
                   ? `${inventoryAggregates.avgDiscountPct.toFixed(0)}%`
-                  : '—'
+                  : '-'
               }
               sub={
                 inventoryAggregates.discountedCount > 0
@@ -3375,7 +3375,7 @@ export function AdminAnalyticsClient() {
                           {formatUgx(p.price)}
                         </TableCell>
                         <TableCell className="hidden text-right tabular-nums text-muted-foreground md:table-cell">
-                          {p.compareAt != null ? formatUgx(p.compareAt) : '—'}
+                          {p.compareAt != null ? formatUgx(p.compareAt) : '-'}
                         </TableCell>
                         <TableCell className="pr-5 text-right">
                           {p.discountPct != null && p.discountPct > 0 ? (
@@ -3393,7 +3393,7 @@ export function AdminAnalyticsClient() {
                           ) : p.discountPct === 0 ? (
                             <span className="text-xs text-muted-foreground">List</span>
                           ) : (
-                            <span className="text-xs text-muted-foreground">—</span>
+                            <span className="text-xs text-muted-foreground">-</span>
                           )}
                         </TableCell>
                       </TableRow>
@@ -3449,7 +3449,7 @@ export function AdminAnalyticsClient() {
               <p className="mt-2 text-2xl font-bold tabular-nums tracking-tight text-foreground">
                 {data.services.avgCompletionMinutes != null
                   ? `${data.services.avgCompletionMinutes.toFixed(0)} min`
-                  : '—'}
+                  : '-'}
               </p>
               <p className="mt-1 text-xs leading-relaxed text-muted-foreground">When timestamps available</p>
             </div>
@@ -4044,7 +4044,7 @@ export function AdminAnalyticsClient() {
                 <p className="text-sm font-semibold text-foreground">Retention & churn (approx.)</p>
                 <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
                   Retention: share of active buyers who also purchased before. Churn proxy: new buyers as a share of
-                  active — directional only.
+                  active, directional only.
                 </p>
               </div>
             </div>
@@ -4061,13 +4061,13 @@ export function AdminAnalyticsClient() {
                 >
                   {data.customers.retentionRateApprox != null
                     ? `${data.customers.retentionRateApprox.toFixed(1)}%`
-                    : '—'}
+                    : '-'}
                 </p>
               </div>
               <div className="text-right">
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Churn proxy</p>
                 <p className="text-xl font-bold tabular-nums text-foreground">
-                  {data.customers.churnRateApprox != null ? `${data.customers.churnRateApprox.toFixed(1)}%` : '—'}
+                  {data.customers.churnRateApprox != null ? `${data.customers.churnRateApprox.toFixed(1)}%` : '-'}
                 </p>
               </div>
             </div>
@@ -4164,7 +4164,7 @@ export function AdminAnalyticsClient() {
                                   {row.pctOfPrior.toFixed(1)}%
                                 </Badge>
                               ) : (
-                                <span className="text-xs text-muted-foreground">—</span>
+                                <span className="text-xs text-muted-foreground">-</span>
                               )}
                             </TableCell>
                             <TableCell className="pr-5 text-right text-sm font-semibold tabular-nums text-foreground">
@@ -4432,7 +4432,7 @@ export function AdminAnalyticsClient() {
               <p className="mt-2 text-2xl font-bold tabular-nums tracking-tight text-foreground">
                 {data.operations.avgResolutionHours != null
                   ? `${data.operations.avgResolutionHours.toFixed(1)} h`
-                  : '—'}
+                  : '-'}
               </p>
               <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Resolved tickets</p>
             </div>
@@ -4941,7 +4941,7 @@ export function AdminAnalyticsClient() {
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <h3 className="text-sm font-semibold tracking-tight text-[var(--admin-navy)]">
-                        Category revenue — current vs. baseline
+                        Category revenue, current vs. baseline
                       </h3>
                       <p className="mt-1 max-w-2xl text-xs leading-relaxed text-muted-foreground">
                         Side-by-side bars; baseline approximates the prior period using platform MoM %.
@@ -4992,7 +4992,7 @@ export function AdminAnalyticsClient() {
                     </ResponsiveContainer>
                   </div>
                   <p className="mt-4 border-t border-border/50 pt-4 text-xs leading-relaxed text-muted-foreground">
-                    Baseline bars are modeled from MoM % — for an exact prior-category breakdown, export twice with
+                    Baseline bars are modeled from MoM %, for an exact prior-category breakdown, export twice with
                     shifted date ranges in the Reports tab.
                   </p>
                 </div>

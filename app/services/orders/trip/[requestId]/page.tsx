@@ -239,7 +239,7 @@ export default function ProviderTripPage() {
               provider={providerOnMap}
               mode="auto"
               providerLabel="You (provider)"
-              destinationLabel={`${request.buyerContactName || 'Customer'} — drop-off`}
+              destinationLabel={`${request.buyerContactName || 'Customer'}, drop-off`}
               minHeight="min(52vh,440px)"
               onRouteMeta={(meta) => {
                 if (!meta || meta.etaMinutes == null) {

@@ -16,7 +16,7 @@ export {
   userHasAdminPortalAccess,
 } from '@/lib/auth-admin-shared';
 
-/** Authoritative check via service role — reads fresh app_metadata from auth.users. */
+/** Authoritative check via service role, reads fresh app_metadata from auth.users. */
 export async function verifyAdminAccessForUserId(userId: string): Promise<boolean> {
   const id = userId.trim();
   if (!id) return false;

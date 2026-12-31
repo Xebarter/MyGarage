@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-/// Design tokens — sunlit ivory, jewel emerald, champagne gold.
+/// Design tokens, sunlit ivory, jewel emerald, champagne gold.
 class AppColors {
   AppColors._();
 

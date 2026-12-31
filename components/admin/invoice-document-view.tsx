@@ -118,7 +118,7 @@ export function InvoiceDocumentView({ doc, className }: Props) {
               Bill to
             </p>
             <p className="mt-2 text-base font-semibold text-[#14241C]">
-              {doc.customerName || '—'}
+              {doc.customerName || '-'}
             </p>
             {doc.customerEmail ? (
               <p className="mt-1 text-sm text-[#5F6F66]">{doc.customerEmail}</p>

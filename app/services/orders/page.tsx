@@ -452,7 +452,7 @@ export default function ServiceOrdersPage() {
                   id="emergency-title"
                   className="text-xs font-bold uppercase tracking-[0.2em] text-red-600 dark:text-red-400"
                 >
-                  New request — needs you
+                  New request: needs you
                 </p>
                 <h2 className="mt-1 text-xl font-bold leading-tight tracking-tight text-foreground sm:text-2xl">
                   {emergencyOrder.service}
@@ -516,7 +516,7 @@ export default function ServiceOrdersPage() {
             <div className="min-w-0">
               <h1 className="text-xl font-bold tracking-tight text-foreground md:text-3xl">Orders</h1>
               <p className="mt-0.5 text-sm text-muted-foreground md:mt-1 md:text-base">
-                Accept and run jobs from one place — optimized for your phone.
+                Accept and run jobs from one place, optimized for your phone.
               </p>
             </div>
             <Button
@@ -660,7 +660,7 @@ export default function ServiceOrdersPage() {
         ) : filteredRequests.length === 0 ? (
           <Card className="rounded-2xl p-8 text-center">
             <p className="font-semibold">No matching requests</p>
-            <p className="mt-1 text-sm text-muted-foreground">Adjust filters or pull to refresh — new jobs alert you automatically.</p>
+            <p className="mt-1 text-sm text-muted-foreground">Adjust filters or pull to refresh. New jobs alert you automatically.</p>
           </Card>
         ) : (
           <ul className="space-y-3 md:space-y-4">

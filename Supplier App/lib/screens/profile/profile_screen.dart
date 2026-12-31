@@ -26,7 +26,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   final _picker = ImagePicker();
   bool _initialized = false;
 
-  /// Picked photo bytes (not a file path — `Image.file` is unsupported on web).
+  /// Picked photo bytes (not a file path, `Image.file` is unsupported on web).
   Uint8List? _pendingImageBytes;
   String? _pendingFilename;
   String? _pendingMime;

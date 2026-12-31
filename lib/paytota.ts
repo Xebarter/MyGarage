@@ -24,7 +24,7 @@ export function getPaytotaConfig() {
  *
  * Paytota Mobile Money “Collection/Purchase → Step 1” in `additems.txt` shows the initiate body as
  * `client`, `purchase` (currency + products with string `price`), `reference`, `skip_capture`, `brand_id`
- * only — no whitelist. We omit the field when this env is unset so the request matches that shape; set
+ * only, no whitelist. We omit the field when this env is unset so the request matches that shape; set
  * the env only when you intentionally restrict methods (codes must match your brand).
  */
 export function getPaytotaPaymentMethodWhitelist(): string[] | undefined {

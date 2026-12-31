@@ -542,7 +542,7 @@ export function ProfileControlCenter({ embed = false }: { embed?: boolean }) {
                     onChange={(e) => setProfileForm((p) => ({ ...p, name: e.target.value }))}
                   />
                 ) : (
-                  <p className="mt-2">{profileForm.name || '—'}</p>
+                  <p className="mt-2">{profileForm.name || '-'}</p>
                 )}
               </div>
               <div>
@@ -579,7 +579,7 @@ export function ProfileControlCenter({ embed = false }: { embed?: boolean }) {
                     />
                   </div>
                 ) : (
-                  <p className="mt-2 whitespace-pre-wrap">{profileForm.address || '—'}</p>
+                  <p className="mt-2 whitespace-pre-wrap">{profileForm.address || '-'}</p>
                 )}
               </div>
             </div>
@@ -791,7 +791,7 @@ export function ProfileControlCenter({ embed = false }: { embed?: boolean }) {
               <ul className="mt-2 space-y-1 text-sm">
                 {documentAlerts.map((a) => (
                   <li key={a.documentId}>
-                    {a.name} — {a.status === 'expired' ? 'expired' : 'expiring'} {a.expiresAt.toLocaleDateString()}
+                    {a.name} - {a.status === 'expired' ? 'expired' : 'expiring'} {a.expiresAt.toLocaleDateString()}
                   </li>
                 ))}
               </ul>

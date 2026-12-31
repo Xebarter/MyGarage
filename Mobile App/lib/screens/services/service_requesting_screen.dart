@@ -36,7 +36,7 @@ class _ServiceRequestingScreenState extends State<ServiceRequestingScreen>
   static const _tips = [
     'Matching you with a nearby professional…',
     'Checking who’s available in your area…',
-    'Almost there — hang tight…',
+    'Almost there. Hang tight…',
   ];
 
   final _api = BuyerApi(ApiClient());
@@ -451,7 +451,7 @@ class _ServiceRequestingScreenState extends State<ServiceRequestingScreen>
                     _expired
                         ? 'Request again to keep looking from here.'
                         : remaining > 0
-                            ? 'Searching for up to ${remaining ~/ 60}:${(remaining % 60).toString().padLeft(2, '0')} — or stop anytime.'
+                            ? 'Searching for up to ${remaining ~/ 60}:${(remaining % 60).toString().padLeft(2, '0')}, or stop anytime.'
                             : 'Finishing search…',
                     textAlign: TextAlign.center,
                     style: AppTheme.host(fontSize: 12, color: AppColors.textMuted),

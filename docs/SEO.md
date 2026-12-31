@@ -28,8 +28,8 @@ BING_SITE_VERIFICATION=your-token
 
 ## Indexable URLs (examples)
 
-- `/` — storefront (supports `?q=` search and `?category=` filters)
-- `/products/{id}` — published products only
+- `/`, storefront (supports `?q=` search and `?category=` filters)
+- `/products/{id}`, published products only
 - `/category/products/{name}`
 - `/category/services/{name}`
 - `/buyer/services`

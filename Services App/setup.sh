@@ -10,7 +10,7 @@ fi
 
 if [[ ! -f .env ]]; then
   cp .env.example .env
-  echo "Created .env from .env.example — fill in Supabase and API values."
+  echo "Created .env from .env.example, fill in Supabase and API values."
 fi
 
 echo "Generating / repairing platform folders..."

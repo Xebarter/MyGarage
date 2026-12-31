@@ -156,7 +156,7 @@ const faqSections = [
       {
         question: 'How do I contact support quickly?',
         answer:
-          'Reach us at support@mygarage.ug or call +256 726 931 908 or +256 752 405 877. Include your order number (if available) for faster assistance.',
+          'Reach us at support@mygarage.ug or call +256 726 931 908, +256 752 405 877, or +256 707 277 490. Include your order number (if available) for faster assistance.',
       },
     ],
   },
@@ -230,12 +230,13 @@ export default function FaqPage() {
               or call{' '}
               <a href="tel:+256726931908" className="text-primary hover:underline">
                 +256 726 931 908
-              </a>
-              {' '}or{' '}
+              </a>,{' '}
               <a href="tel:+256752405877" className="text-primary hover:underline">
                 +256 752 405 877
-              </a>
-              .
+              </a>, or{' '}
+              <a href="tel:+256707277490" className="text-primary hover:underline">
+                +256 707 277 490
+              </a>.
             </p>
             <p className="text-sm text-muted-foreground mt-3">
               You can also review our{' '}

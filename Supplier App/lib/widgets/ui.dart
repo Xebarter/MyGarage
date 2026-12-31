@@ -367,7 +367,7 @@ class StatusPill extends StatelessWidget {
   }
 }
 
-/// Compact icon action for app bars — soft circular hit target.
+/// Compact icon action for app bars, soft circular hit target.
 class SoftIconButton extends StatelessWidget {
   const SoftIconButton({
     super.key,

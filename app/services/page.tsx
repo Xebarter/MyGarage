@@ -496,12 +496,12 @@ export default function ServiceProviderDashboardPage() {
                 <p className="mt-2 text-sm text-foreground">
                   <span className="font-medium">Buyer contact</span>{' '}
                   <span className="tabular-nums">
-                    {(liveOffer.request.buyer_contact_name || '').trim() || '—'} ·{' '}
-                    {(liveOffer.request.buyer_contact_phone || '').trim() || '—'}
+                    {(liveOffer.request.buyer_contact_name || '').trim() || '-'} ·{' '}
+                    {(liveOffer.request.buyer_contact_phone || '').trim() || '-'}
                   </span>
                 </p>
                 <p className="mt-2 text-xs text-muted-foreground">
-                  Offer sent {new Date(liveOffer.assignment.assignedAt).toLocaleString()} — please respond promptly.
+                  Offer sent {new Date(liveOffer.assignment.assignedAt).toLocaleString()}. Please respond promptly.
                 </p>
                 {dispatchActionError ? (
                   <p className="mt-2 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
@@ -544,8 +544,8 @@ export default function ServiceProviderDashboardPage() {
                 <p className="mt-2 text-sm text-foreground">
                   <span className="font-medium">Buyer contact</span>{' '}
                   <span className="tabular-nums">
-                    {(liveJob.buyer_contact_name || '').trim() || '—'} ·{' '}
-                    {(liveJob.buyer_contact_phone || '').trim() || '—'}
+                    {(liveJob.buyer_contact_name || '').trim() || '-'} ·{' '}
+                    {(liveJob.buyer_contact_phone || '').trim() || '-'}
                   </span>
                 </p>
                 <p className="mt-2 text-xs uppercase tracking-wide text-primary">Status: {liveJob.status.replace(/_/g, ' ')}</p>
@@ -602,7 +602,7 @@ export default function ServiceProviderDashboardPage() {
               </div>
             ) : (
               <p className="text-sm text-muted-foreground">
-                No offer right now. Keep this tab open — when a buyer request matches you, it will show up here first.
+                No offer right now. Keep this tab open. When a buyer request matches you, it will show up here first.
               </p>
             )}
           </div>

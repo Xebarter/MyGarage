@@ -332,9 +332,33 @@ class _SupportScreenState extends State<SupportScreen> with _CustomerListMixin {
                             Text('Contact MyGarage', style: AppTheme.host(fontWeight: FontWeight.w700)),
                             const SizedBox(height: 8),
                             InkWell(
+                              onTap: () => launchUrl(Uri.parse('tel:+256726931908')),
+                              child: Text(
+                                '+256 726 931 908',
+                                style: AppTheme.host(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.primary,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            InkWell(
                               onTap: () => launchUrl(Uri.parse('tel:+256752405877')),
                               child: Text(
                                 '+256 752 405 877',
+                                style: AppTheme.host(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.primary,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            InkWell(
+                              onTap: () => launchUrl(Uri.parse('tel:+256707277490')),
+                              child: Text(
+                                '+256 707 277 490',
                                 style: AppTheme.host(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w600,

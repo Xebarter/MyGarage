@@ -124,7 +124,7 @@ function orderRows(row: AdminUnifiedCommerceItem): string[] {
     serviceStatusLabel(row.statusKey),
     stage,
     row.customerName,
-    row.customerEmail === "—" ? "" : row.customerEmail,
+    row.customerEmail === "-" ? "" : row.customerEmail,
     request?.buyerContactPhone ?? "",
     request?.location ?? "",
     request?.service ?? row.summary,

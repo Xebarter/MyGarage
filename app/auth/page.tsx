@@ -102,7 +102,7 @@ function AuthForm() {
   const searchParams = useSearchParams();
   const supabase = createClient();
 
-  // Derived directly from the live URL — always up-to-date on client navigation
+  // Derived directly from the live URL, always up-to-date on client navigation
   const role = searchParams.get("role") || "buyer";
   const requestedNext = searchParams.get("next");
   const nextPath = isSafeAuthNext(requestedNext) ? requestedNext : getDefaultNext(role);
@@ -207,7 +207,7 @@ function AuthForm() {
           const verifiedPhone = authUserPhone(user);
           const okPhone = Boolean(customer && hasUsablePhone(customer.phone));
           if (!okPhone && hasUsablePhone(verifiedPhone)) {
-            // Phone OTP already verified this number — never ask for it again.
+            // Phone OTP already verified this number, never ask for it again.
             try {
               await syncBuyerCustomerAfterAuth(user, user.email.trim(), verifiedPhone);
               persistBuyerLocalIdentity({
@@ -299,7 +299,7 @@ function AuthForm() {
       headers,
     });
 
-    // One retry after a short delay — cookies can lag right after OAuth redirect.
+    // One retry after a short delay, cookies can lag right after OAuth redirect.
     if (res.status === 401) {
       await new Promise((r) => setTimeout(r, 400));
       await supabase.auth.refreshSession();
@@ -513,7 +513,7 @@ function AuthForm() {
     const okPhone = Boolean(customer && hasUsablePhone(customer.phone));
     if (okPhone) return false;
     if (user && hasUsablePhone(verifiedPhone)) {
-      // Already verified via Firebase phone OTP (or Auth.phone) — sync quietly.
+      // Already verified via Firebase phone OTP (or Auth.phone), sync quietly.
       try {
         await syncBuyerCustomerAfterAuth(user, userEmail, verifiedPhone);
       } catch (e) {
@@ -763,7 +763,7 @@ function AuthForm() {
         return;
       }
 
-      setSuccess("Reset link sent — check your email.");
+      setSuccess("Reset link sent, check your email.");
     } finally {
       setLoading(false);
     }

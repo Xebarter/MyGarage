@@ -575,7 +575,7 @@ export default function PromotionsPage() {
                 <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
                   <div>
                     <p className="font-medium text-foreground">
-                      Vendor #{application.vendorId} —{' '}
+                      Vendor #{application.vendorId} {' '}
                       {application.scope === 'all'
                         ? 'All products ad request'
                         : `Single product ad request (${application.productName || application.productId})`}

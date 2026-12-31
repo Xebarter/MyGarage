@@ -30,7 +30,7 @@ class DispatchController extends ChangeNotifier {
   ServiceRequest? activeJob;
   List<ServiceRequest> history = [];
   bool loading = false;
-  /// Soft UI hint only — never raw exceptions / stack traces.
+  /// Soft UI hint only, never raw exceptions / stack traces.
   String? statusHint;
   bool offline = false;
   String? _lastOfferId;
@@ -38,7 +38,7 @@ class DispatchController extends ChangeNotifier {
   String? _suppressOfferId;
   DateTime? _lastHistoryFetch;
 
-  /// Live GPS of the provider device (for map) — may be fresher than server.
+  /// Live GPS of the provider device (for map), may be fresher than server.
   double? liveProviderLat;
   double? liveProviderLng;
 
@@ -248,7 +248,7 @@ class DispatchController extends ChangeNotifier {
     );
   }
 
-  /// Accept or decline — local UI updates immediately; awaits server confirm.
+  /// Accept or decline, local UI updates immediately; awaits server confirm.
   /// Prefer [respondToOfferNow] when the caller must navigate before the network.
   Future<String?> respondToOffer(String action) async {
     final handle = respondToOfferNow(action);
@@ -537,7 +537,7 @@ class DispatchController extends ChangeNotifier {
   }
 }
 
-/// Result of an optimistic offer response — UI can navigate using [tripId]
+/// Result of an optimistic offer response, UI can navigate using [tripId]
 /// immediately, then await [done] for server confirmation.
 class OfferResponseHandle {
   const OfferResponseHandle({

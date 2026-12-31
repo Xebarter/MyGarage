@@ -5,7 +5,7 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// Avoid java.util.Properties — Flutter's Gradle DSL shadows the `java` package name.
+// Avoid java.util.Properties, Flutter's Gradle DSL shadows the `java` package name.
 fun readKeyedValue(file: java.io.File, key: String): String? {
     if (!file.exists()) return null
     for (raw in file.readLines()) {

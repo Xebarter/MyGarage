@@ -215,43 +215,43 @@ export default function BuyerGarageVehiclePage() {
                 <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
                   <div>
                     <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">VIN</dt>
-                    <dd className="font-medium">{vehicle.vin || '—'}</dd>
+                    <dd className="font-medium">{vehicle.vin || '-'}</dd>
                   </div>
                   <div>
                     <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">Mileage</dt>
-                    <dd className="font-medium">{vehicle.mileageKm != null ? `${vehicle.mileageKm.toLocaleString()} km` : '—'}</dd>
+                    <dd className="font-medium">{vehicle.mileageKm != null ? `${vehicle.mileageKm.toLocaleString()} km` : '-'}</dd>
                   </div>
                   <div>
                     <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">Color</dt>
-                    <dd className="font-medium">{vehicle.color || '—'}</dd>
+                    <dd className="font-medium">{vehicle.color || '-'}</dd>
                   </div>
                   <div>
                     <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">Fuel</dt>
-                    <dd className="font-medium">{vehicle.fuelType ? VEHICLE_FUEL_TYPE_LABELS[vehicle.fuelType] : '—'}</dd>
+                    <dd className="font-medium">{vehicle.fuelType ? VEHICLE_FUEL_TYPE_LABELS[vehicle.fuelType] : '-'}</dd>
                   </div>
                   <div>
                     <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">Transmission</dt>
-                    <dd className="font-medium">{vehicle.transmission ? VEHICLE_TRANSMISSION_LABELS[vehicle.transmission] : '—'}</dd>
+                    <dd className="font-medium">{vehicle.transmission ? VEHICLE_TRANSMISSION_LABELS[vehicle.transmission] : '-'}</dd>
                   </div>
                   <div>
                     <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">Trim</dt>
-                    <dd className="font-medium">{vehicle.trim || '—'}</dd>
+                    <dd className="font-medium">{vehicle.trim || '-'}</dd>
                   </div>
                   <div>
                     <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">Engine</dt>
-                    <dd className="font-medium">{vehicle.engine || '—'}</dd>
+                    <dd className="font-medium">{vehicle.engine || '-'}</dd>
                   </div>
                   <div>
                     <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">Drivetrain</dt>
-                    <dd className="font-medium">{vehicle.driveType ? VEHICLE_DRIVE_TYPE_LABELS[vehicle.driveType] : '—'}</dd>
+                    <dd className="font-medium">{vehicle.driveType ? VEHICLE_DRIVE_TYPE_LABELS[vehicle.driveType] : '-'}</dd>
                   </div>
                   <div>
                     <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">Body</dt>
-                    <dd className="font-medium">{vehicle.bodyType ? VEHICLE_BODY_TYPE_LABELS[vehicle.bodyType] : '—'}</dd>
+                    <dd className="font-medium">{vehicle.bodyType ? VEHICLE_BODY_TYPE_LABELS[vehicle.bodyType] : '-'}</dd>
                   </div>
                   <div>
                     <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">Tyres</dt>
-                    <dd className="font-medium">{vehicle.tyreSize || '—'}</dd>
+                    <dd className="font-medium">{vehicle.tyreSize || '-'}</dd>
                   </div>
                 </dl>
               </div>
@@ -315,7 +315,7 @@ export default function BuyerGarageVehiclePage() {
 
             {history.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-border/80 bg-muted/20 p-10 text-center text-sm text-muted-foreground">
-                No visits yet. Book a service with this vehicle selected — when the provider completes the job, their notes appear here.
+                No visits yet. Book a service with this vehicle selected. When the provider completes the job, their notes appear here.
               </div>
             ) : (
               <div className="space-y-3">

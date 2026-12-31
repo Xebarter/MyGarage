@@ -5,7 +5,7 @@ import PDFDocument from 'pdfkit';
 import { formatUgx } from '@/lib/format-ugx';
 import { INVOICE_ISSUER, type AdminInvoice } from '@/lib/invoices/types';
 
-/** Brand palette — emerald + ivory, aligned with MyGarage UI. */
+/** Brand palette, emerald + ivory, aligned with MyGarage UI. */
 const C = {
   ink: '#14241C',
   muted: '#5F6F66',
@@ -197,7 +197,7 @@ export async function buildInvoicePdf(invoice: AdminInvoice): Promise<Buffer> {
       .fillColor(C.ink)
       .font('Helvetica-Bold')
       .fontSize(11)
-      .text(invoice.customerName || '—', left, y, { width: colW });
+      .text(invoice.customerName || '-', left, y, { width: colW });
 
     const detailRows: Array<[string, string]> = [];
     if (invoice.issueDate) detailRows.push(['Issue date', invoice.issueDate]);
@@ -279,7 +279,7 @@ export async function buildInvoicePdf(invoice: AdminInvoice): Promise<Buffer> {
     y = drawTableHeader(y);
 
     invoice.lines.forEach((line, index) => {
-      const desc = line.description || '—';
+      const desc = line.description || '-';
       const sku = line.sku ? `SKU ${line.sku}` : '';
       const descBlock = sku ? `${desc}\n${sku}` : desc;
       const descHeight = doc.heightOfString(descBlock, {
@@ -322,7 +322,7 @@ export async function buildInvoicePdf(invoice: AdminInvoice): Promise<Buffer> {
         align: 'right',
       });
       doc.text(
-        line.lineDiscountAmount > 0 ? formatUgx(line.lineDiscountAmount) : '—',
+        line.lineDiscountAmount > 0 ? formatUgx(line.lineDiscountAmount) : '-',
         cols.disc,
         numY,
         { width: widths.disc, align: 'right' },
@@ -455,7 +455,7 @@ export async function buildInvoicePdf(invoice: AdminInvoice): Promise<Buffer> {
       }
     }
 
-    // Footer — keep clear of body content
+    // Footer, keep clear of body content
     const footerY = doc.page.height - 52;
     if (y > footerY - 12) {
       doc.addPage();

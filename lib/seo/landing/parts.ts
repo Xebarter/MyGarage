@@ -47,7 +47,7 @@ export function composePartPage(part: PartRecord): SeoLandingPage {
     slug: part.slug,
     path,
     h1: `${part.name} in Uganda`,
-    title: `${part.name} Uganda — Buy ${part.name} in Kampala | MyGarage`,
+    title: `${part.name} Uganda: Buy ${part.name} in Kampala | MyGarage`,
     description: `Buy ${part.name.toLowerCase()} in Kampala and Uganda. ${part.note} Shop on MyGarage and book fitting with a mechanic.`,
     keywords: [
       `${part.name} Uganda`,

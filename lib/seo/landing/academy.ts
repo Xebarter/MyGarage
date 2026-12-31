@@ -45,7 +45,7 @@ export const SEO_ACADEMY: SeoLandingPage[] = [
     'How often to service a car in Uganda and Kampala traffic: oil intervals, minor vs major service, and when to book on MyGarage.',
     ['when should I service my car', 'how often should I service my car', 'car service schedule Uganda'],
     'When should you service your car in Uganda?',
-    'Handbook intervals assume clean highways. Kampala dust, heat, and idle time shorten oil life. Use mileage, time, and how you drive — then book the service instead of stretching another month.',
+    'Handbook intervals assume clean highways. Kampala dust, heat, and idle time shorten oil life. Use mileage, time, and how you drive, then book the service instead of stretching another month.',
     [
       {
         heading: 'A practical interval',
@@ -115,7 +115,7 @@ export const SEO_ACADEMY: SeoLandingPage[] = [
   ),
   article(
     'when-to-change-brake-pads',
-    'When to Change Brake Pads — Wear Signs in Uganda',
+    'When to Change Brake Pads: Wear Signs in Uganda',
     'How to know brake pads are worn, when to replace them in Kampala traffic, and typical next steps on MyGarage.',
     ['when to change brake pads', 'how to know brake pads are worn', 'brake pads Uganda'],
     'When should you change brake pads?',
@@ -205,7 +205,7 @@ export const SEO_ACADEMY: SeoLandingPage[] = [
       },
       {
         heading: 'Parts',
-        body: 'Shop alternators by engine and year. Some cars use the alternator as part of start-stop systems — those are not random swaps. Book electrical issues if you are not set up to change it.',
+        body: 'Shop alternators by engine and year. Some cars use the alternator as part of start-stop systems, those are not random swaps. Book electrical issues if you are not set up to change it.',
       },
     ],
     [
@@ -263,7 +263,7 @@ export const SEO_ACADEMY: SeoLandingPage[] = [
   ),
   article(
     'signs-of-engine-problems',
-    'Signs of Engine Problems — Smoke, Knocking, Overheating',
+    'Signs of Engine Problems: Smoke, Knocking, Overheating',
     'Engine warning signs in Uganda: smoke colour, knocking, overheating, and when to stop driving.',
     ['signs of engine problems', 'engine knocking', 'car overheating', 'car smoking'],
     'Signs of engine problems',
@@ -526,7 +526,7 @@ export const SEO_ACADEMY: SeoLandingPage[] = [
   ),
   article(
     'oem-vs-aftermarket-parts',
-    'OEM vs Aftermarket Parts — What to Buy in Uganda',
+    'OEM vs Aftermarket Parts: What to Buy in Uganda',
     'Difference between OEM and aftermarket parts, when genuine matters, and how MyGarage listings describe quality.',
     ['difference between OEM and aftermarket parts', 'OEM vs aftermarket', 'genuine OEM parts'],
     'OEM versus aftermarket parts',
@@ -711,7 +711,7 @@ export const SEO_ACADEMY: SeoLandingPage[] = [
   ),
   article(
     'car-wont-start',
-    'Car Won’t Start — What to Check in Kampala',
+    'Car Won’t Start: What to Check in Kampala',
     'Car not starting: battery, starter, fuel, immobilizer, and when to call a mobile mechanic.',
     ['car won\'t start', 'car not starting', 'engine won\'t start'],
     'Car won’t start: what to do',
@@ -748,7 +748,7 @@ export const SEO_ACADEMY: SeoLandingPage[] = [
   ),
   article(
     'car-overheating',
-    'Car Overheating — What to Do and What Breaks Next',
+    'Car Overheating: What to Do and What Breaks Next',
     'Car overheating in Uganda traffic: stop safely, cooling parts to check, and when to tow.',
     ['car overheating', 'engine overheating', 'car leaking coolant'],
     'Car overheating',
@@ -785,7 +785,7 @@ export const SEO_ACADEMY: SeoLandingPage[] = [
   ),
   article(
     'check-engine-light',
-    'Check Engine Light — What It Means and What to Do',
+    'Check Engine Light: What It Means and What to Do',
     'Check engine light diagnosis in Kampala: when to scan, flashing vs steady, and common sensors.',
     ['check engine light', 'check engine light diagnosis', 'OBD scan Kampala'],
     'Check engine light',
@@ -793,7 +793,7 @@ export const SEO_ACADEMY: SeoLandingPage[] = [
     [
       {
         heading: 'Steady versus flashing',
-        body: 'Flashing often means misfire that can damage a catalytic converter — reduce load and get help. Steady still needs a scan this week.',
+        body: 'Flashing often means misfire that can damage a catalytic converter, reduce load and get help. Steady still needs a scan this week.',
       },
       {
         heading: 'Common Kampala codes',
@@ -929,7 +929,7 @@ export const SEO_ACADEMY: SeoLandingPage[] = [
     'What affects towing and car recovery cost in Kampala: distance, vehicle size, accident vs breakdown.',
     ['towing cost Kampala', 'car recovery cost Uganda', 'roadside assistance cost Uganda'],
     'Towing cost in Kampala',
-    'Towing is sold by distance, vehicle size, time, and how stuck you are — not by a single Facebook comment price.',
+    'Towing is sold by distance, vehicle size, time, and how stuck you are, not by a single Facebook comment price.',
     [
       {
         heading: 'Breakdown vs accident',
@@ -947,7 +947,7 @@ export const SEO_ACADEMY: SeoLandingPage[] = [
       },
       {
         question: 'Can they take the car to my chosen garage?',
-        answer: 'Yes — say so in the request. Do not accept a mystery yard if you have a workshop.',
+        answer: 'Yes. Say so in the request. Do not accept a mystery yard if you have a workshop.',
       },
     ],
     [
@@ -995,7 +995,7 @@ export const SEO_ACADEMY: SeoLandingPage[] = [
   ),
   article(
     'locked-keys-in-car',
-    'Keys Locked in the Car — Kampala Lockout Help',
+    'Keys Locked in the Car: Kampala Lockout Help',
     'Car lockout in Kampala: what to try, what not to do, and how to request key assistance.',
     ['keys locked in car', 'car lockout Kampala', 'car lockout service'],
     'Keys locked in the car',
@@ -1003,7 +1003,7 @@ export const SEO_ACADEMY: SeoLandingPage[] = [
     [
       {
         heading: 'Before you panic',
-        body: 'Check every door, the boot, and whether a spare is at home. If a child or pet is inside, say so immediately in the request — that changes urgency.',
+        body: 'Check every door, the boot, and whether a spare is at home. If a child or pet is inside, say so immediately in the request. That changes urgency.',
       },
       {
         heading: 'What not to do',
@@ -1011,7 +1011,7 @@ export const SEO_ACADEMY: SeoLandingPage[] = [
       },
       {
         heading: 'MyGarage',
-        body: 'Emergency Help includes keys locked in car. Share the exact park name and a pin. Body shops exist if a window is already broken — that is a different job.',
+        body: 'Emergency Help includes keys locked in car. Share the exact park name and a pin. Body shops exist if a window is already broken, that is a different job.',
       },
     ],
     [

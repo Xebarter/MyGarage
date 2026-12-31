@@ -20,7 +20,7 @@ export function CategoryProductCard({
   product: Product;
   className?: string;
   imagePriority?: boolean;
-  /** Position in the local card sequence — adjacent indices get different tints */
+  /** Position in the local card sequence, adjacent indices get different tints */
   toneIndex?: number;
 }) {
   const brand = product.brand?.trim();

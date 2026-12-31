@@ -19,7 +19,7 @@ export async function GET(req: NextRequest) {
     if (!customerId) {
       return NextResponse.json({ error: 'customerId is required' }, { status: 400 });
     }
-    // Do not run dispatch maintenance on every buyer list poll — that was a Disk IO amplifier.
+    // Do not run dispatch maintenance on every buyer list poll, that was a Disk IO amplifier.
     const requests = await getBuyerServiceRequests(customerId);
     return NextResponse.json(requests.map(serializeBuyerServiceRequest));
   } catch (error) {
@@ -86,7 +86,7 @@ export async function POST(req: NextRequest) {
     void notifyLoggedInAdminsBestEffort({
       kind: 'service_request',
       title: 'New service request',
-      body: `${created.service} — ${created.location}`,
+      body: `${created.service}, ${created.location}`,
       url: '/admin',
     });
     return NextResponse.json(serializeBuyerServiceRequest(created), { status: 201 });

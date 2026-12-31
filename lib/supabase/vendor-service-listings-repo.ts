@@ -27,7 +27,7 @@ export type VendorServiceListingUpsert = {
   id?: string;
   categoryId: string;
   serviceName: string;
-  /** Ignored on write — platform price is always taken from admin catalog. */
+  /** Ignored on write, platform price is always taken from admin catalog. */
   priceUgx?: number;
   status?: VendorServiceListingStatus;
   etaMinutes?: number | null;
@@ -169,7 +169,7 @@ async function probeTable(): Promise<boolean> {
     tableAvailable = false;
     return false;
   }
-  // Other errors (network, RLS) — try table paths; callers rethrow their errors
+  // Other errors (network, RLS), try table paths; callers rethrow their errors
   tableAvailable = true;
   return true;
 }
@@ -293,7 +293,7 @@ export async function upsertVendorServiceListings(
     }
     const categoryId = item.categoryId.trim();
     const serviceName = item.serviceName.trim();
-    // Admin-controlled platform price only — never accept client-supplied amounts.
+    // Admin-controlled platform price only, never accept client-supplied amounts.
     const price = await resolveServiceCatalogPrice(serviceName, categoryId);
     if (!Number.isFinite(price) || price < 0) {
       throw new Error(`Invalid platform price for ${serviceName}`);

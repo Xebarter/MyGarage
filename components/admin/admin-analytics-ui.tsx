@@ -38,7 +38,7 @@ const accentToTone: Record<MetricAccent, AdminKpiTone> = {
   amber: 'orange',
 };
 
-/** Soft UI KPI — accent maps to pastel icon wells. */
+/** Soft UI KPI, accent maps to pastel icon wells. */
 export function AnalyticsMetricCard({
   label,
   value,

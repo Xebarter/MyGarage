@@ -170,7 +170,7 @@ export async function getAdminCommerceFeed(): Promise<{
       summary: r.service,
       subtitle: `${r.category} · ${r.location}`,
       customerName: cust?.name?.trim() || r.buyerContactName || "Customer",
-      customerEmail: cust?.email?.trim() || "—",
+      customerEmail: cust?.email?.trim() || "-",
       amountUgx,
       statusKey: r.status,
       pipeline: servicePipeline(r.status),

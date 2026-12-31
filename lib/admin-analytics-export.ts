@@ -42,7 +42,7 @@ function table(headers: string[], rows: unknown[][]): string[][] {
 export function buildAdminAnalyticsCsv(data: AdminComprehensiveAnalytics): string {
   const c = data.services.cancellations;
   const lines: string[][] = [
-    heading("MyGarage — comprehensive platform analytics export"),
+    heading("MyGarage, comprehensive platform analytics export"),
     kv("Generated at", data.meta.generatedAt),
     kv("Window from", data.meta.from),
     kv("Window to", data.meta.to),
@@ -78,68 +78,68 @@ export function buildAdminAnalyticsCsv(data: AdminComprehensiveAnalytics): strin
     kv("Conversion note", data.overview.conversionNote),
 
     blank(),
-    heading("2. Sales — revenue by category"),
+    heading("2. Sales, revenue by category"),
     ...table(
       ["Category", "Revenue"],
       data.sales.revenueByCategory.map((r) => [r.name, r.revenue]),
     ),
     blank(),
-    heading("2. Sales — revenue by vendor"),
+    heading("2. Sales, revenue by vendor"),
     ...table(
       ["Vendor ID", "Vendor name", "Revenue"],
       data.sales.revenueByVendor.map((v) => [v.vendorId, v.vendorName, v.revenue]),
     ),
     blank(),
-    heading("2. Sales — top products"),
+    heading("2. Sales, top products"),
     ...table(
       ["Product ID", "Name", "Units", "Revenue"],
       data.sales.topProducts.map((p) => [p.id, p.name, p.units, p.revenue]),
     ),
     blank(),
-    heading("2. Sales — top services"),
+    heading("2. Sales, top services"),
     ...table(
       ["Service", "Bookings", "Revenue"],
       data.sales.topServices.map((s) => [s.name, s.bookings, s.revenue]),
     ),
     blank(),
-    heading("2. Sales — seasonal revenue by month"),
+    heading("2. Sales, seasonal revenue by month"),
     ...table(
       ["Month", "Revenue"],
       data.sales.seasonalByMonth.map((m) => [m.month, m.revenue]),
     ),
     blank(),
-    heading("2. Sales — payment method performance"),
+    heading("2. Sales, payment method performance"),
     ...table(
       ["Method", "Count", "Amount", "Success rate %"],
       data.sales.paymentMethodPerformance.map((p) => [p.method, p.count, p.amount, pct(p.successRate)]),
     ),
     blank(),
-    heading("2. Sales — revenue by location"),
+    heading("2. Sales, revenue by location"),
     ...table(
       ["Region", "Orders", "Revenue"],
       data.sales.revenueByLocation.map((r) => [r.region, r.orders, r.revenue]),
     ),
 
     blank(),
-    heading("3. Inventory — fast movers"),
+    heading("3. Inventory, fast movers"),
     ...table(
       ["Product ID", "Name", "Units", "Revenue"],
       data.inventory.fastMovers.map((p) => [p.id, p.name, p.units, p.revenue]),
     ),
     blank(),
-    heading("3. Inventory — slow movers"),
+    heading("3. Inventory, slow movers"),
     ...table(
       ["Product ID", "Name", "Units", "Revenue"],
       data.inventory.slowMovers.map((p) => [p.id, p.name, p.units, p.revenue]),
     ),
     blank(),
-    heading("3. Inventory — idle published listings (no sales in window)"),
+    heading("3. Inventory, idle published listings (no sales in window)"),
     ...table(
       ["Product ID", "Name", "Category"],
       data.inventory.deadStockCandidates.map((p) => [p.id, p.name, p.category]),
     ),
     blank(),
-    heading("3. Inventory — shelf pricing"),
+    heading("3. Inventory, shelf pricing"),
     ...table(
       ["Product ID", "Name", "Price", "Compare at", "Discount %"],
       data.inventory.pricingInsights.map((p) => [p.id, p.name, p.price, p.compareAt, alreadyPct(p.discountPct)]),
@@ -152,32 +152,32 @@ export function buildAdminAnalyticsCsv(data: AdminComprehensiveAnalytics): strin
     kv("Cancellation rate %", pct(data.services.cancellationRate)),
     kv("Avg completion minutes", data.services.avgCompletionMinutes),
     blank(),
-    heading("4. Services — bookings by category"),
+    heading("4. Services, bookings by category"),
     ...table(
       ["Category", "Count"],
       data.services.bookingsByCategory.map((r) => [r.category, r.count]),
     ),
     blank(),
-    heading("4. Services — bookings by service"),
+    heading("4. Services, bookings by service"),
     ...table(
       ["Service", "Count"],
       data.services.bookingsByService.map((r) => [r.service, r.count]),
     ),
     blank(),
-    heading("4. Services — ratings by provider"),
+    heading("4. Services, ratings by provider"),
     ...table(
       ["Provider ID", "Avg stars", "Review count"],
       data.services.ratingsByProvider.map((r) => [r.providerId, r.avgStars, r.count]),
     ),
     blank(),
-    heading("4. Services — revenue by provider"),
+    heading("4. Services, revenue by provider"),
     ...table(
       ["Provider ID", "Payments", "Revenue"],
       data.services.revenueByProvider.map((r) => [r.providerId, r.payments, r.revenue]),
     ),
 
     blank(),
-    heading("4. Services — cancellations summary"),
+    heading("4. Services, cancellations summary"),
     kv("Total cancelled", c.total),
     kv("While searching", c.searching),
     kv("After match (en route)", c.enRoute),
@@ -190,31 +190,31 @@ export function buildAdminAnalyticsCsv(data: AdminComprehensiveAnalytics): strin
     kv("Safety-related", c.safetyCount),
     kv("Top reason", c.topReason ? `${c.topReason.label} (${c.topReason.count})` : ""),
     blank(),
-    heading("4. Services — cancel reasons"),
+    heading("4. Services, cancel reasons"),
     ...table(
       ["Reason ID", "Label", "Count", "Searching", "After match", "Share %"],
       c.byReason.map((r) => [r.id, r.label, r.count, r.searching, r.enRoute, pct(r.sharePct)]),
     ),
     blank(),
-    heading("4. Services — cancellations by actor"),
+    heading("4. Services, cancellations by actor"),
     ...table(
       ["Actor", "Label", "Count"],
       c.byActor.map((r) => [r.actor, r.label, r.count]),
     ),
     blank(),
-    heading("4. Services — cancellation rate by category"),
+    heading("4. Services, cancellation rate by category"),
     ...table(
       ["Category", "Cancelled", "Bookings", "Rate %"],
       c.byCategory.map((r) => [r.category, r.cancelled, r.total, pct(r.rate)]),
     ),
     blank(),
-    heading("4. Services — cancellation rate by service"),
+    heading("4. Services, cancellation rate by service"),
     ...table(
       ["Service", "Cancelled", "Bookings", "Rate %"],
       c.byService.map((r) => [r.service, r.cancelled, r.total, pct(r.rate)]),
     ),
     blank(),
-    heading("4. Services — free-text cancel notes"),
+    heading("4. Services, free-text cancel notes"),
     ...table(
       ["Cancelled at", "Stage", "Category", "Service", "Note"],
       c.recentNotes.map((n) => [n.cancelledAt, n.stage, n.category, n.service, n.note]),
@@ -230,7 +230,7 @@ export function buildAdminAnalyticsCsv(data: AdminComprehensiveAnalytics): strin
     kv("Churn rate % (approx)", alreadyPct(data.customers.churnRateApprox)),
     kv("CAC note", data.customers.cacNote),
     blank(),
-    heading("5. Customers — funnel"),
+    heading("5. Customers, funnel"),
     ...table(
       ["Stage", "Count", "% of prior"],
       data.customers.funnel.map((f) => [f.stage, f.count, alreadyPct(f.pctOfPrior)]),
@@ -241,7 +241,7 @@ export function buildAdminAnalyticsCsv(data: AdminComprehensiveAnalytics): strin
     kv("Average rating", data.vendors.avgRating),
     kv("Churn-risk count", data.vendors.churnRiskCount),
     blank(),
-    heading("6. Vendors — leaderboard"),
+    heading("6. Vendors, leaderboard"),
     ...table(
       ["Vendor ID", "Name", "Revenue", "Orders", "Fulfillment rate %"],
       data.vendors.leaderboard.map((v) => [v.vendorId, v.name, v.revenue, v.orders, pct(v.fulfillmentRate)]),
@@ -254,7 +254,7 @@ export function buildAdminAnalyticsCsv(data: AdminComprehensiveAnalytics): strin
     kv("Failed payment rate %", pct(data.orders.failurePaymentRate)),
     kv("Avg processing hours", data.orders.avgProcessingHours),
     blank(),
-    heading("7. Orders — status mix"),
+    heading("7. Orders, status mix"),
     ...table(
       ["Status", "Count"],
       Object.entries(data.orders.statusMix).map(([status, count]) => [status, count]),
@@ -266,13 +266,13 @@ export function buildAdminAnalyticsCsv(data: AdminComprehensiveAnalytics): strin
     kv("CPA note", data.marketing.cpaNote),
     kv("Search terms note", data.marketing.searchTermsNote),
     blank(),
-    heading("8. Marketing — campaigns"),
+    heading("8. Marketing, campaigns"),
     ...table(
       ["Code", "Uses", "Max uses", "Discount type", "Active"],
       data.marketing.campaigns.map((c0) => [c0.code, c0.uses, c0.maxUses, c0.discountType, c0.active ? "yes" : "no"]),
     ),
     blank(),
-    heading("8. Marketing — proxy most viewed"),
+    heading("8. Marketing, proxy most viewed"),
     ...table(
       ["ID", "Name", "Score"],
       data.marketing.proxyMostViewed.map((p) => [p.id, p.name, p.score]),
@@ -286,7 +286,7 @@ export function buildAdminAnalyticsCsv(data: AdminComprehensiveAnalytics): strin
     kv("Outstanding vendor balance (est.)", data.finance.outstandingVendorBalanceEstimate),
     kv("Tax note", data.finance.taxNote),
     blank(),
-    heading("9. Finance — margin by category"),
+    heading("9. Finance, margin by category"),
     ...table(
       ["Category", "Revenue", "Margin %"],
       data.finance.marginByCategory.map((m) => [m.category, m.revenue, alreadyPct(m.marginPct)]),
@@ -300,7 +300,7 @@ export function buildAdminAnalyticsCsv(data: AdminComprehensiveAnalytics): strin
     kv("Failed transactions", data.operations.failedTransactions),
     kv("Succeeded transactions", data.operations.succeededTransactions),
     blank(),
-    heading("10. Operations — common ticket subjects"),
+    heading("10. Operations, common ticket subjects"),
     ...table(
       ["Subject", "Count"],
       data.operations.commonTicketSubjects.map((t) => [t.subject, t.count]),
@@ -311,13 +311,13 @@ export function buildAdminAnalyticsCsv(data: AdminComprehensiveAnalytics): strin
     kv("Revenue forecast next 30d", data.predictive.revenueForecastNext30d),
     kv("Demand trend", data.predictive.demandTrendLabel),
     blank(),
-    heading("11. Insights — restock suggestions"),
+    heading("11. Insights, restock suggestions"),
     ...table(
       ["Product ID", "Name", "Reason"],
       data.predictive.restockSuggestions.map((s) => [s.productId, s.name, s.reason]),
     ),
     blank(),
-    heading("11. Insights — price optimization hints"),
+    heading("11. Insights, price optimization hints"),
     ...table(
       ["Product ID", "Name", "Hint"],
       data.predictive.priceOptimizationHints.map((s) => [s.productId, s.name, s.hint]),
@@ -338,19 +338,19 @@ export function buildAdminAnalyticsCsv(data: AdminComprehensiveAnalytics): strin
     ),
 
     blank(),
-    heading("14. Catalog — vendors in filter options"),
+    heading("14. Catalog, vendors in filter options"),
     ...table(
       ["Vendor ID", "Name"],
       data.filterOptions.vendors.map((v) => [v.id, v.name]),
     ),
     blank(),
-    heading("14. Catalog — product categories"),
+    heading("14. Catalog, product categories"),
     ...table(
       ["Product category"],
       data.filterOptions.productCategories.map((c0) => [c0]),
     ),
     blank(),
-    heading("14. Catalog — service categories"),
+    heading("14. Catalog, service categories"),
     ...table(
       ["Service category"],
       data.filterOptions.serviceCategories.map((c0) => [c0]),
@@ -365,11 +365,11 @@ export function formatExportUgx(n: number): string {
 }
 
 export function formatExportPct(fraction: number | null | undefined, digits = 1): string {
-  if (fraction == null || Number.isNaN(fraction)) return "—";
+  if (fraction == null || Number.isNaN(fraction)) return "-";
   return `${(fraction * 100).toFixed(digits)}%`;
 }
 
 export function formatAlreadyPct(value: number | null | undefined, digits = 1): string {
-  if (value == null || Number.isNaN(value)) return "—";
+  if (value == null || Number.isNaN(value)) return "-";
   return `${value.toFixed(digits)}%`;
 }

@@ -72,7 +72,7 @@ function escapeIlikePattern(raw: string): string {
 }
 
 /**
- * Paginated vendor list for admin (filters + search). Uses DB row counts only — no full product scan.
+ * Paginated vendor list for admin (filters + search). Uses DB row counts only, no full product scan.
  */
 export async function listVendorsDirectoryPage(
   args: VendorsDirectoryPageArgs,

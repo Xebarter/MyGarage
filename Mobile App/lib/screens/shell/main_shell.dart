@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-/// Swipeable tab body — footer is provided by [AppShell] for all app routes.
+/// Swipeable tab body, footer is provided by [AppShell] for all app routes.
 ///
 /// Order: Services → Shop → Cart → Profile (and the reverse when swiping back).
 class MainShell extends StatefulWidget {

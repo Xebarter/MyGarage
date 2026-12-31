@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { deleteVendorServiceListing } from '@/lib/supabase/vendor-service-listings-repo';
 
 /**
- * POST body delete — preferred by the mobile apps.
+ * POST body delete, preferred by the mobile apps.
  * (Some clients mishandle DELETE across apex→www 308 redirects.)
  */
 export async function POST(req: NextRequest) {

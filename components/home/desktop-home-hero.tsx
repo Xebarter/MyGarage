@@ -52,7 +52,7 @@ export function DesktopHomeHero({
           </h1>
 
           <p className="mt-4 max-w-md text-[15px] leading-relaxed text-white/60 sm:text-base">
-            Quality automotive parts, fluids, and accessories — with verified vendors, fitment
+            Quality automotive parts, fluids, and accessories, with verified vendors, fitment
             support, and workshop booking in one desk.
           </p>
 

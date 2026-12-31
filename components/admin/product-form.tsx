@@ -645,7 +645,7 @@ function ProductFormContent({ product, onDismiss, onSaved, vendorId }: ProductFo
                     </span>
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    Extra angles or packaging — JPEG, PNG, WebP, or GIF, up to 5&nbsp;MB each.
+                    Extra angles or packaging, JPEG, PNG, WebP, or GIF, up to 5&nbsp;MB each.
                   </p>
                   <input
                     ref={galleryFileInputRef}
@@ -1035,13 +1035,13 @@ function ProductFormContent({ product, onDismiss, onSaved, vendorId }: ProductFo
               <div className="rounded-2xl border border-dashed border-border/80 bg-muted/20 p-4 sm:p-5">
                 <p className="text-sm font-medium text-foreground">Variant type</p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  One type per product (e.g. &quot;Size&quot;). Each row is one choice buyers see—use the same price on
+                  One type per product (e.g. &quot;Size&quot;). Each row is one choice buyers see. Use the same price on
                   every row or change any row individually.
                 </p>
                 <div className="mt-4 space-y-3">
                   {variantOptions.length === 0 ? (
                     <p className="rounded-lg border border-border bg-background/80 px-3 py-2.5 text-xs text-muted-foreground">
-                      No variant type yet—add one to sell this product in multiple configurations. Leave empty to use only
+                      No variant type yet. Add one to sell this product in multiple configurations. Leave empty to use only
                       the base price above.
                     </p>
                   ) : null}
@@ -1196,7 +1196,7 @@ function ProductFormContent({ product, onDismiss, onSaved, vendorId }: ProductFo
                                           disabled={!ready}
                                           title={!ready ? "Add a type name and label first" : undefined}
                                           value={ready ? (Number.isNaN(displayPrice) ? "" : displayPrice) : ""}
-                                          placeholder={!ready ? "—" : undefined}
+                                          placeholder={!ready ? "-" : undefined}
                                           onChange={(e) => {
                                             const price = parseFloat(e.target.value) || 0;
                                             patchVariant({ price });

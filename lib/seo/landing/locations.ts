@@ -65,7 +65,7 @@ export function composeLocationPage(loc: LocationRecord): SeoLandingPage {
     slug: loc.slug,
     path,
     h1: `Car repair, mechanics and spare parts in ${loc.name}`,
-    title: `Mechanic ${loc.name} — Car Repair, Garages & Parts | MyGarage`,
+    title: `Mechanic ${loc.name}: Car Repair, Garages & Parts | MyGarage`,
     description: `${localPhrase}. Book roadside assistance, towing, servicing, and shop auto parts with MyGarage coverage notes for ${loc.name}, ${loc.country}.`,
     keywords: [
       `mechanic ${loc.name}`,

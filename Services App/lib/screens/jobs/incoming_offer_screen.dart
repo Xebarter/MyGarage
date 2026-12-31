@@ -52,7 +52,7 @@ class _IncomingOfferScreenState extends State<IncomingOfferScreen> {
     } else {
       HapticFeedback.selectionClick();
     }
-    // Kill the ringer immediately — don't wait for dialog teardown / network.
+    // Kill the ringer immediately, don't wait for dialog teardown / network.
     unawaited(JobAlertService.instance.stop());
     Navigator.of(context).pop(action);
   }

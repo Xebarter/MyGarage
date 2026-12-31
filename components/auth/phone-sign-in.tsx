@@ -101,7 +101,7 @@ function firebaseErrorMessage(err: unknown, fallback: string): string {
     case 'auth/missing-recaptcha-token':
     case 'auth/internal-error':
       if (typeof window !== 'undefined' && window.location.hostname === 'localhost') {
-        return 'Firebase blocks SMS on “localhost”. This page should open as http://127.0.0.1:3000 — add 127.0.0.1 under Firebase → Authentication → Settings → Authorized domains.';
+        return 'Firebase blocks SMS on “localhost”. This page should open as http://127.0.0.1:3000. add 127.0.0.1 under Firebase → Authentication → Settings → Authorized domains.';
       }
       if (isLocalDevHost()) {
         return 'Firebase rejected the reCAPTCHA (Network 400). Confirm Phone sign-in is enabled, and that 127.0.0.1 is listed under Firebase → Authentication → Settings → Authorized domains.';
@@ -433,7 +433,7 @@ export function PhoneSignIn({
         </div>
       )}
 
-      {/* Always mounted — Firebase Phone Auth needs a stable reCAPTCHA host node. */}
+      {/* Always mounted, Firebase Phone Auth needs a stable reCAPTCHA host node. */}
       <div
         id={recaptchaContainerId}
         className={sent ? 'hidden' : 'mt-3 flex min-h-20 justify-center'}

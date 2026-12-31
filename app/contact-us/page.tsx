@@ -20,7 +20,10 @@ const contactItems = [
     title: 'Phone / WhatsApp',
     value: '+256 726 931 908',
     href: 'tel:+256726931908',
-    secondary: { value: '+256 752 405 877', href: 'tel:+256752405877' },
+    extraPhones: [
+      { value: '+256 752 405 877', href: 'tel:+256752405877' },
+      { value: '+256 707 277 490', href: 'tel:+256707277490' },
+    ],
     note: 'Available for quick updates and delivery coordination.',
   },
   {
@@ -71,16 +74,18 @@ export default function ContactUsPage() {
                     <a href={item.href} className="text-primary font-medium hover:underline">
                       {item.value}
                     </a>
-                    {'secondary' in item && item.secondary ? (
-                      <>
-                        <span className="text-muted-foreground" aria-hidden>
-                          ·
-                        </span>
-                        <a href={item.secondary.href} className="text-primary font-medium hover:underline">
-                          {item.secondary.value}
-                        </a>
-                      </>
-                    ) : null}
+                    {'extraPhones' in item && item.extraPhones
+                      ? item.extraPhones.map((phone) => (
+                          <span key={phone.href} className="inline-flex items-center gap-x-2">
+                            <span className="text-muted-foreground" aria-hidden>
+                              ·
+                            </span>
+                            <a href={phone.href} className="text-primary font-medium hover:underline">
+                              {phone.value}
+                            </a>
+                          </span>
+                        ))
+                      : null}
                   </p>
                 )}
                 <p className="text-sm text-muted-foreground mt-2 leading-6">{item.note}</p>

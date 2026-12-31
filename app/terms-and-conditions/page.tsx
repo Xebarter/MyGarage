@@ -260,7 +260,7 @@ const sections: LegalSectionContent[] = [
     bullets: [
       'Company: MyGarage',
       'Email: support@mygarage.ug',
-      'Phone: +256 726 931 908 / +256 752 405 877',
+      'Phone: +256 726 931 908 / +256 752 405 877 / +256 707 277 490',
       'Address: Kampala, Uganda',
       'Business Hours: Monday to Saturday, 8:00 AM to 6:00 PM EAT',
       'Data Protection Contact: dpo@mygarage.ug',

@@ -506,7 +506,7 @@ export default function OrdersPage() {
                               {formatUgx(row.amountUgx)}
                             </span>
                           ) : (
-                            <span className="text-xs text-muted-foreground">—</span>
+                            <span className="text-xs text-muted-foreground">-</span>
                           )}
                         </TableCell>
                         <TableCell className="pr-3 align-middle">
@@ -631,7 +631,7 @@ function CommerceMobileRow({
           {row.amountUgx != null ? (
             <span className="font-medium tabular-nums text-foreground">{formatUgx(row.amountUgx)}</span>
           ) : (
-            <span className="text-xs text-muted-foreground">—</span>
+            <span className="text-xs text-muted-foreground">-</span>
           )}
         </div>
       </div>
@@ -860,7 +860,7 @@ function ServiceDetailPanel({
           </p>
           {payments.length === 0 ? (
             <p className="rounded-2xl border border-dashed border-border/80 bg-muted/20 px-3 py-2 text-xs text-muted-foreground">
-              No payments linked yet — amount may appear after checkout completes.
+              No payments linked yet, amount may appear after checkout completes.
             </p>
           ) : (
             <ScrollArea className="max-h-40 rounded-lg border border-border bg-muted/20">

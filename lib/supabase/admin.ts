@@ -13,7 +13,7 @@ try {
 const FETCH_RETRIES = 3;
 const FETCH_RETRY_BASE_MS = 400;
 const FETCH_TIMEOUT_MS = 12_000;
-/** Only for confirmed Cloudflare/gateway outages — not plain timeouts. */
+/** Only for confirmed Cloudflare/gateway outages, not plain timeouts. */
 const GATEWAY_COOLDOWN_MS = 20_000;
 
 /**

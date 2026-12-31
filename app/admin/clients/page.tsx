@@ -85,9 +85,9 @@ type ClientDetail = {
 };
 
 function formatDate(value: string | Date | null | undefined): string {
-  if (!value) return '—';
+  if (!value) return '-';
   const d = value instanceof Date ? value : new Date(value);
-  if (Number.isNaN(d.getTime())) return '—';
+  if (Number.isNaN(d.getTime())) return '-';
   return d.toLocaleDateString();
 }
 
@@ -147,7 +147,7 @@ function ClientMobileCard({
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
           <p className="line-clamp-2 font-medium leading-snug text-foreground">{client.name}</p>
-          <p className="mt-0.5 truncate text-xs text-muted-foreground">{client.email || '—'}</p>
+          <p className="mt-0.5 truncate text-xs text-muted-foreground">{client.email || '-'}</p>
         </div>
         <Badge variant="outline" className={cn('shrink-0 text-[10px] font-semibold', segmentBadgeClass(client.segment))}>
           {segmentLabel(client.segment)}
@@ -617,7 +617,7 @@ export default function AdminClientsPage() {
                               {client.name}
                             </p>
                             <p className="truncate text-xs text-muted-foreground" title={client.address}>
-                              {client.address || '—'}
+                              {client.address || '-'}
                             </p>
                           </TableCell>
                           <TableCell className="hidden align-middle lg:table-cell">
@@ -625,7 +625,7 @@ export default function AdminClientsPage() {
                               {client.email}
                             </p>
                             <p className="truncate text-xs text-muted-foreground" title={client.phone}>
-                              {client.phone || '—'}
+                              {client.phone || '-'}
                             </p>
                           </TableCell>
                           <TableCell className="align-middle">
@@ -735,7 +735,7 @@ export default function AdminClientsPage() {
                   <div className="min-w-0">
                     <p className="truncate text-lg font-semibold text-foreground">{detail.customer.name}</p>
                     <p className="truncate text-sm text-muted-foreground">{detail.customer.email}</p>
-                    <p className="mt-1 truncate text-sm text-muted-foreground">{detail.customer.phone || '—'}</p>
+                    <p className="mt-1 truncate text-sm text-muted-foreground">{detail.customer.phone || '-'}</p>
                   </div>
                   <Badge variant="outline" className="border-border/70 bg-background">
                     ID {detail.customer.id}
@@ -915,7 +915,7 @@ export default function AdminClientsPage() {
                       <div className="rounded-xl border border-border/70 bg-background px-3 py-2">
                         <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Payments</p>
                         <p className="mt-1 text-sm font-medium text-foreground">
-                          {detailLoading ? '—' : detail.payments.length}
+                          {detailLoading ? '-' : detail.payments.length}
                         </p>
                       </div>
                     </div>

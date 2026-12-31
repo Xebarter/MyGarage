@@ -15,7 +15,7 @@ function fmtWhen(iso: string): string {
 }
 
 function dash(value: unknown): string {
-  if (value == null || value === "") return "—";
+  if (value == null || value === "") return "-";
   return String(value);
 }
 
@@ -95,13 +95,13 @@ export function AdminAnalyticsPrintReport({ data }: { data: AdminComprehensiveAn
           <div>
             <dt>Window</dt>
             <dd>
-              {fmtWhen(data.meta.from)} — {fmtWhen(data.meta.to)}
+              {fmtWhen(data.meta.from)} - {fmtWhen(data.meta.to)}
             </dd>
           </div>
           <div>
             <dt>Previous window</dt>
             <dd>
-              {fmtWhen(data.meta.previousFrom)} — {fmtWhen(data.meta.previousTo)}
+              {fmtWhen(data.meta.previousFrom)} - {fmtWhen(data.meta.previousTo)}
             </dd>
           </div>
           <div>
@@ -229,7 +229,7 @@ export function AdminAnalyticsPrintReport({ data }: { data: AdminComprehensiveAn
             p.name,
             p.id,
             formatExportUgx(p.price),
-            p.compareAt == null ? "—" : formatExportUgx(p.compareAt),
+            p.compareAt == null ? "-" : formatExportUgx(p.compareAt),
             formatAlreadyPct(p.discountPct),
           ])}
         />
@@ -243,7 +243,7 @@ export function AdminAnalyticsPrintReport({ data }: { data: AdminComprehensiveAn
             { label: "Cancellation rate", value: formatExportPct(data.services.cancellationRate) },
             {
               label: "Avg completion minutes",
-              value: data.services.avgCompletionMinutes == null ? "—" : data.services.avgCompletionMinutes.toFixed(1),
+              value: data.services.avgCompletionMinutes == null ? "-" : data.services.avgCompletionMinutes.toFixed(1),
             },
           ]}
         />
@@ -283,7 +283,7 @@ export function AdminAnalyticsPrintReport({ data }: { data: AdminComprehensiveAn
             { label: "Safety-related", value: String(c.safetyCount) },
             {
               label: "Top reason",
-              value: c.topReason ? `${c.topReason.label} (${c.topReason.count})` : "—",
+              value: c.topReason ? `${c.topReason.label} (${c.topReason.count})` : "-",
             },
           ]}
         />
@@ -364,7 +364,7 @@ export function AdminAnalyticsPrintReport({ data }: { data: AdminComprehensiveAn
             { label: "Failed payment rate", value: formatExportPct(data.orders.failurePaymentRate) },
             {
               label: "Avg processing hours",
-              value: data.orders.avgProcessingHours == null ? "—" : data.orders.avgProcessingHours.toFixed(1),
+              value: data.orders.avgProcessingHours == null ? "-" : data.orders.avgProcessingHours.toFixed(1),
             },
           ]}
         />
@@ -434,7 +434,7 @@ export function AdminAnalyticsPrintReport({ data }: { data: AdminComprehensiveAn
             { label: "Support tickets resolved", value: data.operations.supportTicketsResolved.toLocaleString() },
             {
               label: "Avg resolution hours",
-              value: data.operations.avgResolutionHours == null ? "—" : data.operations.avgResolutionHours.toFixed(1),
+              value: data.operations.avgResolutionHours == null ? "-" : data.operations.avgResolutionHours.toFixed(1),
             },
             { label: "Failed transactions", value: data.operations.failedTransactions.toLocaleString() },
             { label: "Succeeded transactions", value: data.operations.succeededTransactions.toLocaleString() },

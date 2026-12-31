@@ -29,7 +29,7 @@ export function MobileCartPage() {
           </div>
           <p className="mt-5 text-xl font-bold tracking-tight text-[#12241C]">Your cart is empty</p>
           <p className="mt-2 text-sm leading-relaxed text-[#475569]">
-            Browse the shop and add parts you need — they will show up here with photos and totals.
+            Browse the shop and add parts you need. They will show up here with photos and totals.
           </p>
           <Link
             href="/"

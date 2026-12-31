@@ -83,7 +83,7 @@ export default function VendorOrdersPage() {
   return (
     <div className="space-y-6">
       <AdminPageHeader
-        title={`${vendor?.name ?? 'Vendor'} — Orders`}
+        title={`${vendor?.name ?? 'Vendor'}: Orders`}
         description="Vendor orders."
       />
 

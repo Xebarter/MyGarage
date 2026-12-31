@@ -92,7 +92,7 @@ function statusRank(status: BuyerServiceRequest['status']): number {
 
 function formatHistoryWhen(iso: string): { primary: string; full: string } {
   const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return { primary: '—', full: '—' };
+  if (Number.isNaN(d.getTime())) return { primary: '-', full: '-' };
   const now = new Date();
   const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const startOfDay = new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -335,7 +335,7 @@ function BuyerServicesPageInner() {
   const router = useRouter();
   const appliedDeepLinkSc = useRef(false);
   const appliedOpenQuickFromAuth = useRef(false);
-  /** When true, do not auto-pick the first service — buyer must tap one (progressive quick flow). */
+  /** When true, do not auto-pick the first service, buyer must tap one (progressive quick flow). */
   const serviceAutofillSuppressed = useRef(false);
   const serviceSectionRef = useRef<HTMLDivElement | null>(null);
   const [customerId, setCustomerId] = useState('');
@@ -798,7 +798,7 @@ function BuyerServicesPageInner() {
       if (stored) {
         coords = { destinationLat: stored.lat, destinationLng: stored.lng };
       } else if (useDetectedLocation) {
-        // Best-effort only — never block submit on a second GPS wait.
+        // Best-effort only, never block submit on a second GPS wait.
         try {
           const pos = await new Promise<GeolocationPosition>((resolve, reject) => {
             navigator.geolocation.getCurrentPosition(resolve, reject, {
@@ -1181,7 +1181,7 @@ function BuyerServicesPageInner() {
                   <Search className="mx-auto h-8 w-8 text-muted-foreground/70" aria-hidden />
                   <p className="mt-3 text-sm font-semibold text-foreground">No services match your search</p>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    Try another keyword — towing, tyre, oil, wash, tracker…
+                    Try another keyword such as towing, tyre, oil, wash, tracker…
                   </p>
                   <Button type="button" variant="outline" size="sm" className="mt-4" onClick={() => setCategorySearch('')}>
                     Clear search
@@ -1378,7 +1378,7 @@ function BuyerServicesPageInner() {
                                 : 'No completed jobs'}
                           </p>
                           <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
-                            {tab === 'all' ? 'Book your first service above — it only takes a minute.' : 'Try another filter.'}
+                            {tab === 'all' ? 'Book your first service above. It only takes a minute.' : 'Try another filter.'}
                           </p>
                           {tab === 'all' && !runningServiceRequest ? (
                             <Button asChild variant="outline" className="mt-4 min-h-11" size="sm">

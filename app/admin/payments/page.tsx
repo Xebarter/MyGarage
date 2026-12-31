@@ -435,9 +435,9 @@ function PaymentCollectionCard({ p }: { p: PaymentRecord }) {
               <MetaRow label="Request ID">
                 <span className="break-all font-mono text-xs">{p.service.requestId}</span>
               </MetaRow>
-              <MetaRow label="Service">{p.service.serviceName || '—'}</MetaRow>
-              <MetaRow label="Category">{p.service.category || '—'}</MetaRow>
-              <MetaRow label="Location">{p.service.location || '—'}</MetaRow>
+              <MetaRow label="Service">{p.service.serviceName || '-'}</MetaRow>
+              <MetaRow label="Category">{p.service.category || '-'}</MetaRow>
+              <MetaRow label="Location">{p.service.location || '-'}</MetaRow>
               <MetaRow label="Payment status">{p.service.paymentStatus}</MetaRow>
             </dl>
             <div className="flex items-start gap-3 rounded-2xl border border-border/70 bg-card shadow-[var(--admin-shadow-sm)] p-3">
@@ -470,7 +470,7 @@ function PaymentCollectionCard({ p }: { p: PaymentRecord }) {
             <CircleDollarSign className="h-4 w-4 shrink-0 opacity-80" />
             <span className="truncate">
               Payment <span className="text-muted-foreground/70">ref</span>{' '}
-              <span className="text-foreground/80">{p.providerReference || '—'}</span>
+              <span className="text-foreground/80">{p.providerReference || '-'}</span>
             </span>
           </span>
           <div className="text-right">
@@ -540,7 +540,7 @@ function DisbursementCard({
               <p className="text-xs text-muted-foreground">
                 <span className="font-medium text-foreground/80">{sourceLabel(d.sourceType)}</span>
                 <span className="mx-1.5 text-border">·</span>
-                <span className="font-mono">{d.sourceReference || '—'}</span>
+                <span className="font-mono">{d.sourceReference || '-'}</span>
               </p>
               {d.vendorId ? (
                 <Link
@@ -804,7 +804,7 @@ function mapPaymentsPayload(data: {
     payments: rawPayments.map((x: Record<string, unknown>) => {
       const id = String(x.id ?? '');
       const customerName = String(x.customerName ?? 'Unknown buyer');
-      const vendorName = String(x.vendorName ?? '—');
+      const vendorName = String(x.vendorName ?? '-');
       const providerReference = String(x.providerReference ?? '');
       const searchBlob =
         typeof x.searchBlob === 'string'

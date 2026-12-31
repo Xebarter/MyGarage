@@ -1,6 +1,6 @@
 import { execSync } from "node:child_process";
 
-// Vercel sets VERCEL=1. Use a normal Next.js build there — OpenNext Cloudflare
+// Vercel sets VERCEL=1. Use a normal Next.js build there, OpenNext Cloudflare
 // produces a Worker entrypoint that Vercel cannot run.
 if (process.env.VERCEL === "1") {
   execSync("npx next build --webpack", {

@@ -15,7 +15,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Invalid request" }, { status: 400 });
     }
 
-    // Honeypot — treat as success so bots do not retry.
+    // Honeypot, treat as success so bots do not retry.
     const website = String(body.website ?? body.company ?? "").trim();
     if (website) {
       return NextResponse.json({ ok: true }, { status: 201 });

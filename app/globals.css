@@ -86,7 +86,7 @@
   --sidebar-ring: oklch(0.74 0.13 162);
 }
 
-/* Soft UI ops console — scoped so storefront keeps ivory/gold */
+/* Soft UI ops console, scoped so storefront keeps ivory/gold */
 [data-admin-theme] {
   --background: oklch(0.965 0.006 240);
   --foreground: oklch(0.26 0.035 255);

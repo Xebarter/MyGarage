@@ -781,7 +781,7 @@ class _EmptyState extends StatelessWidget {
           Text('How can I help?', style: AppTheme.host(fontSize: 17, fontWeight: FontWeight.w700)),
           const SizedBox(height: 6),
           Text(
-            'I can create your account, add or update a car, save a photo, find parts, place an order, track deliveries, or book a mechanic — and I will take you through each step.',
+            'I can create your account, add or update a car, save a photo, find parts, place an order, track deliveries, or book a mechanic. I will take you through each step.',
             style: AppTheme.host(fontSize: 14, color: AppColors.textSecondary, height: 1.4),
           ),
           const SizedBox(height: 14),

@@ -504,7 +504,7 @@ export function ProductDetailClient({ initialProduct }: { initialProduct: Produc
                 <div className="flex flex-wrap items-baseline gap-3">
                   <span className="text-3xl font-bold tabular-nums text-foreground sm:text-4xl">
                     {variantList.length > 0 && !selectedVariant
-                      ? '—'
+                      ? '-'
                       : `UGX ${displayPrice.toFixed(0)}`}
                   </span>
                   {showCompare ? (

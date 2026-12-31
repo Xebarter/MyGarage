@@ -49,7 +49,7 @@ export function MobileProductDetail({
         <div className="px-5 py-5">
           <h1 className="text-[22px] font-bold leading-snug text-[#12241C]">{product.name}</h1>
           <p className="mt-2 text-lg font-bold text-primary">
-            {displayPrice == null ? '—' : formatUgx(displayPrice)}
+            {displayPrice == null ? '-' : formatUgx(displayPrice)}
           </p>
           {product.brand ? <p className="mt-2 text-sm text-[#7A8B82]">{product.brand}</p> : null}
           {product.category ? <p className="mt-1 text-[13px] text-[#475569]">{product.category}</p> : null}

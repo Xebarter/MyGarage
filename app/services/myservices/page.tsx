@@ -869,7 +869,7 @@ export default function ServiceProviderMyServicesPage() {
               <DialogHeader className="border-b border-border px-6 py-5">
                 <DialogTitle>
                   {categoryLocked && pickedCategory
-                    ? `Add services — ${pickedCategory.emoji} ${pickedCategory.title}`
+                    ? `Add services: ${pickedCategory.emoji} ${pickedCategory.title}`
                     : 'Add a service'}
                 </DialogTitle>
                 <DialogDescription className="mt-0.5">
@@ -880,11 +880,11 @@ export default function ServiceProviderMyServicesPage() {
               </DialogHeader>
 
               <div className="flex-1 space-y-6 overflow-y-auto px-6 py-5">
-                {/* Category grid — hidden when category is pre-selected */}
+                {/* Category grid, hidden when category is pre-selected */}
                 {!categoryLocked && (
                   <div className="space-y-3">
                     <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                      1 — Pick a category
+                      1. Pick a category
                     </p>
                     <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                       {userServiceCategories.map((cat) => {
@@ -940,7 +940,7 @@ export default function ServiceProviderMyServicesPage() {
                       <div className="flex items-center gap-2">
                         <span className="text-lg">{pickedCategory.emoji}</span>
                         <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                          2 — Select services in &ldquo;{pickedCategory.title}&rdquo;
+                          2. Select services in &ldquo;{pickedCategory.title}&rdquo;
                         </p>
                       </div>
                     )}
@@ -993,7 +993,7 @@ export default function ServiceProviderMyServicesPage() {
                   ) : pickedCategory ? (
                     'Select at least one service above'
                   ) : everyCategoryHasServices ? (
-                    'Every category already has listings — close and use Add on a category below.'
+                    'Every category already has listings. Close and use Add on a category below.'
                   ) : (
                     'Start by picking a category'
                   )}
@@ -1023,7 +1023,7 @@ export default function ServiceProviderMyServicesPage() {
                 <DialogDescription className="mt-0.5">
                   {editingService
                     ? 'Update pricing, timing, and availability for this service.'
-                    : 'Set a price for each service — defaults are pre-filled from the catalog. Leave, raise, or lower as you prefer.'}
+                    : 'Set a price for each service. Defaults are pre-filled from the catalog. Leave, raise, or lower as you prefer.'}
                 </DialogDescription>
               </DialogHeader>
 
@@ -1057,7 +1057,7 @@ export default function ServiceProviderMyServicesPage() {
                 <section className="space-y-3">
                   <h3 className="text-sm font-semibold text-foreground">Platform price &amp; timing</h3>
                   <p className="text-xs text-muted-foreground">
-                    Job prices are set by MyGarage admin. You cannot change them — buyers always see the platform amount.
+                    Job prices are set by MyGarage admin. You cannot change them, buyers always see the platform amount.
                   </p>
 
                   {!editingService && pickedCategory ? (
@@ -1133,7 +1133,7 @@ export default function ServiceProviderMyServicesPage() {
                         checked={formData.mobileAvailable}
                         onChange={(e) => setFormData((prev) => ({ ...prev, mobileAvailable: e.target.checked }))}
                       />
-                      <span>Mobile service — you travel to the customer</span>
+                      <span>Mobile service: you travel to the customer</span>
                     </label>
                     <label className="flex cursor-pointer items-center gap-3 text-sm">
                       <input
@@ -1153,7 +1153,7 @@ export default function ServiceProviderMyServicesPage() {
                           setFormData((prev) => ({ ...prev, status: e.target.checked ? 'active' : 'paused' }))
                         }
                       />
-                      <span>Active — visible to buyers right away</span>
+                      <span>Active: visible to buyers right away</span>
                     </label>
                   </div>
                 </section>

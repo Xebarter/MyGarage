@@ -262,7 +262,7 @@ export function ticketPriorityClass(priority: string): string {
 
 export function formatOrderWhen(iso: string): string {
   const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '—';
+  if (Number.isNaN(d.getTime())) return '-';
   const now = new Date();
   const diffDays = Math.floor((now.getTime() - d.getTime()) / 86400000);
   if (diffDays === 0) return 'Today';

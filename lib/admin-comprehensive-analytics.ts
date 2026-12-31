@@ -982,7 +982,7 @@ export async function getComprehensiveAdminAnalytics(
   const restockSuggestions = fastMovers.slice(0, 5).map((p) => ({
     productId: p.id,
     name: p.name,
-    reason: "High velocity in selected period — review warehouse stock.",
+    reason: "High velocity in selected period, review warehouse stock.",
   }));
 
   const priceOptimizationHints = pricingInsights.slice(0, 5).map((p) => ({
@@ -1015,7 +1015,7 @@ export async function getComprehensiveAdminAnalytics(
       severity: "warning",
       title: "High service cancellation rate",
       detail: `${(cancellationRate * 100).toFixed(0)}% of service requests in this window were cancelled${
-        top ? ` — most common reason: ${top.label} (${top.count})` : ""
+        top ? `, most common reason: ${top.label} (${top.count})` : ""
       }. Searching: ${cancellations.searching}; after match: ${cancellations.enRoute}.`,
     });
   }
@@ -1030,14 +1030,14 @@ export async function getComprehensiveAdminAnalytics(
     alerts.push({
       severity: "critical",
       title: "Elevated payment failures",
-      detail: "Over 20% of tracked payment attempts failed — review payment logs and buyer flows.",
+      detail: "Over 20% of tracked payment attempts failed, review payment logs and buyer flows.",
     });
   }
   for (const p of deadStockCandidates.slice(0, 3)) {
     alerts.push({
       severity: "info",
       title: "Listing with no sales in period",
-      detail: `${p.name} had zero matching sales — consider merchandising or promotions.`,
+      detail: `${p.name} had zero matching sales, consider merchandising or promotions.`,
     });
   }
   const bottomVendors = vendorLeaderboard.filter((v) => v.revenue === 0).slice(0, 3);
@@ -1147,7 +1147,7 @@ export async function getComprehensiveAdminAnalytics(
       returningInPeriod,
       avgClv,
       medianClv,
-      cacNote: "CAC requires ad spend data — connect marketing costs to unlock.",
+      cacNote: "CAC requires ad spend data, connect marketing costs to unlock.",
       funnel,
       retentionRateApprox,
       churnRateApprox,

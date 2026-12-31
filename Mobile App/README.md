@@ -14,7 +14,7 @@ flutter run
 
 | Variable | Description |
 |----------|-------------|
-| `API_URL` | Next.js API base — use `https://www.mygarage.ug` or `http://YOUR_LAN_IP:3000` |
+| `API_URL` | Next.js API base, use `https://www.mygarage.ug` or `http://YOUR_LAN_IP:3000` |
 | `SUPABASE_URL` | Same as web `NEXT_PUBLIC_SUPABASE_URL` |
 | `SUPABASE_ANON_KEY` | Same as web anon key |
 | `GOOGLE_MAPS_API_KEY` | Maps SDK key (Android/iOS + Maps JavaScript API for web) |
@@ -39,11 +39,11 @@ Enable **Windows Developer Mode** if Flutter reports symlink errors for plugins.
 
 ## Features
 
-- **Services** — category catalog, location, request, provider tracking (name + photo)
-- **Shop** — product catalog + product detail
-- **Cart / Checkout** — local cart + hosted payment
-- **Garage** — vehicles list + add
-- **Profile / Orders** — auth, orders list
+- **Services**, category catalog, location, request, provider tracking (name + photo)
+- **Shop**, product catalog + product detail
+- **Cart / Checkout**, local cart + hosted payment
+- **Garage**, vehicles list + add
+- **Profile / Orders**, auth, orders list
 
 ## Notes
 

@@ -207,7 +207,7 @@ export async function processStaleOffers(): Promise<void> {
   }
 }
 
-/** Same as processStaleOffers but never throws — use on read endpoints so dispatch maintenance cannot mask primary data. */
+/** Same as processStaleOffers but never throws, use on read endpoints so dispatch maintenance cannot mask primary data. */
 export async function processStaleOffersBestEffort(): Promise<void> {
   try {
     await processStaleOffers();
@@ -362,7 +362,7 @@ export async function offerNextProviderIfNeeded(requestId: string): Promise<void
 
   const nextId = pickNextProviderId(ranked, eligible, reachable, previouslyOffered);
   if (!nextId) {
-    // No reachable provider right now — leave request pending so polls keep searching.
+    // No reachable provider right now, leave request pending so polls keep searching.
     return;
   }
 
@@ -427,7 +427,7 @@ export async function cancelBuyerServiceSearch(
 
 /**
  * Buyer restarts an expired or cancelled search on the same request
- * (same service, location, and id — no new catalog booking).
+ * (same service, location, and id, no new catalog booking).
  */
 export async function restartBuyerServiceSearch(
   requestId: string,

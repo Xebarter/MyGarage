@@ -18,7 +18,7 @@ class AccentPair {
   final Color iconBg;
 }
 
-/// Per-category accents — richer chroma, still refined against cream.
+/// Per-category accents, richer chroma, still refined against cream.
 const Map<String, AccentPair> kServiceCategoryAccents = {
   'emergency-help': AccentPair(
     accent: Color(0xFFB04A44),

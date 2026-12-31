@@ -350,7 +350,7 @@ export async function updateBuyerServiceRequestProviderLocation(
   const existing = await getBuyerServiceRequestById(id);
   if (!existing) return null;
 
-  // Skip no-op GPS writes — frequent tiny updates were a Disk IO hot path.
+  // Skip no-op GPS writes, frequent tiny updates were a Disk IO hot path.
   const prevLat = existing.providerLat;
   const prevLng = existing.providerLng;
   if (

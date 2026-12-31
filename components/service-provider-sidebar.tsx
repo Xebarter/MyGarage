@@ -108,7 +108,7 @@ function ServicesSidebarUserCard({
       </Avatar>
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-semibold text-foreground">{providerName}</p>
-        <p className="truncate text-xs text-muted-foreground">{providerEmail || '—'}</p>
+        <p className="truncate text-xs text-muted-foreground">{providerEmail || '-'}</p>
       </div>
     </div>
   );

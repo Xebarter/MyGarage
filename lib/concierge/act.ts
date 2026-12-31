@@ -245,7 +245,7 @@ export async function executeConciergeAction(input: {
   void notifyLoggedInAdminsBestEffort({
     kind: "service_request",
     title: "New service request",
-    body: `${resolved.name} — ${location}`,
+    body: `${resolved.name}, ${location}`,
     url: "/admin",
   });
 

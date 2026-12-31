@@ -1,7 +1,7 @@
 -- Buyer membership subscriptions: Platinum, Gold, Silver, Bronze.
 
 -- Widen checkout_type to include 'subscription'. Existing rows may contain
--- unexpected values (typos, whitespace, legacy data) — normalize before re-validating.
+-- unexpected values (typos, whitespace, legacy data), normalize before re-validating.
 update public.checkout_sessions
 set checkout_type = case
   when trim(lower(checkout_type)) in ('product', 'service', 'subscription') then trim(lower(checkout_type))

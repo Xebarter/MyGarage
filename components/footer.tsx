@@ -189,7 +189,7 @@ export function Footer() {
               <span className="text-xl font-bold tracking-tight">MyGarage</span>
             </Link>
             <p className="mt-5 max-w-sm text-sm leading-7 text-white/60">
-              MyGarage Uganda — car spare parts, mechanics, garages, servicing, and
+              MyGarage Uganda, car spare parts, mechanics, garages, servicing, and
               roadside assistance. Fitment help, secure checkout, and delivery across Uganda.
             </p>
 
@@ -230,6 +230,17 @@ export function Footer() {
                     <Phone className="h-3.5 w-3.5" aria-hidden />
                   </span>
                   +256 752 405 877
+                </a>
+              </li>
+              <li>
+                <a
+                  href="tel:+256707277490"
+                  className="inline-flex items-center gap-3 text-sm text-white/70 transition-colors hover:text-white"
+                >
+                  <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-primary">
+                    <Phone className="h-3.5 w-3.5" aria-hidden />
+                  </span>
+                  +256 707 277 490
                 </a>
               </li>
               <li>
@@ -289,7 +300,7 @@ export function Footer() {
               Not sure which part fits your vehicle?
             </h2>
             <p className="mt-1.5 text-sm leading-6 text-white/55">
-              Share your make, model, and year — our team will recommend the right parts or
+              Share your make, model, and year. Our team will recommend the right parts or
               book a workshop service for you.
             </p>
           </div>

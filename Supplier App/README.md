@@ -1,4 +1,4 @@
-# MyGarage Supplier — Vendor App
+# MyGarage Supplier, Vendor App
 
 Flutter app for **product suppliers**. Service providers use `Services Mobile App/`; buyers use `Mobile App/`.
 

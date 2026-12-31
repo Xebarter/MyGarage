@@ -136,7 +136,7 @@ class ApiClient {
       if (location != null && location.isNotEmpty) {
         next = _canonicalHost(current.resolve(location));
       } else if (current.host.toLowerCase() == 'mygarage.ug') {
-        // No Location header (rare) — still escape apex → www.
+        // No Location header (rare), still escape apex → www.
         next = current.replace(scheme: 'https', host: 'www.mygarage.ug');
       } else {
         return response;
@@ -282,7 +282,7 @@ class ApiClient {
       current = next;
 
       if (response.statusCode == 303) {
-        // Multipart bodies cannot be replayed as GET safely — treat as failure.
+        // Multipart bodies cannot be replayed as GET safely, treat as failure.
         return _decode(response, parser: parser);
       }
     }

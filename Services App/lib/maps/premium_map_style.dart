@@ -1,4 +1,4 @@
-/// Warm ivory Google Maps style — matches the sunlit emerald/gold brand.
+/// Warm ivory Google Maps style, matches the sunlit emerald/gold brand.
 const String kPremiumMapStyle = '''
 [
   {"elementType":"geometry","stylers":[{"color":"#FFF6EA"}]},

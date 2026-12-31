@@ -97,13 +97,13 @@ class ServiceCategoryOption {
   final String emoji;
   final String title;
   final String useWhen;
-  /// `urgent` | `common` | `optional` — mirrors buyer Mobile App.
+  /// `urgent` | `common` | `optional`, mirrors buyer Mobile App.
   final String priority;
 
   bool get isUrgent => priority == 'urgent';
 }
 
-/// Same 13 bundles buyers browse — keep ids/names aligned with web `userServiceCategories`.
+/// Same 13 bundles buyers browse, keep ids/names aligned with web `userServiceCategories`.
 const kServiceCategories = <ServiceCategoryOption>[
   ServiceCategoryOption(
     id: 'emergency-help',

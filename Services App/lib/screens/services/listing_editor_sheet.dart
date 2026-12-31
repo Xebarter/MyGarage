@@ -6,7 +6,7 @@ import '../../theme/app_theme.dart';
 import '../../theme/service_accents.dart';
 import '../../utils/format.dart';
 
-/// Edit listing options only — select / toggle, no free typing.
+/// Edit listing options only, select / toggle, no free typing.
 class ListingEditorSheet extends StatefulWidget {
   const ListingEditorSheet({super.key, required this.initial});
 

@@ -91,7 +91,7 @@ const buyerServiceCancelReasons = <ServiceCancelReason>[
   ServiceCancelReason(
     id: otherCancelReasonId,
     label: 'Something else',
-    detail: 'None of these fit — add a short note.',
+    detail: 'None of these fit. Add a short note.',
     stages: {ServiceCancelStage.searching, ServiceCancelStage.enRoute},
   ),
 ];

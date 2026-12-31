@@ -17,7 +17,7 @@ export const SEO_PILLARS: SeoLandingPage[] = [
     slug: 'car-repair',
     path: '/car-repair',
     h1: 'Car repair in Uganda',
-    title: 'Car Repair Uganda — Mechanics, Garages & Mobile Repair',
+    title: 'Car Repair Uganda: Mechanics, Garages & Mobile Repair',
     description:
       'Book professional car repair in Uganda and Kampala. Verified mechanics and garages for engine, brakes, suspension, electrics, and emergency mobile repair through MyGarage.',
     keywords: [
@@ -77,7 +77,7 @@ export const SEO_PILLARS: SeoLandingPage[] = [
     slug: 'mechanics',
     path: '/mechanics',
     h1: 'Find a mechanic in Kampala and Uganda',
-    title: 'Mechanic Kampala — Book Verified Car Mechanics in Uganda',
+    title: 'Mechanic Kampala: Book Verified Car Mechanics in Uganda',
     description:
       'Find a mechanic in Kampala, book mobile car mechanics, and schedule workshop appointments. MyGarage connects you with verified mechanic services across Uganda.',
     keywords: [
@@ -89,7 +89,7 @@ export const SEO_PILLARS: SeoLandingPage[] = [
       'find a mechanic',
     ],
     intro:
-      'Searching mechanic near me in Kampala should not mean a random roadside stall. MyGarage lets you book verified mechanics for diagnostics, servicing, and repair — at a garage or at your location.',
+      'Searching mechanic near me in Kampala should not mean a random roadside stall. MyGarage lets you book verified mechanics for diagnostics, servicing, and repair, at a garage or at your location.',
     sections: [
       {
         heading: 'Workshop mechanics and mobile mechanics',
@@ -101,7 +101,7 @@ export const SEO_PILLARS: SeoLandingPage[] = [
       },
       {
         heading: 'Brand-aware mechanics',
-        body: 'Toyota, Nissan, Subaru, and other Japanese cars dominate Ugandan roads. Brand and model pages on MyGarage help you pair the right spare parts with a mechanic who regularly services that vehicle — for example a Toyota Premio mechanic in Kampala who already knows common Premio faults.',
+        body: 'Toyota, Nissan, Subaru, and other Japanese cars dominate Ugandan roads. Brand and model pages on MyGarage help you pair the right spare parts with a mechanic who regularly services that vehicle, for example a Toyota Premio mechanic in Kampala who already knows common Premio faults.',
       },
     ],
     faqs: [
@@ -137,7 +137,7 @@ export const SEO_PILLARS: SeoLandingPage[] = [
     slug: 'garages',
     path: '/garages',
     h1: 'Car garages in Kampala and Uganda',
-    title: 'Car Garage Kampala — Find Verified Garages in Uganda',
+    title: 'Car Garage Kampala: Find Verified Garages in Uganda',
     description:
       'Find car garages in Kampala and across Uganda. Book garage appointments for servicing, repair, and inspections through MyGarage verified workshops.',
     keywords: [
@@ -197,7 +197,7 @@ export const SEO_PILLARS: SeoLandingPage[] = [
     slug: 'car-servicing',
     path: '/car-servicing',
     h1: 'Car servicing in Uganda',
-    title: 'Car Servicing Uganda — Oil Change, Full Service & Reminders',
+    title: 'Car Servicing Uganda: Oil Change, Full Service & Reminders',
     description:
       'Book car servicing in Kampala and Uganda. Minor and major service, oil changes, inspections, and digital service reminders on MyGarage.',
     keywords: [
@@ -209,7 +209,7 @@ export const SEO_PILLARS: SeoLandingPage[] = [
       'affordable car servicing',
     ],
     intro:
-      'Regular car servicing keeps Japanese and European cars reliable on Ugandan roads. MyGarage is built for scheduled car service — oil, filters, inspections — plus reminders so the next service is not a guess.',
+      'Regular car servicing keeps Japanese and European cars reliable on Ugandan roads. MyGarage is built for scheduled car service, oil, filters, inspections, plus reminders so the next service is not a guess.',
     sections: [
       {
         heading: 'Routine service versus repair',
@@ -257,7 +257,7 @@ export const SEO_PILLARS: SeoLandingPage[] = [
     slug: 'car-maintenance',
     path: '/car-maintenance',
     h1: 'Car maintenance in Uganda',
-    title: 'Car Maintenance Uganda — Checklists, Tracking & Reminders',
+    title: 'Car Maintenance Uganda: Checklists, Tracking & Reminders',
     description:
       'Track car maintenance in Uganda with checklists, service reminders, and digital history. Book maintenance and buy parts on MyGarage Kampala.',
     keywords: [
@@ -288,7 +288,7 @@ export const SEO_PILLARS: SeoLandingPage[] = [
       {
         question: 'Is MyGarage a car maintenance app?',
         answer:
-          'Yes. Alongside parts and booking, buyer vehicle profiles support service history, documents, and reminders — the jobs people search for as a car maintenance app or vehicle service reminder.',
+          'Yes. Alongside parts and booking, buyer vehicle profiles support service history, documents, and reminders, the jobs people search for as a car maintenance app or vehicle service reminder.',
       },
       {
         question: 'Can I track maintenance for more than one car?',
@@ -317,7 +317,7 @@ export const SEO_PILLARS: SeoLandingPage[] = [
     slug: 'spare-parts',
     path: '/spare-parts',
     h1: 'Car spare parts in Uganda',
-    title: 'Car Spare Parts Uganda — Buy Auto Parts Online in Kampala',
+    title: 'Car Spare Parts Uganda: Buy Auto Parts Online in Kampala',
     description:
       'Buy car spare parts in Uganda and Kampala. Genuine, OEM, and aftermarket auto parts online with fitment help on the MyGarage marketplace.',
     keywords: [
@@ -341,7 +341,7 @@ export const SEO_PILLARS: SeoLandingPage[] = [
       },
       {
         heading: 'Kampala demand, Uganda delivery',
-        body: 'Most search volume is spare parts Kampala, but checkout supports delivery planning across Uganda. Share make, model, year, and chassis details when the listing asks — that is how you avoid the wrong caliper for a facelift Harrier.',
+        body: 'Most search volume is spare parts Kampala, but checkout supports delivery planning across Uganda. Share make, model, year, and chassis details when the listing asks. That is how you avoid the wrong caliper for a facelift Harrier.',
       },
     ],
     faqs: [
@@ -377,7 +377,7 @@ export const SEO_PILLARS: SeoLandingPage[] = [
     slug: 'auto-parts',
     path: '/auto-parts',
     h1: 'Auto parts in Kampala and Uganda',
-    title: 'Auto Parts Kampala — Vehicle Parts Marketplace Uganda',
+    title: 'Auto Parts Kampala: Vehicle Parts Marketplace Uganda',
     description:
       'Shop auto parts in Kampala and vehicle parts online in Uganda. Aftermarket and OEM automotive parts from verified MyGarage sellers.',
     keywords: [
@@ -389,7 +389,7 @@ export const SEO_PILLARS: SeoLandingPage[] = [
       'auto parts marketplace',
     ],
     intro:
-      'Auto parts Kampala searches are the commercial twin of spare parts. This page is for drivers and workshops buying vehicle parts online — pads, filters, electrics, body, and fluids — through the MyGarage auto parts marketplace.',
+      'Auto parts Kampala searches are the commercial twin of spare parts. This page is for drivers and workshops buying vehicle parts online, pads, filters, electrics, body, and fluids, through the MyGarage auto parts marketplace.',
     sections: [
       {
         heading: 'Workshops buying in volume',
@@ -408,7 +408,7 @@ export const SEO_PILLARS: SeoLandingPage[] = [
       {
         question: 'What is the difference between auto parts and spare parts on MyGarage?',
         answer:
-          'They overlap. Spare parts leans genuine/OEM replacements. Auto parts covers the broader marketplace language — including accessories and aftermarket — for the same catalogue.',
+          'They overlap. Spare parts leans genuine/OEM replacements. Auto parts covers the broader marketplace language, including accessories and aftermarket, for the same catalogue.',
       },
       {
         question: 'Can I compare auto parts sellers?',
@@ -437,7 +437,7 @@ export const SEO_PILLARS: SeoLandingPage[] = [
     slug: 'oem-parts',
     path: '/oem-parts',
     h1: 'OEM part numbers and genuine parts',
-    title: 'OEM Part Number Lookup — Genuine Car Parts Uganda',
+    title: 'OEM Part Number Lookup: Genuine Car Parts Uganda',
     description:
       'Look up OEM part numbers and shop genuine car parts in Uganda. Toyota, Nissan, Subaru, Honda and more on the MyGarage parts marketplace.',
     keywords: [
@@ -449,7 +449,7 @@ export const SEO_PILLARS: SeoLandingPage[] = [
       'manufacturer part number',
     ],
     intro:
-      'An OEM part number (MPN) is the manufacturer’s identity for a component. MyGarage treats OEM lookup as a first-class job so you can order the same pad, filter, or sensor the factory specified — not a visual guess from a market stall.',
+      'An OEM part number (MPN) is the manufacturer’s identity for a component. MyGarage treats OEM lookup as a first-class job so you can order the same pad, filter, or sensor the factory specified, not a visual guess from a market stall.',
     sections: [
       {
         heading: 'How to find the number',
@@ -497,7 +497,7 @@ export const SEO_PILLARS: SeoLandingPage[] = [
     slug: 'roadside-assistance',
     path: '/roadside-assistance',
     h1: 'Roadside assistance in Kampala and Uganda',
-    title: 'Roadside Assistance Kampala — 24/7 Breakdown Help Uganda',
+    title: 'Roadside Assistance Kampala: 24/7 Breakdown Help Uganda',
     description:
       'Request roadside assistance in Kampala and Uganda: jump-starts, puncture help, fuel delivery, lockouts, mobile mechanics, towing, and vehicle recovery on MyGarage.',
     keywords: [
@@ -509,7 +509,7 @@ export const SEO_PILLARS: SeoLandingPage[] = [
       'car breakdown assistance',
     ],
     intro:
-      'Roadside assistance Kampala is built for the moment the car stops — Northern Bypass, Entebbe Road, or a parish road after dark. MyGarage Emergency Help dispatches jump-starts, tyre changes, fuel, lockout help, mobile mechanics, and recovery.',
+      'Roadside assistance Kampala is built for the moment the car stops, Northern Bypass, Entebbe Road, or a parish road after dark. MyGarage Emergency Help dispatches jump-starts, tyre changes, fuel, lockout help, mobile mechanics, and recovery.',
     sections: [
       {
         heading: 'What counts as roadside assistance',
@@ -557,7 +557,7 @@ export const SEO_PILLARS: SeoLandingPage[] = [
     slug: 'towing',
     path: '/towing',
     h1: 'Car towing and recovery in Uganda',
-    title: 'Car Towing Kampala — Tow Truck & Vehicle Recovery Uganda',
+    title: 'Car Towing Kampala: Tow Truck & Vehicle Recovery Uganda',
     description:
       'Book car towing in Kampala and vehicle recovery in Uganda. Accident towing, breakdown recovery, and tow trucks through MyGarage emergency services.',
     keywords: [
@@ -617,7 +617,7 @@ export const SEO_PILLARS: SeoLandingPage[] = [
     slug: 'car-diagnostics',
     path: '/car-diagnostics',
     h1: 'Car diagnostics in Kampala',
-    title: 'Car Diagnostics Kampala — OBD Scan & Engine Fault Diagnosis',
+    title: 'Car Diagnostics Kampala: OBD Scan & Engine Fault Diagnosis',
     description:
       'Book car diagnostics in Kampala and Uganda. OBD2 scans, check-engine light diagnosis, and engine fault finding through MyGarage.',
     keywords: [
@@ -677,7 +677,7 @@ export const SEO_PILLARS: SeoLandingPage[] = [
     slug: 'car-inspection',
     path: '/car-inspection',
     h1: 'Car inspection in Uganda',
-    title: 'Used Car Inspection Uganda — Pre-Purchase Checks in Kampala',
+    title: 'Used Car Inspection Uganda: Pre-Purchase Checks in Kampala',
     description:
       'Book a used car inspection in Kampala and Uganda. Pre-purchase vehicle inspections, condition reports, and mobile checks through MyGarage.',
     keywords: [
@@ -689,7 +689,7 @@ export const SEO_PILLARS: SeoLandingPage[] = [
       'vehicle condition report',
     ],
     intro:
-      'A used car inspection in Uganda is cheaper than buying someone else’s engine problem. MyGarage is built for pre-purchase vehicle inspection in Kampala — on the seller’s driveway, at a park, or at a garage.',
+      'A used car inspection in Uganda is cheaper than buying someone else’s engine problem. MyGarage is built for pre-purchase vehicle inspection in Kampala, on the seller’s driveway, at a park, or at a garage.',
     sections: [
       {
         heading: 'What a serious inspection covers',
@@ -737,7 +737,7 @@ export const SEO_PILLARS: SeoLandingPage[] = [
     slug: 'tyres',
     path: '/tyres',
     h1: 'Tyres in Kampala and Uganda',
-    title: 'Tyres Kampala — Replacement, Puncture Repair & Alignment',
+    title: 'Tyres Kampala: Replacement, Puncture Repair & Alignment',
     description:
       'Tyres in Kampala and Uganda: buy car tyres, puncture repair, mobile tyre help, wheel alignment, and balancing through MyGarage.',
     keywords: [
@@ -797,7 +797,7 @@ export const SEO_PILLARS: SeoLandingPage[] = [
     slug: 'batteries',
     path: '/batteries',
     h1: 'Car batteries in Kampala',
-    title: 'Car Battery Kampala — Replacement, Jump Start & Testing',
+    title: 'Car Battery Kampala: Replacement, Jump Start & Testing',
     description:
       'Car battery Kampala and Uganda: test, jump-start, and replace vehicle batteries. Mobile battery help and marketplace batteries on MyGarage.',
     keywords: [
@@ -813,7 +813,7 @@ export const SEO_PILLARS: SeoLandingPage[] = [
     sections: [
       {
         heading: 'Jump-start versus replacement',
-        body: 'Jump-start (or jumpstart service) is correct when you left an accessory on. If the battery is old, swollen, or fails a load test, replace it. Repeat jump-starts without testing often mean a dying alternator — read the alternator signs guide.',
+        body: 'Jump-start (or jumpstart service) is correct when you left an accessory on. If the battery is old, swollen, or fails a load test, replace it. Repeat jump-starts without testing often mean a dying alternator, read the alternator signs guide.',
       },
       {
         heading: 'Mobile battery replacement',
@@ -857,7 +857,7 @@ export const SEO_PILLARS: SeoLandingPage[] = [
     slug: 'vehicle-history',
     path: '/vehicle-history',
     h1: 'Digital car service history',
-    title: 'Car Service History — Digital Vehicle Records Uganda',
+    title: 'Car Service History: Digital Vehicle Records Uganda',
     description:
       'Keep car service history, repair records, and maintenance logs in one place. Digital vehicle history for MyGarage owners in Uganda.',
     keywords: [
@@ -869,7 +869,7 @@ export const SEO_PILLARS: SeoLandingPage[] = [
       'car history app',
     ],
     intro:
-      'Car history in Uganda is usually a stamp, a WhatsApp invoice, or nothing. MyGarage vehicle profiles give you digital vehicle records — service, repair, and documents — so the next mechanic is not starting from zero.',
+      'Car history in Uganda is usually a stamp, a WhatsApp invoice, or nothing. MyGarage vehicle profiles give you digital vehicle records, service, repair, and documents, so the next mechanic is not starting from zero.',
     sections: [
       {
         heading: 'What you can store',
@@ -917,7 +917,7 @@ export const SEO_PILLARS: SeoLandingPage[] = [
     slug: 'used-cars',
     path: '/used-cars',
     h1: 'Used cars in Uganda',
-    title: 'Used Cars Uganda — Buy, Inspect & Maintain with MyGarage',
+    title: 'Used Cars Uganda: Buy, Inspect & Maintain with MyGarage',
     description:
       'Used cars Uganda and Kampala: inspect before you buy, source spare parts, and keep service history. MyGarage supports car buyers beyond the classified ad.',
     keywords: [
@@ -929,7 +929,7 @@ export const SEO_PILLARS: SeoLandingPage[] = [
       'second hand cars Kampala',
     ],
     intro:
-      'Cars for sale Uganda mostly means Japanese used cars landing in Kampala. MyGarage is not only a classifieds wall — it is how you inspect, service, and parts-out that Premio or X-Trail after you buy. MyGarage Car Bond is the related buying-and-selling conversation; this page is the ownership layer.',
+      'Cars for sale Uganda mostly means Japanese used cars landing in Kampala. MyGarage is not only a classifieds wall. It is how you inspect, service, and parts-out that Premio or X-Trail after you buy. MyGarage Car Bond is the related buying-and-selling conversation; this page is the ownership layer.',
     sections: [
       {
         heading: 'Before you pay',
@@ -977,7 +977,7 @@ export const SEO_PILLARS: SeoLandingPage[] = [
     slug: 'garage-management-software',
     path: '/garage-management-software',
     h1: 'Garage management software for Uganda workshops',
-    title: 'Garage Management Software Uganda — Workshop & Mechanic Tools',
+    title: 'Garage Management Software Uganda: Workshop & Mechanic Tools',
     description:
       'Garage management software for Uganda: bookings, customers, listings, and orders. MyGarage workshop tools for mechanics and auto repair shops.',
     keywords: [

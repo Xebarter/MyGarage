@@ -20,23 +20,23 @@ The app no longer uses Firebase for the Google popup. Configure Google **once** 
 
 ---
 
-## Step 1 — Google Cloud OAuth client (for Supabase)
+## Step 1. Google Cloud OAuth client (for Supabase)
 
 1. Open [Google Cloud Console](https://console.cloud.google.com/) → project linked to your app (e.g. `mygarage-2688a` or a dedicated project).
-2. **APIs & Services** → **OAuth consent screen** — complete app name, support email, scopes (`email`, `profile`, `openid`). Add **test users** while in Testing mode.
+2. **APIs & Services** → **OAuth consent screen**, complete app name, support email, scopes (`email`, `profile`, `openid`). Add **test users** while in Testing mode.
 3. **APIs & Services** → **Credentials** → **Create credentials** → **OAuth client ID**.
 4. Application type: **Web application**.
 5. **Authorized JavaScript origins** (add all you use):
    - `http://localhost:3000`
    - `https://mygarage.ug`
-6. **Authorized redirect URIs** — copy the exact callback from Supabase (Step 2), typically:
+6. **Authorized redirect URIs**, copy the exact callback from Supabase (Step 2), typically:
    - `https://<YOUR-PROJECT-REF>.supabase.co/auth/v1/callback`  
      Example: `https://kystrhrzaliytdgfrfot.supabase.co/auth/v1/callback`
 7. Create → copy **Client ID** and **Client secret**.
 
 ---
 
-## Step 2 — Supabase Dashboard
+## Step 2. Supabase Dashboard
 
 Project: **kystrhrzaliytdgfrfot** (from `NEXT_PUBLIC_SUPABASE_URL`)
 
@@ -65,7 +65,7 @@ Native apps:
 
 ---
 
-## Step 3 — App environment
+## Step 3. App environment
 
 ```env
 NEXT_PUBLIC_APP_URL=https://mygarage.ug
@@ -77,7 +77,7 @@ Restart dev server or redeploy after changes.
 
 ---
 
-## Step 4 — Test
+## Step 4. Test
 
 1. Open `/auth?role=buyer` → **Continue with Google** → land on `/buyer` (or phone step for new buyers).
 2. Open `/auth?role=services` → **Continue with Google** → provider profile is bootstrapped, then:
@@ -102,6 +102,6 @@ Admin sign-in uses email/password only (Google is hidden on `/auth?role=admin`).
 
 ---
 
-## Optional — Firebase (Analytics only)
+## Optional, Firebase (Analytics only)
 
 If you use Firebase Analytics, keep `NEXT_PUBLIC_FIREBASE_*` in `.env`. Do **not** rely on Firebase Authentication for Google login unless you fix its OAuth secret separately in Firebase Console → Authentication → Google.

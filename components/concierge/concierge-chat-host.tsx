@@ -838,7 +838,7 @@ export function ConciergeChatHost() {
               <div className="rounded-[28px] border border-[#F4E9D8] bg-[#FFFEFB] p-5 shadow-[0_10px_30px_rgba(18,36,28,0.05)]">
                 <p className="text-[17px] font-semibold tracking-tight text-[#1A241F]">How can I help?</p>
                 <p className="mt-1.5 text-sm leading-relaxed text-[#4A5C54]">
-                  I can create your account, add or update a car, save a photo, find parts, place an order, track deliveries, or book a mechanic — and I will take you through each step.
+                  I can create your account, add or update a car, save a photo, find parts, place an order, track deliveries, or book a mechanic. I will take you through each step.
                 </p>
                 <div className="mt-4">
                   <SuggestionChips

@@ -11,7 +11,7 @@ IF ERRORLEVEL 1 (
 
 IF NOT EXIST ".env" (
   COPY /Y ".env.example" ".env" >NUL
-  ECHO Created .env from .env.example — fill in Supabase and API values.
+  ECHO Created .env from .env.example, fill in Supabase and API values.
 )
 
 ECHO Generating / repairing platform folders...

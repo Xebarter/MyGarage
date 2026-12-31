@@ -353,7 +353,7 @@ export default function VendorOrdersPage() {
                     </p>
                     {mixedVendors ? (
                       <p className="mt-2 text-xs text-muted-foreground">
-                        Shared order stage — other suppliers also have items on this checkout.
+                        Shared order stage, other suppliers also have items on this checkout.
                       </p>
                     ) : null}
                   </div>

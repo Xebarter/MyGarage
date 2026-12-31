@@ -524,7 +524,7 @@ class _ServiceTrackScreenState extends State<ServiceTrackScreen> {
                   if (request.status == 'pending') ...[
                     const SizedBox(height: 14),
                     Text(
-                      'We search for up to 2.5 minutes — or until you stop.',
+                      'We search for up to 2.5 minutes, or until you stop.',
                       style: AppTheme.host(fontSize: 12.5, color: AppColors.textMuted, height: 1.35),
                     ),
                   ],
@@ -653,7 +653,7 @@ class _ServiceTrackScreenState extends State<ServiceTrackScreen> {
                   if (searching) ...[
                     const SizedBox(height: 14),
                     Text(
-                      'Hang tight — we’re finding the best pro near you.',
+                      'Hang tight. We’re finding the best pro near you.',
                       style: AppTheme.host(fontSize: 13, color: AppColors.textMuted),
                     ),
                   ],

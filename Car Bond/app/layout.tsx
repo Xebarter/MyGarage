@@ -3,7 +3,7 @@ import type { Metadata, Viewport } from 'next'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'Astra Motors — The considered way to buy',
+  title: 'Astra Motors: The considered way to buy',
   description: 'Premium, verified cars for every kind of journey. Browse the Astra Motors collection.',
   generator: 'v0.app',
   icons: {

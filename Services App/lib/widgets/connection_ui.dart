@@ -3,7 +3,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 
 import '../theme/app_theme.dart';
 
-/// Animated offline / connection banner — no raw exception text.
+/// Animated offline / connection banner, no raw exception text.
 class OfflineBanner extends StatelessWidget {
   const OfflineBanner({
     super.key,

@@ -183,7 +183,7 @@ export function expandTokenVariants(token: string): string[] {
     if (full.length >= 2 && !full.includes(' ')) variants.add(full);
   }
 
-  // Phrase-level synonyms (e.g. "brake pad") — add constituent words already handled above.
+  // Phrase-level synonyms (e.g. "brake pad"), add constituent words already handled above.
   return Array.from(variants).filter((v) => v.length >= 2).slice(0, 10);
 }
 

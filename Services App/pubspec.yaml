@@ -1,5 +1,5 @@
 name: mygarage_services
-description: MyGarage service provider mobile app — jobs, trips, listings, and funds.
+description: MyGarage service provider mobile app, jobs, trips, listings, and funds.
 publish_to: "none"
 version: 1.0.0+2
 

@@ -203,7 +203,7 @@ export default function BuyerDashboardPage() {
                     Welcome back, {greetingName}
                   </h1>
                   <p className="mt-1.5 max-w-lg text-sm leading-relaxed text-muted-foreground">
-                    Orders, deliveries, and services — managed from one account.
+                    Orders, deliveries, and services, managed from one account.
                   </p>
                   {buyerEmail || buyerPhone ? (
                     <p className="mt-3 inline-flex rounded-full border border-border/70 bg-white/70 px-3 py-1 text-xs text-muted-foreground">

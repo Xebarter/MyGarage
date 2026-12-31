@@ -93,7 +93,7 @@ class JobAlertService with WidgetsBindingObserver {
     }
 
     try {
-      // Must be a drawable resource name, not @mipmap/... — the plugin looks
+      // Must be a drawable resource name, not @mipmap/..., the plugin looks
       // up `res/drawable` and a missing icon throws, which used to kill launch.
       const androidInit = AndroidInitializationSettings('ic_stat_notify');
       const iosInit = DarwinInitializationSettings(
@@ -158,7 +158,7 @@ class JobAlertService with WidgetsBindingObserver {
       unawaited(_dispatchAction('decline'));
       return;
     }
-    // Body tap — reopen the intercept.
+    // Body tap, reopen the intercept.
     onRequestPresentDialog?.call();
   }
 
@@ -183,7 +183,7 @@ class JobAlertService with WidgetsBindingObserver {
   Future<void> startForOffer(DispatchOffer offer, {bool inAppSound = true}) async {
     await init();
     if (_activeOfferId == offer.assignmentId && (_ringing || _silenced)) {
-      // Same offer — ensure notification stays, but do not re-blast audio if silenced.
+      // Same offer, ensure notification stays, but do not re-blast audio if silenced.
       if (inAppSound && !_silenced && !_ringing) {
         _ringing = true;
         _pausedForBackground = false;
@@ -229,7 +229,7 @@ class JobAlertService with WidgetsBindingObserver {
   }
 
   /// Pause in-app loop while backgrounded (notification sound covers heads-up).
-  /// Unlike [silence], this is not a user mute — sound resumes on [resumed].
+  /// Unlike [silence], this is not a user mute, sound resumes on [resumed].
   Future<void> _pauseForBackground() async {
     if (!_ringing || _silenced || _activeOffer == null) return;
     _pausedForBackground = true;
@@ -400,7 +400,7 @@ class JobAlertService with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    // Do NOT silence on [inactive] — dialogs / system sheets fire it and
+    // Do NOT silence on [inactive], dialogs / system sheets fire it and
     // previously killed the ring as soon as the offer UI appeared.
     if (state == AppLifecycleState.paused) {
       // Real background: stop in-app loop; heads-up notification sound remains.
@@ -425,6 +425,6 @@ class JobAlertService with WidgetsBindingObserver {
 
 @pragma('vm:entry-point')
 void notificationTapBackground(NotificationResponse response) {
-  // Background isolate — primary handling happens when app wakes and
+  // Background isolate, primary handling happens when app wakes and
   // getNotificationAppLaunchDetails / foreground handler runs.
 }

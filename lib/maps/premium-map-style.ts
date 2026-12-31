@@ -1,4 +1,4 @@
-/** Ivory Google Maps JS style — matches the sunlit emerald/gold brand. */
+/** Ivory Google Maps JS style, matches the sunlit emerald/gold brand. */
 export const PREMIUM_MAP_STYLE: google.maps.MapTypeStyle[] = [
   { elementType: 'geometry', stylers: [{ color: '#FFF6EA' }] },
   { elementType: 'labels.icon', stylers: [{ visibility: 'off' }] },

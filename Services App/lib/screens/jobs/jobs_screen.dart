@@ -146,7 +146,7 @@ class _SoftHint extends StatelessWidget {
   }
 }
 
-/// Primary idle composition — waiting for the next offer.
+/// Primary idle composition, waiting for the next offer.
 class _ListeningHero extends StatelessWidget {
   const _ListeningHero({required this.offline});
 

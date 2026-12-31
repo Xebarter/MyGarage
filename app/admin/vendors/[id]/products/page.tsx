@@ -71,7 +71,7 @@ export default function VendorProductsPage() {
   return (
     <div className="space-y-6">
       <AdminPageHeader
-        title={`${vendor?.name ?? 'Vendor'} — Products`}
+        title={`${vendor?.name ?? 'Vendor'}: Products`}
         description="Assigned products."
       />
 
@@ -138,7 +138,7 @@ export default function VendorProductsPage() {
                           Featured
                         </Badge>
                       ) : (
-                        <span className="text-xs text-muted-foreground">—</span>
+                        <span className="text-xs text-muted-foreground">-</span>
                       )}
                     </TableCell>
                   </TableRow>

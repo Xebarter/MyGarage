@@ -258,7 +258,7 @@ export default function CheckoutPage() {
                     {cartItems.map((item, idx) => (
                       <div key={cartLineKey(item)} className="flex justify-between gap-3 text-sm py-2">
                         <span className="text-muted-foreground min-w-0">
-                          {item.variantLabel ? `${item.name} — ${item.variantLabel}` : item.name} x{item.quantity}
+                          {item.variantLabel ? `${item.name}, ${item.variantLabel}` : item.name} x{item.quantity}
                         </span>
                         <span className="font-medium text-foreground shrink-0">
                           UGX {lineTotals[idx].toFixed(0)}

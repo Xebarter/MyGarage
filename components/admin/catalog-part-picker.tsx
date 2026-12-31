@@ -169,7 +169,7 @@ export function CatalogPartPicker({
           role="combobox"
         />
         <p id="part-type-search-hint" className="text-xs text-muted-foreground">
-          Search the full parts catalog — we&apos;ll set the department and part type automatically when there&apos;s a
+          Search the full parts catalog. We&apos;ll set the department and part type automatically when there&apos;s a
           strong match.
         </p>
 

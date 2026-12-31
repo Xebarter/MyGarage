@@ -15,7 +15,7 @@ import '../utils/user_facing_error.dart';
 
 enum AuthStatus { unknown, unauthenticated, authenticated }
 
-/// GoRouter must not refresh on every profile/busy notify — that resets the
+/// GoRouter must not refresh on every profile/busy notify, that resets the
 /// StatefulShell back to the Services tab. Ping only when [AuthStatus] changes.
 class AuthRouterRefresh extends ChangeNotifier {
   void ping() => notifyListeners();
@@ -392,7 +392,7 @@ class AuthController extends ChangeNotifier {
           phone: phone,
         );
       } else if (phone.isNotEmpty && (profile!.phone).trim().isEmpty) {
-        // Phone OTP is the source of truth — never leave the profile without it.
+        // Phone OTP is the source of truth, never leave the profile without it.
         profile = await _buyerApi.updateProfile(
           profile!.id,
           name: profile!.name,

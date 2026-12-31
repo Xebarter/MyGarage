@@ -110,9 +110,9 @@ function formatRelativeTime(iso: string | undefined) {
 }
 
 function formatDateTime(iso: string | undefined) {
-  if (!iso) return '—';
+  if (!iso) return '-';
   const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '—';
+  if (Number.isNaN(d.getTime())) return '-';
   return d.toLocaleString(undefined, {
     dateStyle: 'medium',
     timeStyle: 'short',
@@ -488,7 +488,7 @@ export default function ServiceTrackPage() {
                     </h1>
                     <p className="flex items-start gap-2 text-sm leading-relaxed text-muted-foreground">
                       <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary/70" />
-                      <span>{data?.request.location ?? '—'}</span>
+                      <span>{data?.request.location ?? '-'}</span>
                     </p>
                     {data?.vehicle ? (
                       <Link
@@ -577,8 +577,8 @@ export default function ServiceTrackPage() {
                       </h2>
                       <p className="mt-1 text-sm text-muted-foreground">
                         {data.request.status === 'pending'
-                          ? 'We are matching you with a nearby professional — your pin is where help will meet you.'
-                          : 'See your provider moving toward you — same view they use to reach your pin.'}
+                          ? 'We are matching you with a nearby professional. Your pin is where help will meet you.'
+                          : 'See your provider moving toward you, the same view they use to reach your pin.'}
                       </p>
                       {routeMeta && data.request.status !== 'pending' ? (
                         <p className="mt-3 text-sm font-semibold text-primary">

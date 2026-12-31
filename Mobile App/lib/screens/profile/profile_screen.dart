@@ -34,7 +34,7 @@ String initialsFrom(String name) {
   return name.isNotEmpty ? name[0].toUpperCase() : 'M';
 }
 
-/// Profile hub — identity, daily shortcuts, grouped account lists.
+/// Profile hub, identity, daily shortcuts, grouped account lists.
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
 
@@ -838,7 +838,7 @@ class _ConciergeBanner extends StatelessWidget {
   }
 }
 
-// Re-export helper used by other profile files — url launch for plans.
+// Re-export helper used by other profile files, url launch for plans.
 Future<void> launchExternalUrl(String url) async {
   final uri = Uri.tryParse(url);
   if (uri == null) return;

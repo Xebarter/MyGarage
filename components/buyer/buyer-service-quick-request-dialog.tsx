@@ -270,7 +270,7 @@ export function BuyerServiceQuickRequestDialog({
                     Choose a service
                   </DialogTitle>
                   <DialogDescription className="text-left text-sm text-muted-foreground">
-                    Pick what you need — we&apos;ll pin your location next.
+                    Pick what you need. We&apos;ll pin your location next.
                   </DialogDescription>
                 </div>
               </header>

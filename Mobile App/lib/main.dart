@@ -36,7 +36,7 @@ Future<void> main() async {
   }
 
   final shopCatalog = ShopCatalogController();
-  // Kick off disk + network before user opens Shop — don't await.
+  // Kick off disk + network before user opens Shop, don't await.
   // ignore: discarded_futures
   shopCatalog.start();
 
@@ -62,7 +62,7 @@ Future<void> _loadEnv() async {
     }
   }
   if (!dotenv.isInitialized) {
-    // Empty map — native defaults / --dart-define still apply via AppConfig.
+    // Empty map, native defaults / --dart-define still apply via AppConfig.
     dotenv.testLoad(fileInput: '');
   }
 }

@@ -94,7 +94,7 @@ function VendorSidebarUserCard({
       </Avatar>
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-semibold text-foreground">{vendorName || 'Vendor'}</p>
-        <p className="truncate text-xs text-muted-foreground">{vendorEmail || '—'}</p>
+        <p className="truncate text-xs text-muted-foreground">{vendorEmail || '-'}</p>
       </div>
     </div>
   );

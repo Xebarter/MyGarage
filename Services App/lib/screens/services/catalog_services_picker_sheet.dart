@@ -20,7 +20,7 @@ class CatalogPickerResult {
   bool get isEmpty => toUpsert.isEmpty && toDeleteIds.isEmpty;
 }
 
-/// Tap-to-select catalog of services — no free-text input.
+/// Tap-to-select catalog of services, no free-text input.
 class CatalogServicesPickerSheet extends StatefulWidget {
   const CatalogServicesPickerSheet({
     super.key,

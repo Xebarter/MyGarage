@@ -96,7 +96,7 @@ export function PortalPendingScreen({
         }
         const flags = (await res.json()) as VendorFlags;
         if (approved(flags)) {
-          setMessage('Approved — opening dashboard…');
+          setMessage('Approved. Opening dashboard…');
           router.replace(authNext);
           return;
         }

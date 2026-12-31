@@ -4,7 +4,7 @@ export const SITE_NAME = 'MyGarage';
 
 export const SITE_TAGLINE = 'Car parts, mechanics, garages & roadside assistance in Uganda';
 
-export const DEFAULT_TITLE = `${SITE_NAME} Uganda — Car Parts, Mechanics, Garages & Roadside Assistance`;
+export const DEFAULT_TITLE = `${SITE_NAME} Uganda: Car Parts, Mechanics, Garages & Roadside Assistance`;
 
 export const DEFAULT_DESCRIPTION =
   'MyGarage Uganda is the automotive platform for car spare parts, mechanics, garages, car servicing, and roadside assistance in Kampala and across Uganda. Shop OEM and aftermarket parts, book repair or a mobile mechanic, and keep digital service history.';

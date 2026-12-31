@@ -55,8 +55,13 @@ interface SupportTicket {
 
 type TicketTopic = 'order' | 'service' | 'refund' | 'payment' | 'account' | 'other';
 
-const SUPPORT_PHONE_DISPLAY = '+256 752 405 877';
-const SUPPORT_PHONE_TEL = 'tel:+256752405877';
+const SUPPORT_PHONES = [
+  { display: '+256 726 931 908', tel: 'tel:+256726931908' },
+  { display: '+256 752 405 877', tel: 'tel:+256752405877' },
+  { display: '+256 707 277 490', tel: 'tel:+256707277490' },
+] as const;
+const SUPPORT_PHONE_TEL = SUPPORT_PHONES[1].tel;
+const SUPPORT_WHATSAPP_DISPLAY = SUPPORT_PHONES[1].display;
 const SUPPORT_WHATSAPP = 'https://wa.me/256752405877';
 const SUPPORT_EMAIL = 'support@mygarage.ug';
 
@@ -294,7 +299,7 @@ export default function BuyerSupportPage() {
       <BuyerPageHeader
         eyebrow="Help"
         title="Support"
-        description="Call, message, or send a ticket. For something urgent, call — we pick up during business hours."
+        description="Call, message, or send a ticket. For something urgent, call. We pick up during business hours."
         actions={
           <Button
             variant="outline"
@@ -309,11 +314,10 @@ export default function BuyerSupportPage() {
       />
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <a
-          href={SUPPORT_PHONE_TEL}
+        <div
           className={cn(
             BUYER_SURFACE,
-            'flex items-center gap-3 p-4 transition hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+            'flex items-start gap-3 p-4',
           )}
         >
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
@@ -321,9 +325,17 @@ export default function BuyerSupportPage() {
           </span>
           <span className="min-w-0">
             <span className="block text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Call</span>
-            <span className="block text-sm font-semibold text-foreground">{SUPPORT_PHONE_DISPLAY}</span>
+            {SUPPORT_PHONES.map((phone) => (
+              <a
+                key={phone.tel}
+                href={phone.tel}
+                className="block text-sm font-semibold text-foreground hover:text-primary"
+              >
+                {phone.display}
+              </a>
+            ))}
           </span>
-        </a>
+        </div>
         <a
           href={SUPPORT_WHATSAPP}
           target="_blank"
@@ -338,7 +350,7 @@ export default function BuyerSupportPage() {
           </span>
           <span className="min-w-0">
             <span className="block text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">WhatsApp</span>
-            <span className="block text-sm font-semibold text-foreground">{SUPPORT_PHONE_DISPLAY}</span>
+            <span className="block text-sm font-semibold text-foreground">{SUPPORT_WHATSAPP_DISPLAY}</span>
           </span>
         </a>
         <a
@@ -476,7 +488,7 @@ export default function BuyerSupportPage() {
                       <SelectItem value="low">Low</SelectItem>
                       <SelectItem value="normal">Normal</SelectItem>
                       <SelectItem value="high">High</SelectItem>
-                      <SelectItem value="urgent">Urgent — call if you need us now</SelectItem>
+                      <SelectItem value="urgent">Urgent: call if you need us now</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -561,7 +573,7 @@ export default function BuyerSupportPage() {
               <AccordionTrigger className="text-sm font-semibold">When will someone reply?</AccordionTrigger>
               <AccordionContent className="text-sm leading-relaxed text-muted-foreground">
                 Tickets are answered within one business day, Monday to Saturday, 8:00 AM – 6:00 PM. For something that
-                cannot wait, call {SUPPORT_PHONE_DISPLAY}.
+                cannot wait, call {SUPPORT_PHONES.map((phone) => phone.display).join(', ')}.
               </AccordionContent>
             </AccordionItem>
           </Accordion>
@@ -607,7 +619,7 @@ export default function BuyerSupportPage() {
               description="Send a request above, or call if you need help right now."
             >
               <Button asChild variant="outline">
-                <a href={SUPPORT_PHONE_TEL}>Call {SUPPORT_PHONE_DISPLAY}</a>
+                <a href={SUPPORT_PHONE_TEL}>Call {SUPPORT_PHONES[1].display}</a>
               </Button>
             </BuyerEmptyState>
           ) : (

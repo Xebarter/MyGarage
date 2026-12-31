@@ -39,7 +39,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   @override
   void initState() {
     super.initState();
-    // Prefer navigated seed, then catalog — so paint is synchronous when possible.
+    // Prefer navigated seed, then catalog, so paint is synchronous when possible.
     final seed = widget.initialProduct;
     if (seed != null && seed.id == widget.productId) {
       _product = seed;

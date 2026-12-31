@@ -28,7 +28,7 @@ export function DesktopShopCategories({
       <HomeSectionHeader
         eyebrow="Departments"
         title="Shop by category"
-        description="Browse the parts desk the way a workshop would — grouped by the job, not the aisle."
+        description="Browse the parts desk the way a workshop would, grouped by the job, not the aisle."
       />
 
       <div className="grid grid-cols-3 gap-3 lg:grid-cols-4 lg:gap-4 xl:grid-cols-6 xl:gap-5">

@@ -78,7 +78,7 @@ export const BUYER_SERVICE_CANCEL_REASONS: readonly BuyerServiceCancelReason[] =
   {
     id: "other",
     label: "Something else",
-    detail: "None of these fit — add a short note.",
+    detail: "None of these fit. Add a short note.",
     stages: ["searching", "en_route"],
   },
 ] as const;

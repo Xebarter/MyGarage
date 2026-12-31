@@ -12,17 +12,17 @@ final _time = DateFormat('HH:mm');
 String formatUgx(num amount) => _ugx.format(amount);
 
 String formatDate(DateTime? value) {
-  if (value == null) return '—';
+  if (value == null) return '-';
   return _date.format(value.toLocal());
 }
 
 String formatDateTime(DateTime? value) {
-  if (value == null) return '—';
+  if (value == null) return '-';
   return _dateTime.format(value.toLocal());
 }
 
 String formatRelativeTime(DateTime? value) {
-  if (value == null) return '—';
+  if (value == null) return '-';
   final local = value.toLocal();
   final now = DateTime.now();
   final diff = now.difference(local);

@@ -120,7 +120,7 @@ export default function VendorAnalyticsPage() {
   return (
     <div className="space-y-6">
       <AdminPageHeader
-        title={`${vendor?.name ?? 'Vendor'} — Analytics`}
+        title={`${vendor?.name ?? 'Vendor'}: Analytics`}
         description="Revenue, orders, and catalog."
         actions={
           <Button variant="outline" size="sm" asChild>

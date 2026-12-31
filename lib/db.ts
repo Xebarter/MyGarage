@@ -1,4 +1,4 @@
-// Data layer for MyGarage — products, customers, vendors, promotions, and ad applications are stored in Supabase; orders remain in-memory until migrated.
+// Data layer for MyGarage, products, customers, vendors, promotions, and ad applications are stored in Supabase; orders remain in-memory until migrated.
 import * as productsRepo from "@/lib/supabase/products-repo";
 import * as customersRepo from "@/lib/supabase/customers-repo";
 import * as vendorsRepo from "@/lib/supabase/vendors-repo";
@@ -769,7 +769,7 @@ export const deleteVendor = async (id: string) => {
   //    so we can still query products by vendor_id).
   await productsRepo.deleteProductsByVendorId(id);
 
-  // 2. Delete orphaned rows in tables that have no FK to vendors — Postgres cannot
+  // 2. Delete orphaned rows in tables that have no FK to vendors, Postgres cannot
   //    cascade these automatically, so we handle them explicitly.
   await vendorsRepo.deleteVendorAdApplications(id);
   await vendorsRepo.deleteVendorProviderRatings(id);
@@ -783,7 +783,7 @@ export const deleteVendor = async (id: string) => {
   const deleted = await vendorsRepo.deleteVendorById(id);
   if (!deleted) return false;
 
-  // 4. Delete the Supabase Auth account last — after all DB rows are gone — so the
+  // 4. Delete the Supabase Auth account last, after all DB rows are gone, so the
   //    vendor can no longer sign in.
   await vendorsRepo.deleteVendorAuthUser(id);
 

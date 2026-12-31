@@ -164,10 +164,10 @@ export default function AdminUploadsPage() {
       />
 
       <AdminKpiGrid cols={3}>
-        <AdminKpi label="Published" value={loading ? '—' : `${published} of 6`} sub="Android · iOS" />
+        <AdminKpi label="Published" value={loading ? '-' : `${published} of 6`} sub="Android · iOS" />
         <AdminKpi
           label="Last release"
-          value={latest ? formatRelative(latest) : loading ? '—' : 'None yet'}
+          value={latest ? formatRelative(latest) : loading ? '-' : 'None yet'}
           sub={latest ? formatUpdated(latest) : 'No files uploaded'}
         />
         <AdminKpi label="File limit" value="75 MB" sub="APK · IPA" />

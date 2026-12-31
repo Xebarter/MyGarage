@@ -85,7 +85,7 @@ const TYPE_FILTERS = [
 ] as const;
 
 function formatShortDate(value: string | null | undefined) {
-  if (!value) return '—';
+  if (!value) return '-';
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return value;
   return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
@@ -336,7 +336,7 @@ export default function AdminInvoicesPage() {
                         </Link>
                       </TableCell>
                       <TableCell>
-                        <p className="font-medium">{item.customerName || '—'}</p>
+                        <p className="font-medium">{item.customerName || '-'}</p>
                         <p className="text-xs text-muted-foreground">
                           {[item.customerEmail, item.customerPhone].filter(Boolean).join(' · ') ||
                             'Walk-in / no contact'}

@@ -78,7 +78,7 @@ type DisbursementQueueRow = Record<string, unknown>;
 
 function maskAccountNumber(raw: string | null | undefined): string {
   const s = String(raw ?? "").replace(/\s+/g, "");
-  if (s.length <= 4) return s || "—";
+  if (s.length <= 4) return s || "-";
   return `···${s.slice(-4)}`;
 }
 
@@ -327,7 +327,7 @@ export async function GET() {
             productName: prod?.name ?? null,
             sku: prod?.sku ?? null,
             vendorId: l.vendor_id,
-            vendorName: v?.name ?? (l.vendor_id ? "Unknown vendor" : "—"),
+            vendorName: v?.name ?? (l.vendor_id ? "Unknown vendor" : "-"),
             vendorEmail: v?.email ?? null,
             vendorPhone: v?.phone ?? null,
             serviceRequestId: l.service_request_id,
@@ -362,7 +362,7 @@ export async function GET() {
         };
       }
 
-      const vendorNamesUnique = [...new Set(lineItems.map((l) => l.vendorName).filter((n) => n && n !== "—"))];
+      const vendorNamesUnique = [...new Set(lineItems.map((l) => l.vendorName).filter((n) => n && n !== "-"))];
       const counterpartySummary =
         service != null
           ? service.providerName
@@ -370,7 +370,7 @@ export async function GET() {
             ? vendorNamesUnique.join(", ")
             : row.vendor_id
               ? vendorMap[row.vendor_id]?.name ?? row.vendor_id
-              : "—";
+              : "-";
 
       const searchBlobParts: string[] = [
         row.id,

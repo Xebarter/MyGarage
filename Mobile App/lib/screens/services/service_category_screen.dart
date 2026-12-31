@@ -37,7 +37,7 @@ class ServiceCategoryScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      // No sticky AppBar — chrome scrolls with content.
+      // No sticky AppBar, chrome scrolls with content.
       body: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: [

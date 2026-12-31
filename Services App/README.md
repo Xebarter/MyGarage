@@ -1,4 +1,4 @@
-# MyGarage Services — Provider App
+# MyGarage Services, Provider App
 
 Flutter mobile app for **MyGarage service providers** only. Buyers use the Expo app in `Mobile App/`; product vendors use the web `/vendor` portal.
 
@@ -49,7 +49,7 @@ GOOGLE_MAPS_API_KEY=your-maps-key
 | Android emulator | `http://10.0.2.2:3000` |
 | iOS simulator | `http://localhost:3000` |
 | Physical device | `http://YOUR_LAN_IP:3000` |
-| Production | `https://www.mygarage.ug` (use **www** — apex redirects break POST accept/decline) |
+| Production | `https://www.mygarage.ug` (use **www**, apex redirects break POST accept/decline) |
 
 ### Google Maps (Android)
 
@@ -123,4 +123,4 @@ Dashboard analytics, Customers, Promotions, push notifications.
 
 - Copy `.env.example` → `.env` locally (never commit `.env`).
 - `android/local.properties` is machine-local (SDK paths); do not commit it.
-- Release builds currently use the debug keystore — replace before Play Store upload.
+- Release builds currently use the debug keystore, replace before Play Store upload.

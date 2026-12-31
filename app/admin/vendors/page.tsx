@@ -740,11 +740,11 @@ export default function VendorsPage() {
                           <div className="min-w-0 space-y-1">
                             <p className="flex items-center gap-1.5 truncate text-sm text-foreground" title={vendor.email}>
                               <Mail className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-                              <span className="truncate">{vendor.email || '—'}</span>
+                              <span className="truncate">{vendor.email || '-'}</span>
                             </p>
                             <p className="flex items-center gap-1.5 truncate text-sm text-muted-foreground" title={vendor.phone}>
                               <Phone className="h-3.5 w-3.5 shrink-0" />
-                              <span className="truncate tabular-nums">{vendor.phone || '—'}</span>
+                              <span className="truncate tabular-nums">{vendor.phone || '-'}</span>
                             </p>
                           </div>
                         </TableCell>

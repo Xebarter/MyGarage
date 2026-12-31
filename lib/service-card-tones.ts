@@ -10,7 +10,7 @@ export const SERVICE_CARD_TONES = [
   '#E6F1EF', // sea foam
 ] as const;
 
-/** Reserved for Emergency Help — garnet wash, clearly urgent without going loud. */
+/** Reserved for Emergency Help, garnet wash, clearly urgent without going loud. */
 export const SERVICE_EMERGENCY_TONE = '#EBC8C4';
 
 export type ServiceCardTone = (typeof SERVICE_CARD_TONES)[number];

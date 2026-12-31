@@ -10,7 +10,7 @@ import { formatProductPriceLabel } from '@/lib/product-variants';
 import { cn } from '@/lib/utils';
 
 /**
- * Home sponsored carousel — uses admin-uploaded promo banners (1600×450) from
+ * Home sponsored carousel, uses admin-uploaded promo banners (1600×450) from
  * `promo_carousel_items`, not the product listing image.
  */
 export function PromoBannerSection({

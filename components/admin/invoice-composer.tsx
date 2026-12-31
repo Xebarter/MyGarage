@@ -626,7 +626,7 @@ export function InvoiceComposer({ initial, mode }: Props) {
             <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
               <div>
                 <h2 className="text-base font-semibold tracking-tight text-[var(--admin-navy)]">Line items</h2>
-                <p className="text-xs text-muted-foreground">Catalog products or custom entries — amounts stay editable</p>
+                <p className="text-xs text-muted-foreground">Catalog products or custom entries, amounts stay editable</p>
               </div>
               {editable ? (
                 <Button
@@ -649,7 +649,7 @@ export function InvoiceComposer({ initial, mode }: Props) {
                   className="rounded-lg border-border bg-background pl-9"
                   value={productQ}
                   onChange={(e) => setProductQ(e.target.value)}
-                  placeholder="Add from catalog — search name or SKU"
+                  placeholder="Add from catalog, search name or SKU"
                 />
                 {productHits.length > 0 && productQ.trim() ? (
                   <div className="absolute z-20 mt-1.5 max-h-64 w-full overflow-auto rounded-xl border border-border/70 bg-popover shadow-[var(--admin-shadow-md)]">

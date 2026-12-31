@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../models/models.dart';
 import '../../theme/app_theme.dart';
 
-/// Opens the shop category browser — same structure/behavior as the web
+/// Opens the shop category browser, same structure/behavior as the web
 /// `AddItemsSidebar` (left panel, expandable tree, search as flat list).
 Future<void> showShopBrowseMenu(
   BuildContext context, {
@@ -206,7 +206,7 @@ class _ShopBrowseSidebarState extends State<_ShopBrowseSidebar> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             SizedBox(height: topPad),
-            // Header — matches web copy and layout
+            // Header, matches web copy and layout
             Container(
               padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
               decoration: const BoxDecoration(
@@ -542,7 +542,7 @@ class _BrowseTreeItemState extends State<_BrowseTreeItem> {
                 ),
               ),
             ),
-            // Title is a CategoryLink — opens category, does not only expand
+            // Title is a CategoryLink, opens category, does not only expand
             Expanded(
               child: Material(
                 color: Colors.transparent,

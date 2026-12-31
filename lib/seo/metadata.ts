@@ -119,7 +119,7 @@ export function buildNoIndexMetadata(title: string, description?: string): Metad
   });
 }
 
-/** Root layout defaults — title template for child pages. */
+/** Root layout defaults: title template for child pages. */
 export function buildRootMetadata(): Metadata {
   const siteUrl = getSiteUrl();
   const ogImage = absoluteImageUrl(DEFAULT_OG_IMAGE_PATH);
@@ -189,7 +189,7 @@ export function buildProductMetadata(product: Product): Metadata {
     : product.price;
   const description =
     product.description?.trim().slice(0, 155) ||
-    `Buy ${product.name} — ${product.category} from ${product.brand || 'trusted vendors'} on MyGarage Uganda.`;
+    `Buy ${product.name}, ${product.category} from ${product.brand || 'trusted vendors'} on MyGarage Uganda.`;
 
   const keywords = [
     product.name,
@@ -204,7 +204,7 @@ export function buildProductMetadata(product: Product): Metadata {
   const index = product.published !== false;
 
   return buildPageMetadata({
-    title: product.brand ? `${product.name} — ${product.brand}` : product.name,
+    title: product.brand ? `${product.name}: ${product.brand}` : product.name,
     description,
     path,
     keywords,

@@ -18,7 +18,7 @@ export function organizationJsonLd(): JsonLd {
     url: getSiteUrl(),
     logo: absoluteUrl('/web-app-manifest-512x512.png'),
     description:
-      'MyGarage Uganda — marketplace for car spare parts, mechanics, garages, servicing, and roadside assistance in Kampala and East Africa.',
+      'MyGarage Uganda is a marketplace for car spare parts, mechanics, garages, servicing, and roadside assistance in Kampala and East Africa.',
     contactPoint: [
       {
         '@type': 'ContactPoint',
@@ -31,6 +31,13 @@ export function organizationJsonLd(): JsonLd {
       {
         '@type': 'ContactPoint',
         telephone: '+256-752-405-877',
+        contactType: 'customer service',
+        areaServed: 'UG',
+        availableLanguage: ['English'],
+      },
+      {
+        '@type': 'ContactPoint',
+        telephone: '+256-707-277-490',
         contactType: 'customer service',
         areaServed: 'UG',
         availableLanguage: ['English'],
@@ -158,7 +165,7 @@ export function categoryProductsJsonLd(categoryName: string): JsonLd[] {
     {
       '@context': 'https://schema.org',
       '@type': 'CollectionPage',
-      name: `${categoryName} — Car Parts`,
+      name: `${categoryName}: Car Parts`,
       description: `Browse ${categoryName} parts and accessories on MyGarage Uganda.`,
       url: absoluteUrl(path),
       isPartOf: { '@id': WEBSITE_ID },
@@ -220,7 +227,7 @@ export function localBusinessJsonLd(): JsonLd {
     name: SITE_NAME,
     url: getSiteUrl(),
     image: absoluteUrl('/web-app-manifest-512x512.png'),
-    telephone: ['+256-726-931-908', '+256-752-405-877'],
+    telephone: ['+256-726-931-908', '+256-752-405-877', '+256-707-277-490'],
     email: 'support@mygarage.ug',
     address: {
       '@type': 'PostalAddress',

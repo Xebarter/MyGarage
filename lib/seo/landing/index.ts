@@ -96,7 +96,7 @@ export function hubPage(
     sections: [
       {
         heading: 'Browse this section',
-        body: 'Each page targets a specific search — brand, model, part, neighbourhood, or guide — instead of stuffing every keyword onto the homepage. Open a page, then book a service or shop parts.',
+        body: 'Each page targets a specific search, brand, model, part, neighbourhood, or guide, instead of stuffing every keyword onto the homepage. Open a page, then book a service or shop parts.',
       },
     ],
     faqs: [
@@ -121,18 +121,18 @@ export function hubPage(
 
 export const BRANDS_HUB = hubPage(
   '/brands',
-  'Car brands — spare parts and service in Uganda',
-  'Car Brands Uganda — Toyota, Nissan, Subaru Parts & Mechanics',
+  'Car brands: spare parts and service in Uganda',
+  'Car Brands Uganda: Toyota, Nissan, Subaru Parts & Mechanics',
   'Toyota, Nissan, Subaru, Honda and more. Open a brand page for spare parts, mechanics, and service in Kampala and Uganda.',
   ['Toyota spare parts Uganda', 'Nissan parts Kampala', 'Subaru mechanic Kampala', 'car brands Uganda'],
-  'Start with the brand you drive. Each page leads to models, parts, and booking — the architecture for searches such as Toyota spare parts Kampala and Subaru mechanic Kampala.',
+  'Start with the brand you drive. Each page leads to models, parts, and booking. That is the architecture for searches such as Toyota spare parts Kampala and Subaru mechanic Kampala.',
   SEO_BRANDS.map((brand) => ({ label: brand.name, href: `/brands/${brand.slug}` })),
 );
 
 export const MODELS_HUB = hubPage(
   '/models',
-  'Car models — Premio, Fielder, X-Trail, Forester and more',
-  'Car Models Uganda — Premio, Harrier, X-Trail, Forester Parts',
+  'Car models: Premio, Fielder, X-Trail, Forester and more',
+  'Car Models Uganda: Premio, Harrier, X-Trail, Forester Parts',
   'Model pages for the cars Ugandans actually search: Toyota Premio, Fielder, Harrier, Nissan X-Trail, Subaru Forester, and more.',
   ['Toyota Premio spare parts', 'Toyota Fielder mechanic', 'Nissan X-Trail parts Kampala', 'Subaru Forester service'],
   'Programmatic model pages exist because “Toyota Premio brake pads Kampala” is a real search. Pick your model, then parts or a mechanic.',
@@ -141,8 +141,8 @@ export const MODELS_HUB = hubPage(
 
 export const PARTS_HUB = hubPage(
   '/parts',
-  'Car parts — brakes, suspension, engine, electrics',
-  'Car Parts Index Uganda — Brake Pads, Shocks, Filters, Batteries',
+  'Car parts: brakes, suspension, engine, electrics',
+  'Car Parts Index Uganda: Brake Pads, Shocks, Filters, Batteries',
   'Dedicated pages for brake pads, shock absorbers, oil filters, batteries, headlights and other high-demand spare parts in Uganda.',
   ['brake pads Uganda', 'shock absorbers Kampala', 'oil filter', 'car battery Kampala'],
   'This index is the parts pillar of MyGarage SEO: one useful page per component family, linked from brands and models.',
@@ -152,8 +152,8 @@ export const PARTS_HUB = hubPage(
 export const LOCATIONS_HUB = hubPage(
   '/locations',
   'Mechanics and garages by location',
-  'Mechanic Near Me — Kampala Areas, Uganda Cities & East Africa',
-  'Location pages for Kampala divisions, major roads, Ugandan cities, and East African expansion searches — mechanics, repair, parts, and roadside help.',
+  'Mechanic Near Me: Kampala Areas, Uganda Cities & East Africa',
+  'Location pages for Kampala divisions, major roads, Ugandan cities, and East African expansion searches, mechanics, repair, parts, and roadside help.',
   ['mechanic near me', 'mechanic Ntinda', 'car repair Entebbe', 'garages Kampala'],
   'Local search is not only “Uganda” and “Kampala”. Open your area, then book. Regional pages are honest about Uganda-first dispatch.',
   SEO_LOCATIONS.map((location) => ({ label: location.name, href: `/locations/${location.slug}` })),
@@ -161,8 +161,8 @@ export const LOCATIONS_HUB = hubPage(
 
 export const ACADEMY_HUB = hubPage(
   '/academy',
-  'MyGarage Academy — car care guides for Uganda',
-  'Car Maintenance Tips Uganda — Academy Guides & Checklists',
+  'MyGarage Academy: car care guides for Uganda',
+  'Car Maintenance Tips Uganda: Academy Guides & Checklists',
   'Car maintenance tips, repair explainers, used-car checklists, OEM vs aftermarket, and cost guides for drivers in Uganda.',
   ['car maintenance tips', 'car care tips', 'automotive education Uganda', 'car maintenance for beginners'],
   'Academy is informational SEO: people learn here, then book a mechanic or buy a part. Start with servicing, brakes, batteries, or buying a used car.',
@@ -171,8 +171,8 @@ export const ACADEMY_HUB = hubPage(
 
 export const SERVICE_DIRECTORY_HUB = hubPage(
   '/explore',
-  'Explore MyGarage — repair, parts, roadside and guides',
-  'MyGarage Uganda — Car Repair, Spare Parts, Mechanics & Roadside',
+  'Explore MyGarage: repair, parts, roadside and guides',
+  'MyGarage Uganda: Car Repair, Spare Parts, Mechanics & Roadside',
   'Directory of MyGarage SEO pages: car repair, mechanics, garages, spare parts, roadside assistance, brands, models, locations, and Academy.',
   ['MyGarage Uganda', 'car services Uganda', 'automotive platform Uganda', 'MyGarage app'],
   'The homepage is the shop. This directory is the map of service and guide pages so Google and humans can find car repair Uganda, spare parts Kampala, and roadside assistance without stuffing every keyword into one URL.',

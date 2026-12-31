@@ -589,7 +589,7 @@ class _EmptyOfferingsIntro extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          'Pick from the same category bundles customers see — Emergency Help, Fix My Car, Wash, and more.',
+          'Pick from the same category bundles customers see, Emergency Help, Fix My Car, Wash, and more.',
           style: AppTheme.host(fontSize: 14, color: AppColors.textSecondary, height: 1.4),
         ),
         const SizedBox(height: 16),
