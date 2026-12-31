@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import Link from 'next/link';
 
 import { Footer } from '@/components/footer';
@@ -48,16 +49,18 @@ export function SeoLandingView({ page }: { page: SeoLandingPage }) {
               {page.breadcrumbs.map((crumb, index) => {
                 const last = index === page.breadcrumbs.length - 1;
                 return (
-                  <BreadcrumbItem key={crumb.href}>
+                  <Fragment key={crumb.href}>
                     {index > 0 ? <BreadcrumbSeparator /> : null}
-                    {last ? (
-                      <BreadcrumbPage>{crumb.label}</BreadcrumbPage>
-                    ) : (
-                      <BreadcrumbLink asChild>
-                        <Link href={crumb.href}>{crumb.label}</Link>
-                      </BreadcrumbLink>
-                    )}
-                  </BreadcrumbItem>
+                    <BreadcrumbItem>
+                      {last ? (
+                        <BreadcrumbPage>{crumb.label}</BreadcrumbPage>
+                      ) : (
+                        <BreadcrumbLink asChild>
+                          <Link href={crumb.href}>{crumb.label}</Link>
+                        </BreadcrumbLink>
+                      )}
+                    </BreadcrumbItem>
+                  </Fragment>
                 );
               })}
             </BreadcrumbList>
