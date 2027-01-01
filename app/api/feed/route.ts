@@ -23,7 +23,14 @@ export async function GET(req: NextRequest) {
     }
 
     const feed = await getHomeFeed(resolvedCustomerId || undefined, limit, { forceRefresh });
-    return NextResponse.json(feed);
+    const personalized = Boolean(resolvedCustomerId) || forceRefresh;
+    return NextResponse.json(feed, {
+      headers: {
+        "Cache-Control": personalized
+          ? "private, no-store"
+          : "public, s-maxage=120, stale-while-revalidate=600",
+      },
+    });
   } catch (error) {
     console.warn("GET /api/feed:", error);
     return NextResponse.json([]);

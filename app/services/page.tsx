@@ -203,13 +203,13 @@ export default function ServiceProviderDashboardPage() {
     });
   }, [vendorId, refreshDispatch]);
 
-  // Fallback poll (30s, visible tabs only): covers missed events and drives offer timeout processing.
+  // Fallback poll (45s, visible tabs only): covers missed events and drives offer timeout processing.
   useEffect(() => {
     void refreshDispatch();
     const t = setInterval(() => {
       if (document.visibilityState !== 'visible') return;
       void refreshDispatch();
-    }, 30_000);
+    }, 45_000);
     const onVis = () => {
       if (document.visibilityState === 'visible') void refreshDispatch();
     };

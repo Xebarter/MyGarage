@@ -15,11 +15,18 @@ import 'job_alert_service.dart';
 const _kApi = 'dispatch_bg_api';
 const _kVendor = 'dispatch_bg_vendor';
 const _kToken = 'dispatch_bg_token';
+const _kUiPollAt = 'dispatch_ui_poll_at_ms';
 const _kDutyNotificationId = 71002;
+const _uiPollFreshMs = 50000;
 
 /// Keeps polling for job offers after the UI is closed (Android foreground service).
 class DispatchBackground {
   DispatchBackground._();
+
+  static Future<void> markUiPoll() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_kUiPollAt, DateTime.now().millisecondsSinceEpoch);
+  }
 
   static Future<void> persistSession({
     required String vendorId,
@@ -39,6 +46,7 @@ class DispatchBackground {
     await prefs.remove(_kVendor);
     await prefs.remove(_kApi);
     await prefs.remove(_kToken);
+    await prefs.remove(_kUiPollAt);
   }
 
   static Future<void> start() async {
@@ -87,8 +95,8 @@ Future<void> dispatchBackgroundEntrypoint(ServiceInstance service) async {
   });
 
   Timer? timer;
-  // 45s is enough with push alerts; tight polling was burning Supabase Disk IO.
-  timer = Timer.periodic(const Duration(seconds: 45), (_) {
+  // 60s is enough with push alerts; tight polling burns Vercel Fluid CPU on Hobby.
+  timer = Timer.periodic(const Duration(seconds: 60), (_) {
     unawaited(_pollFromBackground());
   });
   service.on('stop').listen((_) {
@@ -100,6 +108,10 @@ Future<void> dispatchBackgroundEntrypoint(ServiceInstance service) async {
 Future<void> _pollFromBackground() async {
   try {
     final prefs = await SharedPreferences.getInstance();
+    final lastUiPoll = prefs.getInt(_kUiPollAt) ?? 0;
+    if (DateTime.now().millisecondsSinceEpoch - lastUiPoll < _uiPollFreshMs) {
+      return;
+    }
     var vendorId = prefs.getString(_kVendor);
     final apiUrl = prefs.getString(_kApi) ?? AppConfig.apiUrl;
     var token = prefs.getString(_kToken);

@@ -23,6 +23,17 @@ const nextConfig = {
   typescript: {
     ignoreBuildErrors: true,
   },
+  async redirects() {
+    return [
+      {
+        // Keep OAuth `?code=` working after middleware stopped running on `/`.
+        source: "/",
+        has: [{ type: "query", key: "code", value: "(?<code>.*)" }],
+        destination: "/auth?code=:code",
+        permanent: false,
+      },
+    ];
+  },
   images: {
     // Serve listing photos from their original URLs so Vercel Image Optimization is not billed.
     unoptimized: true,

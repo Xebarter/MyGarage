@@ -46,6 +46,55 @@ function applyCors(request: NextRequest, response: NextResponse): NextResponse {
   return response;
 }
 
+const PUBLIC_CATALOG_CACHE = "public, s-maxage=120, stale-while-revalidate=600";
+const PUBLIC_CONFIG_CACHE = "public, s-maxage=3600, stale-while-revalidate=86400";
+const PUBLIC_SEARCH_CACHE = "public, s-maxage=60, stale-while-revalidate=300";
+
+function publicApiCacheControl(request: NextRequest): string | null {
+  if (request.method !== "GET" && request.method !== "HEAD") return null;
+  const { pathname, searchParams } = request.nextUrl;
+
+  if (pathname === "/api/public-config" || pathname === "/api/auth/firebase-config") {
+    return PUBLIC_CONFIG_CACHE;
+  }
+
+  if (pathname === "/api/feed") {
+    const personalized =
+      Boolean(searchParams.get("customerId")?.trim()) ||
+      Boolean(searchParams.get("customerEmail")?.trim()) ||
+      ["1", "true", "yes", "y"].includes((searchParams.get("forceRefresh") || "").trim().toLowerCase());
+    return personalized ? "private, no-store" : PUBLIC_CATALOG_CACHE;
+  }
+
+  if (
+    pathname === "/api/products" ||
+    pathname.startsWith("/api/products/") ||
+    pathname === "/api/products/by-category" ||
+    pathname === "/api/promo-carousel" ||
+    pathname === "/api/promotions" ||
+    pathname === "/api/promoted-products" ||
+    pathname.startsWith("/api/promoted-products/") ||
+    pathname === "/api/services/catalog-prices" ||
+    pathname === "/api/services/price-ranges"
+  ) {
+    return PUBLIC_CATALOG_CACHE;
+  }
+
+  if (pathname === "/api/search/suggestions") {
+    return PUBLIC_SEARCH_CACHE;
+  }
+
+  return null;
+}
+
+function applyPublicApiCache(request: NextRequest, response: NextResponse): NextResponse {
+  const cacheControl = publicApiCacheControl(request);
+  if (cacheControl) {
+    response.headers.set("Cache-Control", cacheControl);
+  }
+  return response;
+}
+
 function isProtectedPath(pathname: string) {
   // Book and pay for roadside / help services without signing in.
   if (pathname === "/buyer/services" || pathname.startsWith("/buyer/services/")) {
@@ -127,7 +176,7 @@ export async function middleware(request: NextRequest) {
     if (request.method === "OPTIONS") {
       return applyCors(request, new NextResponse(null, { status: 204 }));
     }
-    return applyCors(request, NextResponse.next());
+    return applyPublicApiCache(request, applyCors(request, NextResponse.next()));
   }
 
   if (canSkipAuthMiddleware(pathname, Boolean(authCode))) {
@@ -255,5 +304,14 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.svg|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
+  // Public storefront, SEO, and static pages skip middleware so Hobby Fluid CPU
+  // is not spent on every crawler hit. Auth, dashboards, and APIs still run it.
+  matcher: [
+    "/api/:path*",
+    "/admin/:path*",
+    "/vendor/:path*",
+    "/services/:path*",
+    "/buyer/:path*",
+    "/auth/:path*",
+  ],
 };

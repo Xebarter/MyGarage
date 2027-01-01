@@ -7,7 +7,7 @@ import { loadHomeInitialProducts, loadHomePromoBanners } from '@/lib/home-initia
 import { buildPageMetadata, STATIC_PAGE_SEO } from '@/lib/seo/metadata';
 
 /** Fresh-enough storefront HTML without paying full dynamic TTFB on every request */
-export const revalidate = 120;
+export const revalidate = 600;
 
 export const metadata = buildPageMetadata(STATIC_PAGE_SEO['/']);
 

@@ -32,16 +32,33 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = buildRootMetadata();
 
+function readBuildTimePublicEnv() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() ?? '';
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim() ?? '';
+  if (!url || !anonKey) return null;
+  return { url, anonKey };
+}
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const publicEnv = readBuildTimePublicEnv();
+
   return (
     <html lang="en-UG" className={nunito.variable} suppressHydrationWarning>
       <body className={`${nunito.className} font-sans antialiased`}>
         <script dangerouslySetInnerHTML={{ __html: defineNameHelper }} />
-        <Script src="/api/public-config" strategy="beforeInteractive" />
+        {publicEnv ? (
+          <script
+            dangerouslySetInnerHTML={{
+              __html: `self.__MG_PUBLIC_ENV=${JSON.stringify(publicEnv)};`,
+            }}
+          />
+        ) : (
+          <Script src="/api/public-config" strategy="beforeInteractive" />
+        )}
         <JsonLdScript data={globalSiteJsonLd()} />
         <ThemeProvider
           attribute="class"

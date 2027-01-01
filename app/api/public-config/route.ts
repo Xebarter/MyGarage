@@ -33,7 +33,7 @@ export async function GET() {
   return new Response(body, {
     headers: {
       "content-type": "application/javascript; charset=utf-8",
-      "cache-control": "no-store",
+      "cache-control": "public, s-maxage=3600, stale-while-revalidate=86400",
     },
   });
 }

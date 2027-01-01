@@ -52,7 +52,7 @@ interface ServiceRequest {
   vehicleId?: string | null;
 }
 
-const POLL_MS = 30_000;
+const POLL_MS = 45_000;
 const STATUS_OPTIONS: { value: string; label: string }[] = [
   { value: 'all', label: 'All' },
   { value: 'pending', label: 'Pending' },

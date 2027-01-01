@@ -8,7 +8,7 @@ import { productPageJsonLd } from '@/lib/seo/json-ld';
 
 import { ProductDetailClient } from './product-detail-client';
 
-export const revalidate = 300;
+export const revalidate = 3600;
 
 export async function generateMetadata({
   params,

@@ -24,7 +24,9 @@ export async function GET() {
       }),
     );
 
-    return NextResponse.json(resolved.filter(Boolean));
+    return NextResponse.json(resolved.filter(Boolean), {
+      headers: { "Cache-Control": "public, s-maxage=120, stale-while-revalidate=600" },
+    });
   } catch {
     return NextResponse.json({ error: "Failed to fetch promo carousel" }, { status: 500 });
   }

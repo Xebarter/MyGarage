@@ -40,7 +40,9 @@ export async function GET(req: NextRequest) {
     }
 
     const products = await getProductsByCategories(matchingTitles);
-    return NextResponse.json(products);
+    return NextResponse.json(products, {
+      headers: { "Cache-Control": "public, s-maxage=120, stale-while-revalidate=600" },
+    });
   } catch (error) {
     console.error('by-category route error:', error);
     return NextResponse.json({ error: 'Failed to fetch products for category' }, { status: 500 });

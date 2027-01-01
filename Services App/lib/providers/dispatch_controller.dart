@@ -42,7 +42,7 @@ class DispatchController extends ChangeNotifier {
   double? liveProviderLat;
   double? liveProviderLng;
 
-  static const _pollInterval = Duration(seconds: 20);
+  static const _pollInterval = Duration(seconds: 45);
   static const _historyInterval = Duration(seconds: 60);
   static const _locationPushInterval = Duration(seconds: 12);
 
@@ -118,6 +118,7 @@ class DispatchController extends ChangeNotifier {
     }
 
     try {
+      unawaited(DispatchBackground.markUiPoll());
       final state = await _api.getMe(vendorId);
       final nextOffer = state.offer;
       if (nextOffer != null &&
